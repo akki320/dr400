@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>D-EFMD · Flugplanung DR 400/180</title>
+<style>
+:root{
+  --bg:#f5f5f7; --card:#ffffff; --card2:#f2f2f7; --text:#1d1d1f; --text2:#6e6e73; --sep:rgba(60,60,67,.14);
+  --blue:#007aff; --green:#34c759; --orange:#ff9500; --red:#ff3b30; --indigo:#5856d6; --teal:#30b0c7;
+  --fill:rgba(120,120,128,.12); --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#f5f5f7; --text2:#98989d; --sep:rgba(84,84,88,.6);
+  --blue:#0a84ff; --green:#30d158; --orange:#ff9f0a; --red:#ff453a; --indigo:#5e5ce6; --teal:#40c8e0;
+  --fill:rgba(120,120,128,.24); --shadow:none;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 60px}
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 78%,transparent);
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep)}
+header.top .wrap{display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;margin-right:auto}
+.brand b{font-size:17px;font-weight:600;letter-spacing:-.02em}
+.brand span{font-size:12px;color:var(--text2)}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:500;
+  padding:6px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){.seg button.on{background:#636366}}
+h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:28px 0 4px}
+.sub{color:var(--text2);margin:0 0 20px}
+h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0 0 4px}
+h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:var(--text2);margin:22px 4px 8px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.card.tight{padding:0;overflow:hidden}
+.stat{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);position:relative}
+.stat .l{font-size:12px;color:var(--text2);font-weight:500}
+.stat .v{font-size:28px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .v small{font-size:15px;font-weight:500;color:var(--text2);margin-left:3px}
+.stat .d{font-size:12px;color:var(--text2);margin-top:2px}
+.dot{position:absolute;top:16px;right:16px;width:10px;height:10px;border-radius:50%;background:var(--green)}
+.dot.warn{background:var(--orange)}.dot.bad{background:var(--red)}.dot.na{background:var(--text2)}
+/* grouped list rows (iOS settings style) */
+.list{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:46px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.row .lab{flex:1;min-width:0}
+.row .lab small{display:block;color:var(--text2);font-size:12px}
+.row .unit{color:var(--text2);font-size:13px;min-width:22px}
+input[type=number],input[type=text],select{font:inherit;font-variant-numeric:tabular-nums;color:var(--text);background:var(--fill);
+  border:0;border-radius:8px;padding:7px 10px;width:96px;text-align:right;outline:none}
+select{width:auto;text-align:left;padding-right:28px;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);
+  background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+input:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--fill);border-radius:31px;transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:.2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.src{display:inline-block;font-size:11px;font-weight:500;color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent);
+  border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.src.as{color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,transparent)}
+.src.dv{color:var(--indigo);background:color-mix(in srgb,var(--indigo) 13%,transparent)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;border-bottom:.5px solid var(--sep);font-size:14px}
+th{font-size:12px;color:var(--text2);font-weight:600;background:var(--card2)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.tot td{font-weight:600}
+.hl{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.msgs{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;font-size:14px}
+.msg::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}
+.msg.ok{background:color-mix(in srgb,var(--green) 12%,transparent)}.msg.ok::before{background:var(--green)}
+.msg.warn{background:color-mix(in srgb,var(--orange) 14%,transparent)}.msg.warn::before{background:var(--orange)}
+.msg.bad{background:color-mix(in srgb,var(--red) 13%,transparent)}.msg.bad::before{background:var(--red)}
+.msg.info{background:var(--fill)}.msg.info::before{background:var(--text2)}
+.note{font-size:13px;color:var(--text2)}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{font-family:inherit;fill:var(--text2);font-size:11px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+section.page{display:none}section.page.on{display:block}
+.btn{appearance:none;border:0;background:var(--blue);color:#fff;font:inherit;font-size:14px;font-weight:500;padding:8px 16px;border-radius:980px;cursor:pointer}
+.btn.sec{background:var(--fill);color:var(--blue)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px}
+.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.big{font-size:44px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.1}
+.big small{font-size:18px;color:var(--text2);font-weight:500}
+.bar{height:8px;border-radius:8px;background:var(--fill);overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:var(--blue);border-radius:8px}
+footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
+@media print{header.top,.noprint{display:none!important}section.page{display:block!important;break-after:page}
+  body{background:#fff}.card,.stat,.list{box-shadow:none;border:.5px solid #ccc}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><b>D-EFMD · DR 400/180</b><span>Flugplanung · Werk-Nr. 1477 · <a href="#" id="verLink" style="color:var(--blue);text-decoration:none">v<span id="verNo"></span></a></span></div>
+  <nav class="seg" id="nav">
+    <button data-p="wb" class="on">Masse &amp; Schwerpunkt</button>
+    <button data-p="tl">Start &amp; Landung</button>
+    <button data-p="fuel">Reise &amp; Kraftstoff</button>
+    <button data-p="lim">Limits</button>
+    <button data-p="src">Quellen</button>
+    <button data-p="ver">Versionen</button>
+  </nav>
+</div></header>
+
+<div class="wrap">
+
+<!-- ================= MASSE & SCHWERPUNKT ================= -->
+<section class="page on" id="p-wb">
+  <h1>Masse &amp; Schwerpunkt</h1>
+  <p class="sub">Leermasse aus dem Rüstbericht, Hebelarme und Grenzen aus dem Flughandbuch. Bezugsebene: Vorderkante des rechteckigen Flügelteils, Bezugslänge 1,71 m <span class="src">FHB 2.2</span></p>
+
+  <div class="grid g4" id="wbStats"></div>
+
+  <div class="grid g2" style="margin-top:16px">
+    <div>
+      <h3>Zuladung</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Leermasse<small>0,316 m · 201,053 mkg</small></div><b style="font-variant-numeric:tabular-nums">635,85</b><span class="unit">kg</span><span class="src">Rüstb. 20.10.21 / FHB 4.1</span></div>
+        <div class="row"><div class="lab">Pilot<small>Arm 0,41 m</small></div><input type="number" id="pil" value="80" min="0" step="1"><span class="unit">kg</span></div>
+        <div class="row"><div class="lab">Passagier vorne<small>Arm 0,41 m</small></div><input type="number" id="cop" value="0" min="0" step="1"><span class="unit">kg</span></div>
+        <div class="row"><div class="lab">Rückbank links<small>Arm 1,19 m</small></div><input type="number" id="rl" value="0" min="0" step="1"><span class="unit">kg</span></div>
+        <div class="row"><div class="lab">Rückbank rechts<small>Arm 1,19 m</small></div><input type="number" id="rr" value="0" min="0" step="1"><span class="unit">kg</span></div>
+        <div class="row"><div class="lab">Gepäck<small>Arm 1,90 m · max. 60 kg <span class="src">FHB 2.3</span></small></div><input type="number" id="bag" value="0" min="0" step="1"><span class="unit">kg</span></div>
+      </div>
+      <h3>Kraftstoff beim Start</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Haupttank hinten<small>Arm 1,12 m · 110 L <span class="src">FHB 2.5</span></small></div><input type="number" id="fr" value="110" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Tank vorne links<small>Arm 0,10 m · 40 L</small></div><input type="number" id="ffl" value="0" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Tank vorne rechts<small>Arm 0,10 m · 40 L</small></div><input type="number" id="ffr" value="0" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Zusatztank eingebaut<small>50 L, Arm 1,61 m <span class="src">FHB 8.8</span> <span class="src as">Einbau prüfen</span></small></div><label class="sw"><input type="checkbox" id="auxOn" checked><span></span></label></div>
+        <div class="row" id="auxRow"><div class="lab">Zusatztank<small>unter dem Gepäckraum</small></div><input type="number" id="fa" value="0" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Dichte AVGAS<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="rho" value="0.72" min="0.6" max="0.8" step="0.01"><span class="unit">kg/L</span></div>
+      </div>
+      <h3>Verbrauch bis Landung</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Kraftstoffverbrauch Flug<small>aus „Reise &amp; Kraftstoff“ übernehmen oder eintragen</small></div><input type="number" id="burn" value="40" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Entnahme aus</div>
+          <select id="burnFrom"><option value="rear">Haupttank hinten</option><option value="front">Tanks vorne</option><option value="prop">anteilig</option></select></div>
+        <div class="row"><div class="lab">Verbrauch aus Kraftstoffplanung übernehmen</div><button class="btn sec" id="takeBurn">Übernehmen</button></div>
+      </div>
+    </div>
+
+    <div>
+      <h3>Schwerpunktdiagramm</h3>
+      <div class="card chart"><div id="cgChart"></div>
+        <div class="legend"><span><i style="background:color-mix(in srgb,var(--blue) 22%,transparent);border:1px solid var(--blue)"></i>Normal (N)</span>
+        <span><i style="background:color-mix(in srgb,var(--teal) 25%,transparent);border:1px solid var(--teal)"></i>Utility (U)</span>
+        <span><i style="background:var(--blue)"></i>Start</span><span><i style="background:var(--orange)"></i>Landung</span><span><i style="background:var(--text2)"></i>Ohne Kraftstoff</span></div>
+        <p class="note" style="margin-bottom:0">Ladediagramm nach <span class="src">FHB 2.2/2.3</span>. Die U-Vordergrenze (0,205 m bei 750 kg bis 0,428 m bei 950 kg) ist aus der Grafik abgelesen; der Text nennt nur die N-Grenze.</p>
+      </div>
+      <h3>Beladungsrechnung</h3>
+      <div class="card tight"><table id="wbTable"></table></div>
+      <div class="msgs" id="wbMsgs"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= START & LANDUNG ================= -->
+<section class="page" id="p-tl">
+  <h1>Start &amp; Landung</h1>
+  <p class="sub">Interpolation der Tabellen aus dem Flughandbuch (Windstille, Luftschraube Sensenich 76-68). Massen werden aus „Masse &amp; Schwerpunkt“ übernommen.</p>
+  <div class="grid g2">
+    <div>
+      <h3>Flugplatz &amp; Wetter</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="elev" value="500" step="10"><span class="unit">ft</span></div>
+        <div class="row"><div class="lab">QNH</div><input type="number" id="qnh" value="1013" step="1"><span class="unit">hPa</span></div>
+        <div class="row"><div class="lab">Temperatur (OAT)</div><input type="number" id="oat" value="15" step="1"><span class="unit">°C</span></div>
+        <div class="row"><div class="lab">Bahnrichtung</div><input type="number" id="rwy" value="270" min="0" max="360" step="1"><span class="unit">°</span></div>
+        <div class="row"><div class="lab">Wind aus</div><input type="number" id="wdir" value="270" min="0" max="360" step="10"><span class="unit">°</span></div>
+        <div class="row"><div class="lab">Windgeschwindigkeit</div><input type="number" id="wspd" value="0" min="0" step="1"><span class="unit">kt</span></div>
+        <div class="row"><div class="lab">Start: Bahnbelag</div><select id="surfTO"><option value="hard">Beton / Asphalt</option><option value="grass">Gras</option></select></div>
+        <div class="row"><div class="lab">Landung: Bremsen<small>FHB-Spalten 5.5</small></div><select id="brk"><option value="brk">mäßige Bremsung (Beton oder Gras)</option><option value="nobrk">ohne Bremsen (Gras)</option></select></div>
+        <div class="row"><div class="lab">Verfügbare Bahnlänge (TORA/LDA)</div><input type="number" id="avail" value="800" step="10"><span class="unit">m</span></div>
+        <div class="row"><div class="lab">Sicherheitszuschlag<small><span class="src as">eigene Vorgabe, nicht im FHB</span></small></div><input type="number" id="sf" value="0" min="0" step="5"><span class="unit">%</span></div>
+      </div>
+      <h3>Atmosphäre</h3>
+      <div class="card"><div class="kv" id="atmo"></div>
+      <p class="note" style="margin-bottom:0">Druck- und Dichtehöhe nach ISA-Formeln berechnet <span class="src dv">abgeleitet</span>. Die FHB-Tabellen werden über Druckhöhe und Temperatur interpoliert.</p></div>
+    </div>
+    <div>
+      <h3>Startstrecke <span class="src">FHB 5.2</span></h3>
+      <div class="card" id="toCard"></div>
+      <h3>Landestrecke <span class="src">FHB 5.5</span></h3>
+      <div class="card" id="ldCard"></div>
+      <div class="msgs" id="tlMsgs"></div>
+    </div>
+  </div>
+  <h3>Tabellen aus dem Handbuch</h3>
+  <div class="grid g2">
+    <div class="card tight"><table id="toTab"></table></div>
+    <div class="card tight"><table id="ldTab"></table></div>
+  </div>
+  <p class="note">Erste Zahl: Strecke bis bzw. aus 15 m Höhe; in Klammern: Rollstrecke. Start mit Klappen „Start“, Abheben bei 1,1 V<sub>S1</sub>, 15 m bei 1,3 V<sub>S1</sub>. Landung mit 2. Klappenstellung, Anflug 1,3 V<sub>S0</sub>. Gegenwind: ×0,81 (10 kt), ×0,67 (20 kt), ×0,56 (30 kt) <span class="src">FHB 5.2/5.5</span>.</p>
+</section>
+
+<!-- ================= REISE & KRAFTSTOFF ================= -->
+<section class="page" id="p-fuel">
+  <h1>Reise &amp; Kraftstoff</h1>
+  <p class="sub">Reiseleistung bei 1100 kg, Standardatmosphäre, optimaler Gemischeinstellung, Windstille <span class="src">FHB 5.4</span></p>
+  <div class="grid g2">
+    <div>
+      <h3>Strecke</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Entfernung</div><input type="number" id="dist" value="120" min="0" step="1"><span class="unit">NM</span></div>
+        <div class="row"><div class="lab">Reiseflughöhe (Druckhöhe)</div><input type="number" id="calt" value="4000" min="0" max="12000" step="500"><span class="unit">ft</span></div>
+        <div class="row"><div class="lab">Leistung</div><select id="pwr"><option value="75">75 % · 39 L/h</option><option value="60">60 % · 32 L/h</option></select></div>
+        <div class="row"><div class="lab">Wind-Komponente<small>+ Gegenwind, − Rückenwind</small></div><input type="number" id="hw" value="0" step="1"><span class="unit">kt</span></div>
+      </div>
+      <h3>Zuschläge</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Rollen / Anlassen<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="taxi" value="3" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Steigflug-Zuschlag<small><span class="src as">FHB-Seite 5.3 fehlt im Scan</span></small></div><input type="number" id="climbAdd" value="3" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Unvorhergesehenes<small>Prozent des Streckenkraftstoffs</small></div><input type="number" id="cont" value="5" min="0" step="1"><span class="unit">%</span></div>
+        <div class="row"><div class="lab">Endreserve<small>Tag-VFR üblich 30 min <span class="src as">Part-NCO prüfen</span></small></div><input type="number" id="resMin" value="30" min="0" step="5"><span class="unit">min</span></div>
+      </div>
+    </div>
+    <div>
+      <h3>Ergebnis</h3>
+      <div class="grid g3" id="fuelStats"></div>
+      <div class="card" style="margin-top:16px"><div class="kv" id="fuelKV"></div>
+        <div class="bar"><i id="fuelBar"></i></div>
+        <p class="note" style="margin-bottom:0" id="fuelNote"></p></div>
+      <div class="msgs" id="fuelMsgs"></div>
+    </div>
+  </div>
+  <h3>Reiseleistungstabelle <span class="src">FHB 5.4</span></h3>
+  <div class="card tight"><table id="cruiseTab"></table></div>
+  <p class="note">„Korrigierte Geschwindigkeit“ des FHB wird hier als wahre Eigengeschwindigkeit (TAS) gelesen <span class="src as">Auslegung</span>. Reichweiten im FHB ohne Kraftstoffreserve. Die letzten 10 L des Haupttanks nur im Horizontalflug verwenden <span class="src">FHB 1.12</span>.</p>
+</section>
+
+<!-- ================= LIMITS ================= -->
+<section class="page" id="p-lim">
+  <h1>Geschwindigkeiten &amp; Limits</h1>
+  <p class="sub">Alle Geschwindigkeiten IAS. Das FHB gibt km/h an; Knoten sind umgerechnet (÷ 1,852) <span class="src dv">abgeleitet</span>.</p>
+  <div class="grid g2">
+    <div><h3>Betriebsgeschwindigkeiten <span class="src">FHB 2.1</span></h3><div class="card tight"><table id="vTab"></table></div>
+      <h3>Verfahrensgeschwindigkeiten <span class="src">FHB 4.7–4.9</span></h3><div class="card tight"><table id="vpTab"></table></div></div>
+    <div><h3>Überziehgeschwindigkeiten bei Gesamtmasse <span class="src">FHB 5.1</span></h3><div class="card tight"><table id="vsTab"></table></div>
+      <h3>Massen, Lastvielfache, Wind</h3><div class="card tight"><table id="mTab"></table></div></div>
+  </div>
+  <div class="grid g2">
+    <div><h3>Triebwerk <span class="src">FHB 2.4 / 2.5</span></h3><div class="card tight"><table id="eTab"></table></div></div>
+    <div><h3>Kraftstoff &amp; Betrieb</h3><div class="card tight"><table id="oTab"></table></div></div>
+  </div>
+</section>
+
+<!-- ================= QUELLEN ================= -->
+<section class="page" id="p-src">
+  <h1>Quellen &amp; Unsicherheiten</h1>
+  <p class="sub">Was aus welchem Dokument stammt und wo Annahmen getroffen wurden.</p>
+  <div class="grid g2">
+    <div class="card"><h2>Dokumente</h2>
+      <p><b>Flughandbuch DR 400/180</b> (Avions Pierre Robin, LBA-anerkannt; Ausgaben Nr. 1 vom 10.05.1972 bis Nr. 8 vom 28.06.1977), Datei <i>D-EFMD_FHB_Korr._S._4.1.pdf</i>, 62 gescannte Seiten.</p>
+      <p><b>Rüstbericht</b> Porta Air Service, Auftrag 41961, 20.10.2021, Datei <i>D-EFMD_Ruestbericht_20.10.21_Korrektur.pdf</i>. Basis: Wägebericht vom 24.04.2020 (638,9 kg).</p>
+      <h3 style="margin-left:0">Verwendete Seiten</h3>
+      <div class="kv">
+        <div>Kraftstoffanlage, Tankinhalte</div><div>1.12, 2.5</div>
+        <div>Geschwindigkeitsgrenzen, Lastvielfache</div><div>2.1</div>
+        <div>Höchstmassen, Schwerpunktgrenzen</div><div>2.2</div>
+        <div>Ladediagramm, Gepäck 60 kg</div><div>2.3</div>
+        <div>Va, Triebwerksgrenzen</div><div>2.4</div>
+        <div>Kategorie U (hintere Bank leer)</div><div>2.5a</div>
+        <div>Hebelarme, Leermasse-Eintrag</div><div>4.1, 4.1a</div>
+        <div>Start-, Steig-, Anfluggeschwindigkeiten</div><div>4.7, 4.8, 4.9</div>
+        <div>Seitenwind, Überziehgeschw.</div><div>5.1</div>
+        <div>Startstrecken</div><div>5.2</div>
+        <div>Reiseleistung</div><div>5.4</div>
+        <div>Landestrecken</div><div>5.5</div>
+        <div>Zusatztank 50 L / 1,61 m</div><div>8.8, 7.2</div>
+      </div>
+    </div>
+    <div class="card"><h2>Unsicherheiten &amp; Annahmen</h2>
+      <div class="msgs">
+        <div class="msg warn"><div><b>Einheiten im Rüstbericht.</b> Die Spalten sind mit „cm“ und „cmkg“ beschriftet, die Werte passen aber nur in mm. Handschriftlich korrigiert auf 0,316 m und 201,053 mkg und so ins FHB S. 4.1 eingetragen (10.09.2026). Das Dashboard verwendet diese Werte.</div></div>
+        <div class="msg warn"><div><b>Steigleistung fehlt.</b> Seite 5.3 (Steigleistungen) steht im Inhaltsverzeichnis, ist im Scan aber nicht enthalten. Steigraten und Steigkraftstoff können deshalb nicht berechnet werden.</div></div>
+        <div class="msg warn"><div><b>Zusatztank.</b> Im FHB als Option beschrieben (8.8). In der Ausrüstungsliste 7.2 ist eine Tankanzeige „Tank hinten oben (optionaler Zusatztank)“ handschriftlich nachgetragen. Bitte am Flugzeug prüfen, ob er eingebaut ist.</div></div>
+        <div class="msg warn"><div><b>Utility-Vordergrenze</b> aus der Grafik 2.3 abgelesen, nicht im Text angegeben.</div></div>
+        <div class="msg info"><div><b>Kraftstoffdichte 0,72 kg/L</b> ist eine übliche Annahme für AVGAS 100LL, das FHB nennt keine Dichte (das Beispiel in 4.1a rechnet direkt in kg).</div></div>
+        <div class="msg info"><div><b>Nicht ausfliegbarer Kraftstoff</b> ist im FHB nicht angegeben, ebenso wenig, ob er in der Leermasse enthalten ist.</div></div>
+        <div class="msg info"><div><b>Rückenwind, Bahnneigung, nasse Bahn:</b> Das FHB enthält dafür keine Korrekturen. Das Dashboard rechnet Rückenwind nicht ein und warnt nur.</div></div>
+        <div class="msg info"><div><b>Tabellen-Interpolation</b> ist linear in Druckhöhe, Temperatur und Masse. Unterhalb der kleinsten Tabellenmasse werden die Werte der kleinsten Masse verwendet (konservativ). Außerhalb des Bereichs warnt das Dashboard.</div></div>
+        <div class="msg info"><div><b>Stand des Handbuchs.</b> Die Seiten stammen aus 1972–1977. Für die Flugdurchführung gilt das aktuell gültige, an Bord mitgeführte Flughandbuch.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px"><p style="margin:0"><b>Hinweis:</b> Dieses Dashboard ist eine Planungshilfe. Verantwortlich für Masse, Schwerpunkt und Leistungsberechnung bleibt der verantwortliche Pilot auf Basis des gültigen Flughandbuchs und des aktuellen Wägeberichts.</p></div>
+</section>
+
+
+<!-- ================= VERSIONEN ================= -->
+<section class="page" id="p-ver">
+  <h1>Versionshistorie</h1>
+  <p class="sub">Änderungen am Dashboard und Stand der zugrunde liegenden Daten.</p>
+  <h3>Datenstand</h3>
+  <div class="card tight"><table id="dataTab"></table></div>
+  <h3>Änderungsprotokoll</h3>
+  <div class="list" id="logList"></div>
+  <p class="note">Bei einem neuen Wäge- oder Rüstbericht oder einer FHB-Revision: Werte im Objekt <code>AC</code> anpassen, Eintrag in <code>VERSIONS</code> und <code>CHANGELOG.md</code> ergänzen, Versionsnummer erhöhen.</p>
+</section>
+
+<footer class="noprint">Eingaben werden lokal im Browser gespeichert · <a href="#" id="printBtn" style="color:var(--blue)">Drucken</a> · <a href="#" id="resetBtn" style="color:var(--blue)">Zurücksetzen</a></footer>
+</div>
+
+<script>
+/* ======================= DATEN (mit Quellen) ======================= */
+const AC = {
+  empty:{m:635.85, arm:0.316, mom:201.053},           // Rüstbericht 20.10.2021 / FHB 4.1
+  arms:{front:0.41, rear:1.19, fuelRear:1.12, fuelFront:0.10, bag:1.90, aux:1.61}, // FHB 4.1, 8.8
+  mtom:1100, mlm:1045, utilMax:950, bagMax:60,          // FHB 2.2, 2.3
+  cap:{rear:110, fl:40, fr:40, aux:50},                  // FHB 2.5, 8.8
+  mac:1.71,                                              // FHB 2.2
+  aftLim:0.564
+};
+const fwdN = m => m<=750 ? 0.205 : 0.205 + (Math.min(m,1100)-750)*(0.428-0.205)/(1100-750);
+const fwdU = m => m<=750 ? 0.205 : 0.205 + (Math.min(m,950)-750)*(0.428-0.205)/(950-750);
+
+// FHB 5.2 Startstrecken [Höhe ft][Temp °C] -> {1100:[Beton15m,Betonroll,Gras15m,Grasroll],900:[...]}
+const TO = {alts:[0,4000,8000], temps:{0:[-5,15,35],4000:[-13,7,27],8000:[-21,-1,19]}, masses:[900,1100],
+  d:{1100:{0:[[550,280,645,375],[610,315,725,430],[675,350,810,485]],
+            4000:[[735,375,900,540],[825,420,1025,620],[920,475,1155,710]],
+            8000:[[1010,510,1310,810],[1140,580,1505,945],[1280,650,1730,1100]]},
+     900:{0:[[360,180,405,225],[400,200,455,255],[440,225,500,285]],
+          4000:[[475,240,550,315],[530,270,620,360],[585,300,690,405]],
+          8000:[[635,320,765,450],[715,365,870,520],[795,410,980,595]]}}};
+// FHB 5.5 Landestrecken: [gebremst 15m, roll, ungebremst Gras 15m, roll]
+const LD = {alts:[0,4000,8000], temps:TO.temps, masses:[845,1045],
+  d:{1045:{0:[[500,230,620,350],[530,250,660,380],[560,270,695,405]],
+            4000:[[550,260,685,395],[585,280,730,425],[620,300,770,450]],
+            8000:[[610,295,755,440],[650,320,810,480],[690,340,860,510]]},
+     845:{0:[[425,190,520,285],[450,200,550,300],[475,215,585,325]],
+          4000:[[465,210,570,315],[495,230,610,345],[520,240,645,365]],
+          8000:[[510,240,630,360],[545,260,670,385],[575,275,715,415]]}}};
+const WINDF=[[0,1],[10,0.81],[20,0.67],[30,0.56]]; // FHB 5.2 / 5.5
+// FHB 5.4 Reiseleistung (1100 kg, ISA)
+const CRUISE = {
+  full:{lph:null, alts:[0,4000,8000,12000], tas:[278,273,267,255], rpm:[null,null,null,null], rng:[null,null,null,null]},
+  75:{lph:39, endur:'4 h 52', alts:[0,4000,8000], tas:[248,257,267], rpm:[2500,2600,2700], rng:[1200,1250,1300]},
+  60:{lph:32, endur:'5 h 56', alts:[0,4000,8000,12000], tas:[228,235,242,249], rpm:[2310,2400,2490,2580], rng:[1350,1390,1430,1470]}
+};
+
+/* ======================= Helfer ======================= */
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat(String($(id).value).replace(',','.'));return isFinite(v)?v:0};
+const f=(v,d=0)=>v==null||!isFinite(v)?'–':v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const lerp=(x,x0,x1,y0,y1)=>x1===x0?y0:y0+(x-x0)*(y1-y0)/(x1-x0);
+const kt=kmh=>kmh/1.852;
+function interp1(xs,ys,x){ // linear, extrapolierend
+  if(x<=xs[0]) return lerp(x,xs[0],xs[1],ys[0],ys[1]);
+  for(let i=1;i<xs.length;i++) if(x<=xs[i]) return lerp(x,xs[i-1],xs[i],ys[i-1],ys[i]);
+  const n=xs.length; return lerp(x,xs[n-2],xs[n-1],ys[n-2],ys[n-1]);
+}
+function isaT(pa){return 15-1.98*pa/1000}
+function pressAlt(elev,qnh){return elev + 145366.45*(1-Math.pow(qnh/1013.25,0.190284))}
+function densAlt(pa,oat){return pa + 118.8*(oat-isaT(pa))}
+
+/* ======================= NAVIGATION ======================= */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+b.dataset.p));
+  localStorage.setItem('efmd_tab',b.dataset.p); window.scrollTo({top:0});
+});
+
+/* ======================= MASSE & SCHWERPUNKT ======================= */
+let WB={};
+function calcWB(){
+  const rho=num('rho')||0.72, auxOn=$('auxOn').checked;
+  $('auxRow').style.display=auxOn?'':'none';
+  const L={rear:num('fr'),fl:num('ffl'),fr:num('ffr'),aux:auxOn?num('fa'):0};
+  const st=[
+    ['Leermasse',AC.empty.m,AC.empty.arm,AC.empty.mom],
+    ['Pilot + Passagier vorne',num('pil')+num('cop'),AC.arms.front],
+    ['Rückbank',num('rl')+num('rr'),AC.arms.rear],
+    ['Gepäck',num('bag'),AC.arms.bag],
+  ];
+  const zfm=st.reduce((s,r)=>s+r[1],0), zmom=st.reduce((s,r)=>s+(r[3]??r[1]*r[2]),0);
+  const fuel=[
+    ['Kraftstoff hinten ('+f(L.rear)+' L)',L.rear*rho,AC.arms.fuelRear],
+    ['Kraftstoff vorne ('+f(L.fl+L.fr)+' L)',(L.fl+L.fr)*rho,AC.arms.fuelFront],
+  ];
+  if(auxOn) fuel.push(['Zusatztank ('+f(L.aux)+' L)',L.aux*rho,AC.arms.aux]);
+  const all=st.concat(fuel);
+  const tom=all.reduce((s,r)=>s+r[1],0), tmom=all.reduce((s,r)=>s+(r[3]??r[1]*r[2]),0), tcg=tmom/tom;
+  // Landung
+  let burnL=num('burn'); const totL=L.rear+L.fl+L.fr+L.aux; const from=$('burnFrom').value;
+  let rem={...L}; let b=Math.min(burnL,totL);
+  if(from==='rear'){ // Zusatztank wird in den hinteren Tank umgepumpt (FHB 8.8) -> zuerst hinten+Zusatz, dann vorne
+    let r=b; const fa=Math.min(rem.aux,r); rem.aux-=fa; r-=fa; const fr0=Math.min(rem.rear,r); rem.rear-=fr0; r-=fr0;
+    const t=Math.min(r,rem.fl+rem.fr); const sh=rem.fl+rem.fr? t/(rem.fl+rem.fr):0; rem.fl-=rem.fl*sh; rem.fr-=rem.fr*sh;
+  } else if(from==='front'){
+    const t=Math.min(b,rem.fl+rem.fr); const sh=rem.fl+rem.fr? t/(rem.fl+rem.fr):0; rem.fl-=rem.fl*sh; rem.fr-=rem.fr*sh;
+    let left=b-t; const fa=Math.min(left,rem.aux); rem.aux-=fa; left-=fa; rem.rear-=Math.min(left,rem.rear);
+  } else { const k=totL? (totL-b)/totL:0; for(const k2 in rem) rem[k2]*=k; }
+  const lfuel=[[rem.rear*rho,AC.arms.fuelRear],[(rem.fl+rem.fr)*rho,AC.arms.fuelFront],[rem.aux*rho,AC.arms.aux]];
+  const lm=zfm+lfuel.reduce((s,r)=>s+r[0],0), lmom=zmom+lfuel.reduce((s,r)=>s+r[0]*r[1],0), lcg=lmom/lm;
+  const zcg=zmom/zfm;
+  WB={tom,tcg,lm,lcg,zfm,zcg,totL,L,rem,burnL};
+
+  // Tabelle
+  let h='<tr><th>Station</th><th>Masse kg</th><th>Arm m</th><th>Moment mkg</th></tr>';
+  all.forEach(r=>{const mom=r[3]??r[1]*r[2]; h+=`<tr><td>${r[0]}</td><td>${f(r[1],1)}</td><td>${f(r[2],3)}</td><td>${f(mom,2)}</td></tr>`});
+  h+=`<tr class="tot hl"><td>Startmasse</td><td>${f(tom,1)}</td><td>${f(tcg,3)}</td><td>${f(tmom,2)}</td></tr>`;
+  h+=`<tr><td>– Verbrauch (${f(Math.min(burnL,totL))} L)</td><td>${f(lm-tom,1)}</td><td></td><td>${f(lmom-tmom,2)}</td></tr>`;
+  h+=`<tr class="tot"><td>Landemasse</td><td>${f(lm,1)}</td><td>${f(lcg,3)}</td><td>${f(lmom,2)}</td></tr>`;
+  h+=`<tr><td>Masse ohne Kraftstoff</td><td>${f(zfm,1)}</td><td>${f(zcg,3)}</td><td>${f(zmom,2)}</td></tr>`;
+  $('wbTable').innerHTML=h;
+
+  // Prüfungen
+  const msgs=[]; const inN=(m,cg)=>cg>=fwdN(m)-1e-9&&cg<=AC.aftLim+1e-9;
+  const rearEmpty=num('rl')+num('rr')===0;
+  const inU=(m,cg)=>m<=AC.utilMax&&cg>=fwdU(m)-1e-9&&cg<=AC.aftLim+1e-9;
+  const tomOK=tom<=AC.mtom, lmOK=lm<=AC.mlm, tcgOK=inN(tom,tcg), lcgOK=inN(lm,lcg), zcgOK=inN(zfm,zcg);
+  msgs.push(tomOK?['ok',`Startmasse ${f(tom,1)} kg ≤ 1100 kg (Reserve ${f(AC.mtom-tom,1)} kg).`]:['bad',`Startmasse ${f(tom,1)} kg überschreitet 1100 kg um ${f(tom-AC.mtom,1)} kg.`]);
+  msgs.push(lmOK?['ok',`Landemasse ${f(lm,1)} kg ≤ 1045 kg.`]:['bad',`Landemasse ${f(lm,1)} kg überschreitet 1045 kg um ${f(lm-AC.mlm,1)} kg.`]);
+  msgs.push(tcgOK?['ok',`Schwerpunkt Start ${f(tcg,3)} m (${f(tcg/AC.mac*100,1)} %) im Bereich ${f(fwdN(tom),3)}–0,564 m.`]:['bad',`Schwerpunkt Start ${f(tcg,3)} m außerhalb ${f(fwdN(tom),3)}–0,564 m.`]);
+  msgs.push(lcgOK?['ok',`Schwerpunkt Landung ${f(lcg,3)} m im Bereich.`]:['bad',`Schwerpunkt Landung ${f(lcg,3)} m außerhalb ${f(fwdN(lm),3)}–0,564 m.`]);
+  if(!zcgOK) msgs.push(['warn',`Schwerpunkt ohne Kraftstoff ${f(zcg,3)} m liegt außerhalb. Bei leerfliegenden Tanks kritisch.`]);
+  if(num('bag')>AC.bagMax) msgs.push(['bad',`Gepäck ${f(num('bag'))} kg über 60 kg (Hinweisschild FHB 2.3).`]);
+  if(L.rear>AC.cap.rear) msgs.push(['bad','Haupttank hinten fasst 110 L.']);
+  if(L.fl>AC.cap.fl||L.fr>AC.cap.fr) msgs.push(['bad','Tanks vorne fassen je 40 L.']);
+  if(auxOn&&L.aux>AC.cap.aux) msgs.push(['bad','Zusatztank fasst 50 L.']);
+  if(burnL>totL) msgs.push(['bad',`Verbrauch ${f(burnL)} L größer als Kraftstoff an Bord (${f(totL)} L).`]);
+  const uT=inU(tom,tcg)&&rearEmpty;
+  msgs.push(uT?['info','Beladung erfüllt auch Kategorie U (≤ 950 kg, Rückbank leer). Erlaubt: Steilkurven, Lazy Eight, Chandelle, Überziehübungen (FHB 2.5a).']
+              :['info','Kategorie N. Kunstflug und Trudeln verboten (FHB 2.4).']);
+  $('wbMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
+
+  const allOK=tomOK&&lmOK&&tcgOK&&lcgOK;
+  $('wbStats').innerHTML=[
+    ['Startmasse',f(tom,1),'kg',`max. 1100 · Reserve ${f(AC.mtom-tom,1)} kg`,tomOK?'':'bad'],
+    ['Schwerpunkt Start',f(tcg,3),'m',`${f(tcg/AC.mac*100,1)} % · Grenzen ${f(fwdN(tom),3)}–0,564`,tcgOK?'':'bad'],
+    ['Landemasse',f(lm,1),'kg',`max. 1045 · SP ${f(lcg,3)} m`,lmOK&&lcgOK?'':'bad'],
+    ['Kraftstoff an Bord',f(totL),'L',`${f(totL*rho,1)} kg · Kategorie ${uT?'N / U':'N'}`,burnL>totL?'bad':''],
+  ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
+  drawCG();
+}
+
+function drawCG(){
+  const W=560,H=380,pl=52,pr=16,pt=16,pb=40;
+  const x0=0.15,x1=0.62,y0=600,y1=1150;
+  const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr), Y=v=>H-pb-(v-y0)/(y1-y0)*(H-pt-pb);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schwerpunktdiagramm">`;
+  for(let m=600;m<=1150;m+=50){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--sep)" stroke-width="${m%100?0.5:1}"/>`; if(m%100===0) s+=`<text x="${pl-8}" y="${Y(m)+4}" text-anchor="end">${m}</text>`}
+  for(let c=0.15;c<=0.62+1e-9;c+=0.05){s+=`<line y1="${pt}" y2="${H-pb}" x1="${X(c)}" x2="${X(c)}" stroke="var(--sep)" stroke-width=".5"/><text x="${X(c)}" y="${H-pb+16}" text-anchor="middle">${c.toFixed(2).replace('.',',')}</text>`}
+  s+=`<text x="${(W+pl)/2}" y="${H-4}" text-anchor="middle">Schwerpunkt [m hinter Bezugsebene]</text>`;
+  s+=`<text transform="translate(12 ${(H-pb+pt)/2}) rotate(-90)" text-anchor="middle">Masse [kg]</text>`;
+  const pN=[[0.205,600],[0.205,750],[0.428,1100],[0.564,1100],[0.564,600]];
+  const pU=[[0.205,600],[0.205,750],[0.428,950],[0.564,950],[0.564,600]];
+  const poly=(p,c,o)=>`<polygon points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="color-mix(in srgb,${c} ${o}%,transparent)" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  s+=poly(pN,'var(--blue)',14)+poly(pU,'var(--teal)',22);
+  s+=`<line x1="${X(0.205)}" x2="${X(0.564)}" y1="${Y(1045)}" y2="${Y(1045)}" stroke="var(--orange)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${X(0.564)-4}" y="${Y(1045)-5}" text-anchor="end" style="fill:var(--orange)">MLM 1045</text>`;
+  s+=`<text x="${X(0.564)-4}" y="${Y(1100)-5}" text-anchor="end">MTOM 1100</text>`;
+  s+=`<text x="${X(0.52)}" y="${Y(1020)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--blue)">N</text><text x="${X(0.52)}" y="${Y(800)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--teal)">U</text>`;
+  const clampX=v=>Math.max(x0,Math.min(x1,v)), clampY=v=>Math.max(y0,Math.min(y1,v));
+  const pts=[[WB.zcg,WB.zfm,'var(--text2)','ZFM'],[WB.lcg,WB.lm,'var(--orange)','LDG'],[WB.tcg,WB.tom,'var(--blue)','T/O']];
+  s+=`<polyline points="${pts.map(p=>X(clampX(p[0]))+','+Y(clampY(p[1]))).join(' ')}" fill="none" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  pts.forEach(p=>{s+=`<circle cx="${X(clampX(p[0]))}" cy="${Y(clampY(p[1]))}" r="6.5" fill="${p[2]}" stroke="var(--card)" stroke-width="2"/><text x="${X(clampX(p[0]))+10}" y="${Y(clampY(p[1]))+4}" style="font-weight:600;fill:${p[2]}">${p[3]}</text>`});
+  s+='</svg>'; $('cgChart').innerHTML=s;
+}
+
+/* ======================= START & LANDUNG ======================= */
+function tableVal(T,massKey,pa,oat,col){
+  // je Tabellenhöhe über Temperatur interpolieren, dann über Höhe
+  const vals=T.alts.map(a=>interp1(T.temps[a],T.d[massKey][a].map(r=>r[col]),oat));
+  return interp1(T.alts,vals,pa);
+}
+function perf(T,mass,pa,oat,col){
+  const [m0,m1]=T.masses; const mm=Math.max(m0,mass);
+  const v0=tableVal(T,m0,pa,oat,col), v1=tableVal(T,m1,pa,oat,col);
+  return lerp(mm,m0,m1,v0,v1);
+}
+function windFactor(h){ if(h<=0) return 1; return h>=30?0.56:interp1(WINDF.map(w=>w[0]),WINDF.map(w=>w[1]),h); }
+function calcTL(){
+  const elev=num('elev'),qnh=num('qnh'),oat=num('oat');
+  const pa=pressAlt(elev,qnh), da=densAlt(pa,oat), isa=isaT(pa);
+  const ang=(num('wdir')-num('rwy'))*Math.PI/180, ws=num('wspd');
+  const hw=ws*Math.cos(ang), xw=ws*Math.sin(ang);
+  $('atmo').innerHTML=`<div>Druckhöhe</div><div>${f(pa)} ft</div><div>ISA-Temperatur</div><div>${f(isa,1)} °C</div><div>Abweichung ISA</div><div>${oat-isa>=0?'+':''}${f(oat-isa,1)} °C</div><div>Dichtehöhe</div><div>${f(da)} ft</div>
+    <div>${hw>=0?'Gegenwind':'Rückenwind'}</div><div>${f(Math.abs(hw),1)} kt</div><div>Seitenwind ${xw>=0?'von rechts':'von links'}</div><div>${f(Math.abs(xw),1)} kt</div>`;
+  const sf=1+num('sf')/100, avail=num('avail'), wf=windFactor(hw);
+  const msgs=[];
+  if(pa>8000||pa<-500) msgs.push(['warn',`Druckhöhe ${f(pa)} ft liegt außerhalb der Tabellen (0–8000 ft). Werte extrapoliert, nicht durch das FHB gedeckt.`]);
+  const tlo=isaT(Math.max(0,Math.min(8000,pa)))-20, thi=tlo+40;
+  if(oat<tlo-0.5||oat>thi+0.5) msgs.push(['warn',`Temperatur außerhalb ISA ±20 °C der Tabellen. Werte extrapoliert.`]);
+  if(hw<-0.5) msgs.push(['bad',`Rückenwind ${f(-hw,1)} kt. Das FHB enthält keine Rückenwindkorrektur. Werte gelten nur für Windstille.`]);
+  if(hw>30) msgs.push(['warn','Gegenwind über 30 kt: Faktor 0,56 (Tabellenende) verwendet.']);
+  if(Math.abs(xw)>22) msgs.push(['bad',`Seitenwind ${f(Math.abs(xw),1)} kt über der erprobten Grenze von 22 kt (FHB 5.1).`]);
+  else if(Math.abs(xw)>15) msgs.push(['warn',`Seitenwind ${f(Math.abs(xw),1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
+
+  const tom=WB.tom, lm=WB.lm, grass=$('surfTO').value==='grass';
+  if(tom>1100) msgs.push(['bad','Startmasse über 1100 kg: keine Tabellenwerte.']);
+  if(tom<900) msgs.push(['info','Startmasse unter 900 kg: Werte für 900 kg verwendet (konservativ).']);
+  if(lm<845) msgs.push(['info','Landemasse unter 845 kg: Werte für 845 kg verwendet (konservativ).']);
+  if(lm>1045) msgs.push(['bad','Landemasse über 1045 kg: außerhalb der Tabelle und über MLM.']);
+  const c=grass?2:0;
+  const to15=perf(TO,Math.min(tom,1100),pa,oat,c)*wf*sf, toRoll=perf(TO,Math.min(tom,1100),pa,oat,c+1)*wf*sf;
+  const lc=$('brk').value==='brk'?0:2;
+  const ld15=perf(LD,Math.min(lm,1045),pa,oat,lc)*wf*sf, ldRoll=perf(LD,Math.min(lm,1045),pa,oat,lc+1)*wf*sf;
+  const card=(d15,roll,m,lbl)=>{const ok=d15<=avail, rok=roll<=avail; return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
+     <div><div class="note">über 15 m Hindernis</div><div class="big">${f(d15)}<small> m</small></div></div>
+     <div><div class="note">Rollstrecke</div><div class="big" style="font-size:30px">${f(roll)}<small> m</small></div></div>
+     <div style="margin-left:auto;text-align:right"><div class="note">${lbl}</div><div style="font-weight:600">${f(m,1)} kg</div></div></div>
+     <div class="bar"><i style="width:${Math.min(100,d15/Math.max(avail,1)*100)}%;background:${ok?'var(--green)':rok?'var(--orange)':'var(--red)'}"></i></div>
+     <div class="note" style="margin-top:6px">${ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m Bahn`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m Bahn`:`Länger als die verfügbare Bahn (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>`};
+  $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton');
+  $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst');
+  $('tlMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
+}
+function buildPerfTables(){
+  let h='<tr><th>ft</th><th>°C</th><th>1100 kg Beton</th><th>1100 kg Gras</th><th>900 kg Beton</th><th>900 kg Gras</th></tr>';
+  TO.alts.forEach(a=>TO.temps[a].forEach((t,i)=>{const r1=TO.d[1100][a][i],r0=TO.d[900][a][i];
+    h+=`<tr><td>${i==0?f(a):''}</td><td>${t>0?'+':''}${t}</td><td>${r1[0]} (${r1[1]})</td><td>${r1[2]} (${r1[3]})</td><td>${r0[0]} (${r0[1]})</td><td>${r0[2]} (${r0[3]})</td></tr>`}));
+  $('toTab').innerHTML='<caption style="text-align:left;padding:10px 12px;font-weight:600">Startstrecken [m] · FHB 5.2</caption>'+h;
+  h='<tr><th>ft</th><th>°C</th><th>1045 kg gebremst</th><th>1045 kg ungebr. Gras</th><th>845 kg gebremst</th><th>845 kg ungebr. Gras</th></tr>';
+  LD.alts.forEach(a=>LD.temps[a].forEach((t,i)=>{const r1=LD.d[1045][a][i],r0=LD.d[845][a][i];
+    h+=`<tr><td>${i==0?f(a):''}</td><td>${t>0?'+':''}${t}</td><td>${r1[0]} (${r1[1]})</td><td>${r1[2]} (${r1[3]})</td><td>${r0[0]} (${r0[1]})</td><td>${r0[2]} (${r0[3]})</td></tr>`}));
+  $('ldTab').innerHTML='<caption style="text-align:left;padding:10px 12px;font-weight:600">Landestrecken [m] · FHB 5.5</caption>'+h;
+}
+
+/* ======================= REISE & KRAFTSTOFF ======================= */
+let FUEL={};
+function calcFuel(){
+  const p=$('pwr').value, C=CRUISE[p], alt=num('calt');
+  const msgs=[];
+  const maxAlt=C.alts[C.alts.length-1];
+  if(alt>maxAlt) msgs.push(['warn',`Für ${p} % enthält das FHB Werte nur bis ${f(maxAlt)} ft. Extrapoliert.`]);
+  if(alt<0) msgs.push(['warn','Höhe unter 0 ft: extrapoliert.']);
+  const tasKmh=interp1(C.alts,C.tas,alt), rpm=interp1(C.alts,C.rpm,alt);
+  const tasKt=kt(tasKmh), gs=tasKt-num('hw');
+  const dist=num('dist'), tH=gs>0?dist/gs:NaN;
+  const trip=C.lph*tH, cont=trip*num('cont')/100, res=C.lph*num('resMin')/60, taxi=num('taxi'), clb=num('climbAdd');
+  const minReq=taxi+clb+trip+cont+res, flightBurn=clb+trip+cont*0; // Verbrauch im Flug (ohne Reserve)
+  const onboard=WB.totL||0, extra=onboard-minReq;
+  const endur=onboard>0?(onboard-taxi)/C.lph:0;
+  FUEL={burn:Math.round(taxi+clb+trip)};
+  const hm=h=>isFinite(h)?`${Math.floor(h)} h ${String(Math.round((h%1)*60)).padStart(2,'0')} min`:'–';
+  $('fuelStats').innerHTML=[
+    ['TAS',f(tasKt),'kt',`${f(tasKmh)} km/h · ${f(rpm)} U/min`,''],
+    ['Flugzeit',hm(tH),'',`GS ${f(gs)} kt`,gs>0?'':'bad'],
+    ['Mindestkraftstoff',f(minReq),'L',`an Bord ${f(onboard)} L`,extra>=0?'':'bad'],
+  ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v" style="font-size:24px">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
+  $('fuelKV').innerHTML=`<div>Rollen / Anlassen</div><div>${f(taxi,1)} L</div><div>Steigflug-Zuschlag</div><div>${f(clb,1)} L</div>
+    <div>Strecke (${f(C.lph)} L/h × ${hm(tH)})</div><div>${f(trip,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>
+    <div>Endreserve ${f(num('resMin'))} min</div><div>${f(res,1)} L</div><div style="font-weight:600">Mindestens erforderlich</div><div style="font-weight:600">${f(minReq,1)} L</div>
+    <div>An Bord (aus Masse &amp; Schwerpunkt)</div><div>${f(onboard,1)} L</div><div style="font-weight:600">Zusatzkraftstoff</div><div style="font-weight:600;color:${extra>=0?'var(--green)':'var(--red)'}">${extra>=0?'+':''}${f(extra,1)} L</div>
+    <div>Erwarteter Verbrauch bis Landung</div><div>${f(FUEL.burn)} L</div><div>Höchstflugdauer mit Bordkraftstoff</div><div>${hm(endur)}</div>`;
+  $('fuelBar').style.width=Math.min(100,onboard?minReq/onboard*100:100)+'%';
+  $('fuelBar').style.background=extra>=0?'var(--blue)':'var(--red)';
+  $('fuelNote').textContent='Balken: Anteil des Mindestkraftstoffs am Kraftstoff an Bord.';
+  if(extra<0) msgs.push(['bad',`Es fehlen ${f(-extra,1)} L gegenüber dem Mindestkraftstoff.`]);
+  else msgs.push(['ok',`Kraftstoff reicht, ${f(extra,1)} L über dem Minimum.`]);
+  if(p==='75'&&alt>8000) msgs.push(['info','75 % Leistung ist laut Tabelle oberhalb von 8000 ft nicht angegeben.']);
+  msgs.push(['info','Leistungsdaten gelten für 1100 kg; bei geringerer Masse ist die Geschwindigkeit eher etwas höher (konservativ).']);
+  $('fuelMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
+}
+function buildCruiseTab(){
+  let h='<tr><th>Leistung · Verbrauch · Flugdauer</th><th>Höhe ft</th><th>TAS km/h</th><th>TAS kt</th><th>Drehzahl</th><th>Reichweite km</th></tr>';
+  [['full','Vollgas'],['75','75 % · 39 L/h · 4 h 52'],['60','60 % · 32 L/h · 5 h 56']].forEach(([k,l])=>{const C=CRUISE[k];
+    C.alts.forEach((a,i)=>h+=`<tr><td>${i?'':l}</td><td>${f(a)}</td><td>${C.tas[i]}</td><td>${f(kt(C.tas[i]))}</td><td>${C.rpm[i]??'–'}</td><td>${C.rng[i]??'–'}</td></tr>`)});
+  $('cruiseTab').innerHTML=h;
+}
+
+/* ======================= LIMITS ======================= */
+function buildLimits(){
+  const vr=(n,k,d,src)=>`<tr><td>${n}${src?` <span class="src">${src}</span>`:''}</td><td>${k}</td><td>${f(kt(k))}</td><td style="text-align:left;color:var(--text2)">${d||''}</td></tr>`;
+  const hd='<tr><th></th><th>km/h</th><th>kt</th><th style="text-align:left">Bemerkung</th></tr>';
+  $('vTab').innerHTML=hd+vr('V<sub>NE</sub>',308,'roter Strich')+vr('V<sub>NO</sub> / V<sub>C</sub>',260,'gelber Bogen 260–308: nur ruhige Luft')+vr('V<sub>A</sub>',215,'voller Ruderausschlag bis hier')+vr('V<sub>FE</sub>',170,'weißer Bogen 95–170')+vr('Grüner Bogen',105,'105–260 km/h');
+  $('vpTab').innerHTML=hd+vr('Abheben',100,'„mit ungefähr 100 km/h deutlich abheben“')+vr('Steigen nach Start',130,'')+vr('Bester Steigwinkel',130,'Klappen 1. Raste')+vr('Bestes Steigen',165,'160–170 km/h, in der Höhe 160')+vr('Klappen ausfahren unter',170,'Sinkflug')+vr('Anflug (1,3 V<sub>S</sub>)',125,'bei 1045 kg');
+  let s='<tr><th>Schräglage</th><th>0°</th><th>30°</th><th>60°</th></tr>';
+  [['Klappen eingefahren',[105,113,148]],['Klappen Stellung 1',[99,106,140]],['Klappen Stellung 2',[95,102,134]]].forEach(r=>s+=`<tr><td>${r[0]}</td>${r[1].map(v=>`<td>${v} <span style="color:var(--text2)">/ ${f(kt(v))} kt</span></td>`).join('')}</tr>`);
+  $('vsTab').innerHTML=s+'<tr><td colspan="4" style="text-align:left;color:var(--text2)">km/h IAS / kt. Überziehwarnung 10–15 km/h vor dem Abriss (FHB 2.1).</td></tr>';
+  const kv=(a,b,src)=>`<tr><td>${a}${src?` <span class="src">${src}</span>`:''}</td><td>${b}</td></tr>`;
+  $('mTab').innerHTML='<tr><th>Größe</th><th>Wert</th></tr>'+kv('Höchstmasse Start','1100 kg','2.2')+kv('Höchstmasse Landung','1045 kg','2.2')+kv('Höchstmasse Kategorie U','950 kg','2.3')+kv('Gepäck','max. 60 kg','2.3')
+    +kv('Schwerpunkt vorne','0,205 m (12 %) ≤ 750 kg … 0,428 m (25 %) bei 1100 kg','2.2')+kv('Schwerpunkt hinten','0,564 m (33 %)','2.2')
+    +kv('Lastvielfache N, Klappen ein','+3,8 / −1,9','2.1')+kv('Lastvielfache U, Klappen ein','+4,4 / −2,2','2.1')+kv('Lastvielfache Klappen aus','+2,0','2.1')+kv('Seitenwind erprobt','40 km/h · 22 kt','5.1');
+  $('eTab').innerHTML='<tr><th>Größe</th><th>Wert</th></tr>'+kv('Höchste Dauerdrehzahl','2700 U/min')+kv('Drehzahlbereich meiden','2150–2350 U/min (roter Bogen)')+kv('Zylinderkopftemperatur max.','260 °C')
+    +kv('Öltemperatur max.','118 °C')+kv('Öldruck normal','4,5–6,3 bar')+kv('Öldruck min. Leerlauf','1,75 bar')+kv('Kraftstoffdruck','0,035–0,420 bar · Warnlampe 0,080 bar')+kv('Ölmenge','max. 7,6 L (8 qt) · min. 3,8 L (4 qt)','2.5')+kv('Magnetprüfung','1800 U/min, max. 125 U/min Differenz','4.6');
+  $('oTab').innerHTML='<tr><th>Größe</th><th>Wert</th></tr>'+kv('Kraftstoff','AVGAS min. 91/96, oder 100/130, 115/145','2.5')+kv('Tanks','hinten 110 L · vorne li. 40 L · vorne re. 40 L','2.5')
+    +kv('Haupttank','letzte 10 L nur im Horizontalflug','1.12')+kv('Zusatztank (Option)','50 L, wird in den hinteren Tank umgepumpt','8.8')+kv('Gesamt','190 L (240 L mit Zusatztank)','')+kv('Betrieb','Tag-VFR, nicht in Vereisung','2.3')+kv('Kunstflug / Trudeln','verboten','2.4/2.5')+kv('Kategorie U','Steilkurven, Lazy Eight, Chandelle, Überziehen; Rückbank leer','2.5a');
+}
+
+
+/* ======================= VERSIONSHISTORIE ======================= */
+const DATA_STAND=[
+  ['Leermasse / Schwerpunkt','635,85 kg · 0,316 m · 201,053 mkg','Rüstbericht Porta Air Service, Auftrag 41961, 20.10.2021; Eintrag FHB S. 4.1 vom 10.09.2026'],
+  ['Basis-Wägung','638,9 kg','Wägebericht vom 24.04.2020'],
+  ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
+];
+const VERSIONS=[
+  {v:'1.0.0',d:'05.12.2026',items:['Erste Version: Masse & Schwerpunkt mit Ladediagramm (N/U), Start- und Landestrecken, Reiseleistung und Kraftstoffplanung, Geschwindigkeiten und Limits, Quellenseite.','Datenbasis: Rüstbericht 20.10.2021 und Flughandbuch DR 400/180 (Scan).']},
+];
+function buildVersions(){
+  $('verNo').textContent=VERSIONS[0].v;
+  $('dataTab').innerHTML='<tr><th>Daten</th><th>Wert</th><th>Quelle</th></tr>'+DATA_STAND.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="text-align:left;color:var(--text2)">${r[2]}</td></tr>`).join('');
+  $('logList').innerHTML=VERSIONS.map(x=>`<div class="row" style="align-items:flex-start"><div style="min-width:90px"><b>v${x.v}</b><div class="note">${x.d}</div></div><div class="lab"><ul style="margin:0;padding-left:18px">${x.items.map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`).join('');
+  $('verLink').onclick=e=>{e.preventDefault();document.querySelector('#nav button[data-p="ver"]').click()};
+}
+
+/* ======================= Persistenz & Init ======================= */
+const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','surfTO','brk','avail','sf','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin'];
+function save(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
+function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
+function all(){calcWB();calcFuel();calcTL();save()}
+IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
+$('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
+$('printBtn').onclick=e=>{e.preventDefault();window.print()};
+$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');location.reload()};
+load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
+const t=localStorage.getItem('efmd_tab'); if(t){const b=document.querySelector(`#nav button[data-p="${t}"]`); b&&b.click();}
+</script>
+</body>
+</html>
