@@ -5,6 +5,17 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.1.0] – 2026-12-10
+### Neu
+- Bereich „Route“: Import von SkyDemon-Exporten – GPX-Route (Wegpunkte, ICAO, Höhe aus skd:level) und PLOG-PDF (Abflug/Ankunft, Mindestkraftstoff, Kraftstoffvorrat, Reichweite, TAS, Kurs, Wind, Steuerkurs, Platzhöhen, Sonnenauf-/-untergang, Frequenzen, Funkfeuer)
+- Navigationsplan mit eigenem Wind (Winddreieck): Großkreis-Anfangskurs, Luvwinkel, mw. Steuerkurs, GS, Zeiten, ETA, Kraftstoff je Teilstrecke
+- Hinweis, wenn im PLOG kein Wind gesetzt ist (000/00); Missweisung aus dem PLOG abgeleitet
+- Abgleich PLOG ↔ Dashboard, Tag-VFR-Prüfung der Ankunftszeit gegen Sonnenuntergang (FHB 2.3)
+- Kopplung: Route setzt Entfernung, Reiseflughöhe, Windkomponente, Verbrauch/Landemasse und Platzhöhen
+- Fallback: PLOG-Text einfügen, falls pdf.js (cdnjs) offline nicht geladen werden kann
+### Geändert
+- Start & Landung: getrennte Eingaben für Abflug- und Zielflugplatz (TORA/LDA)
+
 ## [1.0.0] – 2026-12-05
 ### Neu
 - Masse & Schwerpunkt mit Ladediagramm (Kategorie N und U), Start-, Lande- und Nullkraftstoffpunkt
