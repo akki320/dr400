@@ -5,6 +5,16 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.2.0] – 2026-12-26
+### Behoben
+- SkyDemon-PLOG im neuen Querformat-Layout wurde nicht erkannt („keine PLOG-Tabelle erkannt“)
+- Ausweichplatz am Routenende wurde als Ziel behandelt (Strecke, Zeit, Kraftstoff, Platzhöhe, Sonnenuntergang)
+- Höhen mit Tausenderpunkt („1.100“) wurden falsch gelesen
+### Neu
+- Ausweichstrecke getrennt im Navigationsplan, in der Karte (gestrichelt) und als Ausweichkraftstoff in der Kraftstoffplanung
+- Windquelle wählbar: eigener Wind oder PLOG-Wind je Teilstrecke; Höhe je Teilstrecke für die TAS
+- Frequenzspalten automatisch erkannt, NDB-Frequenzen
+
 ## [1.1.0] – 2026-12-10
 ### Neu
 - Bereich „Route“: Import von SkyDemon-Exporten – GPX-Route (Wegpunkte, ICAO, Höhe aus skd:level) und PLOG-PDF (Abflug/Ankunft, Mindestkraftstoff, Kraftstoffvorrat, Reichweite, TAS, Kurs, Wind, Steuerkurs, Platzhöhen, Sonnenauf-/-untergang, Frequenzen, Funkfeuer)
