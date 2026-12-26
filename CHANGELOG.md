@@ -15,7 +15,7 @@
 - Warnungen (Masse, Schwerpunkt, Gepäck, Strecken, Kraftstoff, Sonnenuntergang) erscheinen rot im PDF
 - Offline-Betrieb über Service Worker (`sw.js`), Einzeldatei über `tools/build-standalone.py`
 ### Geändert
-- Kraftstoff: Posten An- und Abflug (10 min), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet
+- Kraftstoff: Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet
 - Vorgaben: Rollen/Anlassen 5 l (bisher 3 l), Dichte AVGAS 0,75 kg/l (bisher 0,72), Missweisung 3,4° E
 - Bei Wind und TAS aus dem PLOG gelten dessen Kurse, Geschwindigkeiten und Zeiten unverändert
 

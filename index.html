@@ -298,7 +298,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
       <div class="list">
         <div class="row"><div class="lab">Rollen / Anlassen<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="taxi" value="5" min="0" step="1"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Steigflug-Zuschlag<small><span class="src as">FHB-Seite 5.3 fehlt im Scan</span></small></div><input type="number" id="climbAdd" value="3" min="0" step="1"><span class="unit">L</span></div>
-        <div class="row"><div class="lab">An- und Abflug<small>LBA-Formular: mindestens 10 min, Verbrauch wie Reiseflug</small></div><input type="number" id="apMin" value="10" min="0" step="1"><span class="unit">min</span></div>
+        <div class="row"><div class="lab">An- und Abflug<small>LBA-Formular: mindestens 10 min (75 %: 6,5 L)</small></div><input type="number" id="apL" value="7" min="0" step="0.5"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Unvorhergesehenes<small>Prozent des Streckenkraftstoffs</small></div><input type="number" id="cont" value="5" min="0" step="1"><span class="unit">%</span></div>
         <div class="row"><div class="lab">Endreserve<small>Tag-VFR üblich 30 min <span class="src as">Part-NCO prüfen</span></small></div><input type="number" id="resMin" value="30" min="0" step="5"><span class="unit">min</span></div>
       </div>
@@ -706,12 +706,12 @@ function calcFuel(){
   const tasKt=kt(tasKmh), gs=tasKt-num('hw');
   const coupled=!!ROUTE&&$('rCouple').checked&&RT.tMin>0, r1=v=>Math.round(v*10)/10;
   const dist=num('dist'), tH=coupled?RT.tMin/60:gs>0?dist/gs:NaN;
-  const trip=r1(C.lph*tH), cont=r1(trip*num('cont')/100), res=r1(C.lph*num('resMin')/60), taxi=r1(num('taxi')), clb=r1(num('climbAdd')), ap=r1(C.lph*num('apMin')/60);
+  const trip=r1(C.lph*tH), cont=r1(trip*num('cont')/100), res=r1(C.lph*num('resMin')/60), taxi=r1(num('taxi')), clb=r1(num('climbAdd')), ap=r1(num('apL')), apMin=ap/C.lph*60;
   const altD=num('altDist'), altH=coupled?RT.aMin/60:altD>0&&gs>0?altD/gs:0, altF=r1(C.lph*altH);
   const minReq=r1(taxi+clb+trip+ap+cont+altF+res);
   const onboard=WB.totL||0, extra=onboard-minReq;
   const endur=onboard>0?(onboard-taxi)/C.lph:0;
-  FUEL={burn:r1(taxi+clb+trip+ap),minReq,endur,lph:C.lph,pct:p,tMin:tH*60,altMin:altH*60,trip,cont,res,taxi,clb,ap,altF,onboard,extra:r1(extra),msgs};
+  FUEL={burn:r1(taxi+clb+trip+ap),minReq,endur,lph:C.lph,pct:p,tMin:tH*60,altMin:altH*60,trip,cont,res,taxi,clb,ap,apMin,altF,onboard,extra:r1(extra),msgs};
   const hm=h=>isFinite(h)?`${Math.floor(h)} h ${String(Math.round((h%1)*60)).padStart(2,'0')} min`:'–';
   $('fuelStats').innerHTML=[
     ['TAS',f(tasKt),'kt',`${f(tasKmh)} km/h · ${f(rpm)} U/min`,''],
@@ -719,7 +719,7 @@ function calcFuel(){
     ['Mindestkraftstoff',f(minReq),'L',`an Bord ${f(onboard)} L`,extra>=0?'':'bad'],
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v" style="font-size:24px">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
   $('fuelKV').innerHTML=`<div>Rollen / Anlassen</div><div>${f(taxi,1)} L</div><div>Steigflug-Zuschlag</div><div>${f(clb,1)} L</div>
-    <div>Strecke (${f(C.lph)} L/h × ${hm(tH)})</div><div>${f(trip,1)} L</div><div>An- und Abflug ${f(num('apMin'))} min</div><div>${f(ap,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>${altD>0?`<div>Ausweichplatz (${f(altD)} NM)</div><div>${f(altF,1)} L</div>`:''}
+    <div>Strecke (${f(C.lph)} L/h × ${hm(tH)})</div><div>${f(trip,1)} L</div><div>An- und Abflug (${f(apMin)} min)</div><div>${f(ap,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>${altD>0?`<div>Ausweichplatz (${f(altD)} NM)</div><div>${f(altF,1)} L</div>`:''}
     <div>Endreserve ${f(num('resMin'))} min</div><div>${f(res,1)} L</div><div style="font-weight:600">Mindestens erforderlich</div><div style="font-weight:600">${f(minReq,1)} L</div>
     <div>An Bord (aus Masse &amp; Schwerpunkt)</div><div>${f(onboard,1)} L</div><div style="font-weight:600">Zusatzkraftstoff</div><div style="font-weight:600;color:${extra>=0?'var(--green)':'var(--red)'}">${extra>=0?'+':''}${f(extra,1)} L</div>
     <div>Erwarteter Verbrauch bis Landung</div><div>${f(FUEL.burn,1)} L</div><div>Höchstflugdauer mit Bordkraftstoff</div><div>${hm(endur)}</div>`;
@@ -728,6 +728,7 @@ function calcFuel(){
   $('fuelNote').textContent='Balken: Anteil des Mindestkraftstoffs am Kraftstoff an Bord.';
   if(extra<0) msgs.push(['bad',`Es fehlen ${f(-extra,1)} L gegenüber dem Mindestkraftstoff.`]);
   else msgs.push(['ok',`Kraftstoff reicht, ${f(extra,1)} L über dem Minimum.`]);
+  if(apMin<9.95) msgs.push(['warn',`An- und Abflug: ${f(ap,1)} L reichen nur für ${f(apMin)} min, das LBA-Formular verlangt mindestens 10 min.`]);
   if(p==='75'&&alt>8000) msgs.push(['info','75 % Leistung ist laut Tabelle oberhalb von 8000 ft nicht angegeben.']);
   msgs.push(['info','Leistungsdaten gelten für 1100 kg; bei geringerer Masse ist die Geschwindigkeit eher etwas höher (konservativ).']);
   $('fuelMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
@@ -1199,7 +1200,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
-  {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, NOTAM, Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (10 min), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
+  {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, NOTAM, Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
   {v:'1.2.0',d:'26.12.2026',items:['PLOG-Import erkennt jetzt auch das neue SkyDemon-Layout (Querformat, Kopfwerte unter den Beschriftungen, kumulierte Distanzen und Zeiten, Wegpunktnamen in der Tabellenzeile).','Ausweichplatz wird erkannt (aus der PLOG-Summenzeile oder dem Routennamen) und getrennt gerechnet: Strecke, Zeit, ETA, Landung und Sonnenuntergangsprüfung beziehen sich auf das Ziel; der Ausweichkraftstoff fließt in den Mindestkraftstoff.','Wind, Höhe und TAS je Teilstrecke aus dem PLOG (Windquelle wählbar), Missweisung als Median über alle Teilstrecken.','Frequenzliste: Spalten werden automatisch erkannt (2 oder 4 Spalten), NDB-Frequenzen, mehrzeilige Bezeichnungen.']},
   {v:'1.1.0',d:'10.12.2026',items:['Neuer Bereich „Route“: Import von SkyDemon-GPX (Route, Wegpunkte, Höhe) und PLOG-PDF (Zeiten, Kraftstoff, Wind, Frequenzen, Funkfeuer).','Navigationsplan mit eigenem Wind: Kurs, Luvwinkel, Steuerkurs, Grundgeschwindigkeit, Zeiten, ETA, Kraftstoff je Teilstrecke; Abgleich mit dem PLOG; Tag-VFR-Prüfung gegen Sonnenuntergang.','Route koppelt Entfernung, Höhe, Windkomponente, Verbrauch (Landemasse) und Platzhöhen ins Dashboard.','Start & Landung: getrennte Eingaben für Abflug- und Zielflugplatz.']},
   {v:'1.0.0',d:'05.12.2026',items:['Erste Version: Masse & Schwerpunkt mit Ladediagramm (N/U), Start- und Landestrecken, Reiseleistung und Kraftstoffplanung, Geschwindigkeiten und Limits, Quellenseite.','Datenbasis: Rüstbericht 20.10.2021 und Flughandbuch DR 400/180 (Scan).']},
@@ -1212,10 +1213,10 @@ function buildVersions(){
 }
 
 /* ======================= Persistenz & Init ======================= */
-const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist','apMin','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
+const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
 function save(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
 function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
-  if('rho' in o&&!('apMin' in o)){if(+o.rho===0.72)o.rho='0.75';if(+o.taxi===3)o.taxi='5'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
+  if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75';if(+o.taxi===3)o.taxi='5'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
   IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
 function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();drawBrief();save()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
