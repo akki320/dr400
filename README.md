@@ -1,16 +1,16 @@
 # DR400 – Flugplanungs-Dashboard D-EFMD
 
-Einseitiges HTML-Dashboard (`index.html`) für die Robin DR 400/180 D-EFMD: Masse & Schwerpunkt, Start-/Landestrecken, Reise & Kraftstoff, Limits. Alle Werte mit Quellenangabe aus Flughandbuch und Rüstbericht.
+Einseitiges HTML-Dashboard (`index.html`) für die Robin DR 400/180 D-EFMD: Flugvorbereitung in sechs Schritten (Route, Wetter & NOTAM, Kraftstoff, Beladung, Start & Landung, Abschluss), dazu Limits und Tabellen unter „Nachschlagen“. Alle Werte mit Quellenangabe aus Flughandbuch und Rüstbericht.
 
 SkyDemon-Import: Unter „Route“ die GPX-Routendatei und den PLOG (PDF) hineinziehen. Der PDF-Import lädt pdf.js von cdnjs (Internet nötig).
 
-Rückflug: Unter „Route“ auf „Rückflug erzeugen“, Ausweichflugplatz eingeben, Verbrauch prüfen und die gemeldeten Werte aktualisieren (`rueckflug.js`).
+Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route“ den Ausweichflugplatz eingeben, Verbrauch prüfen und die gemeldeten Werte aktualisieren (`rueckflug.js`).
 
-PDF-Export: Unter „Briefing“ die Angaben ergänzen, dann „PDF-Export“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
+PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
 
 Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öffnen. Die Liste liegt nur im jeweiligen Browser; zum Übertragen und Sichern als Datei speichern und auf dem anderen Gerät laden.
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `ablauf.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

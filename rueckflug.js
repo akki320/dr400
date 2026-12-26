@@ -73,7 +73,7 @@ function reverseRoute(){
   const cond=r=>{const c=(BR.day[r]||{}).cond; return c?{cond:c}:{}}; BR={...BR,rem:{},day:{dep:cond('dst'),dst:cond('dep')}};
   const ret={abgeleitet:true,hin,etaHin,tanks:{...WB.L},burn:r1(WB.burnL),burnPlan:r1(WB.burnL),refuel:0,from:$('burnFrom').value,open:Object.keys(OPEN),alt:{}};
   ROUTE={...ROUTE,name:`${wps[0].name||wps[0].icao} - ${dst.name||dst.icao}`,wps,plog,di:wps.length-1,ret};
-  IMPLOG=[]; BRMSG=[]; writeFuel(); saveRoute(); BOX=''; all();
+  IMPLOG=[]; BRMSG=[]; writeFuel(); saveRoute(); BOX=''; if(window.flowReset) flowReset(); all(); if(window.go) go('route');
 }
 /* Neuer Import über einem Rückflug (aus applyImport) */
 window.retImport=(R,gpx,plog)=>{
@@ -135,7 +135,7 @@ window.drawReturn=()=>{
     const e=k&&box.querySelector(`[data-ret="${k}"]`); if(e){e.value=v; e.focus(); e.setSelectionRange(pos,pos)} }
   const val=k=>k==='burn'?f(q.burn,1).replace(/\./g,''):k==='refuel'?(q.refuel?String(q.refuel).replace('.',','):''):a[k.slice(4)]??'';
   box.querySelectorAll('[data-ret]').forEach(e=>{if(e!==document.activeElement&&e.value!==val(e.dataset.ret)) e.value=val(e.dataset.ret)});
-  $('retSum').textContent=f(WB.totL,1); $('retMan').textContent=fuelManual()?'unter Masse & Schwerpunkt von Hand geändert':'eingetragen unter Masse & Schwerpunkt';
+  $('retSum').textContent=f(WB.totL,1); $('retMan').textContent=fuelManual()?'im Schritt Kraftstoff von Hand geändert':'eingetragen im Schritt Kraftstoff';
   const m=[], o=openText(), etd=parseEtd($('rEtd').value), hp=ROUTE.plog;
   if(typeof ap==='string') m.push(msg('warn',esc(ap))); else if(q.abgeleitet&&!ap) m.push(msg('warn','Noch kein Ausweichflugplatz eingegeben. Ausweichkraftstoff ist nicht eingerechnet.'));
   else if(ap) m.push(msg('ok',`Ausweich ${esc(label(ap))}: ${f(RT.aTot)} NM ab ${esc(label(z))}, Kurs ${p3(RT.rows[RT.rows.length-1].tc)}° rechtweisend.${unk||(q.hin.route.wps||[]).some(w=>w.icao===ap.icao)?'':' Lage aus OurAirports, nicht amtlich.'}`));

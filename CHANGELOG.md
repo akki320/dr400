@@ -5,6 +5,22 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.0.0] – 2026-12-26
+### Geändert
+- Neuer Aufbau in sechs Schritten: Route, Wetter & NOTAM, Kraftstoff, Beladung, Start & Landung, Abschluss. Jeder Schritt braucht nur Werte aus den Schritten davor
+- Ein Schritt gilt erst nach „Geprüft, weiter“ als erledigt und wird wieder offen, wenn sich seine Werte ändern; Warnungen erscheinen rot in der Schrittleiste (`ablauf.js`)
+- METAR, GAFOR und NOTAM stehen zusammen in „Wetter & NOTAM“, die Tanks in „Kraftstoff“, die AIP-Daten in „Start & Landung“, PDF, Speichern und Rückflug im „Abschluss“
+- Limits, Handbuch-Tabellen, Vorgaben, Quellen und Versionen unter „Nachschlagen“
+- Navigationsplan mit weniger Spalten, „Alle Spalten“ blendet den Rest ein; Bestätigungen und Hinweise sind zusammengeklappt
+### Neu
+- „Neuer Flug“ leert die Planung, Flugzeugwerte und Zuschläge bleiben
+- Bahnrichtung aus den gespeicherten Flugplatzdaten wählbar
+### Behoben
+- Karte: Platznamen werden am Rand nicht mehr abgeschnitten
+- Druck- und Dichtehöhe: Beschriftungen und Werte des Abflugplatzes standen vertauscht ausgerichtet
+
+Die Berechnungen sind unverändert.
+
 ## [1.7.0] – 2026-12-26
 ### Geändert
 - Pläne: aktuelle Planung als eine Zeile mit Status (Gespeichert, Geändert, Nicht gespeichert); Namensfeld und Einleitung entfallen
