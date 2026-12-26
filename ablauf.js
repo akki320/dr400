@@ -136,7 +136,7 @@ window.drawFlow=()=>{
   set('pdfNote',nOpen?`${nOpen===1?'1 Schritt':nOpen+' Schritte'} noch nicht geprüft`:'LBA-Formular mit Schwerpunkt und Nachweis');
   const o=openPlan(), saved=o&&o.same&&!o.dirty; set('saveNote',saved?`<span class="t-ok">Gespeichert als „${esc(planShort(o.p))}“</span>`:o&&!o.same?'neuer Flug, der geöffnete Plan bleibt erhalten':o?`Änderungen an „${esc(planShort(o.p))}“`:'noch nicht gespeichert'); $('finSave').disabled=saved; $('finSave').style.opacity=saved?.45:'';
   // Fußzeile
-  const F=$('foot'), k=STEPS.findIndex(x=>x[0]===p), B=$('stepBack'), X=$('stepNext'), M=$('stepMsg'); F.hidden=p==='plans'||(p==='fin');
+  const F=$('foot'), k=STEPS.findIndex(x=>x[0]===p), B=$('stepBack'), X=$('stepNext'), M=$('stepMsg'); F.hidden=p==='fin';
   if(k>=0){const S=ST[k]; B.textContent=k?'Zurück':'Pläne'; B.dataset.go=k?STEPS[k-1][0]:'plans';
     X.hidden=false; X.textContent=S.bad.length?'Weiter':'Geprüft, weiter';
     const t=S.bad[0]||S.hint[0]||S.ok; M.textContent=t.length>90?t.slice(0,88).replace(/\s+\S*$/,'')+' …':t; M.className='m '+(S.bad.length?(S.cls==='bad'?'t-bad':'t-warn'):S.hint.length?'t-warn':'t-ok')}

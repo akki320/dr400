@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.0.1] – 2026-12-26
+### Behoben
+- Pläne: „Zurück zum Flug“ in der Fußzeile führt zum zuletzt geöffneten Schritt; bisher fehlte dort ein Weg zurück
+
 ## [2.0.0] – 2026-12-26
 ### Geändert
 - Neuer Aufbau in sechs Schritten: Route, Wetter & NOTAM, Kraftstoff, Beladung, Start & Landung, Abschluss. Jeder Schritt braucht nur Werte aus den Schritten davor
