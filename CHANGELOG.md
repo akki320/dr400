@@ -5,6 +5,12 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.4.0] – 2026-12-26
+### Neu
+- Start & Landung: METAR-Text je Flugplatz einfügen; Wind, Temperatur und QNH werden nach Bestätigung übernommen (kein Abruf aus dem Internet)
+- Station und Uhrzeit bleiben sichtbar; Hinweise bei anderer Station, Abstand zur ETD, fehlenden Werten und späteren Änderungen von Hand
+- METAR-Wind rechtweisend, Bahnrichtung missweisend gerechnet; Warnungen für Böen, wechselnde Richtung und umlaufenden Wind
+
 ## [1.3.1] – 2026-12-26
 ### Geändert
 - Vorgaben: Rollen/Anlassen 3 l (bisher 5 l), Steigflug-Zuschlag 7 l (bisher 3 l); im Browser gespeicherte alte Vorgabewerte werden einmalig umgestellt
