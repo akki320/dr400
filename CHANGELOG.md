@@ -5,7 +5,7 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
-## [1.5.0] – 2026-12-26
+## [1.6.0] – 2026-12-26
 ### Neu
 - Route: „Rückflug erzeugen“ dreht den Flugplan um (Start/Ziel getauscht, Kurse, Steuerkurse, Geschwindigkeiten und Zeiten neu gerechnet)
 - Ausweichflugplatz des Rückflugs über die ICAO-Kennung; Lage aus `assets/flugplaetze.js` (OurAirports, gemeinfrei, nicht amtlich), sonst Entfernung und Kurs von Hand
@@ -15,6 +15,15 @@
 - „Zurück zum Hinflug“ stellt die ursprüngliche Planung wieder her
 ### Geändert
 - Fehlende TORA/LDA wird als fehlend gemeldet statt als 0 m
+
+## [1.5.0] – 2026-12-26
+### Neu
+- Bereich „Pläne“: Planungen im Browser speichern, öffnen, umbenennen und löschen; Rückfrage bei ungespeicherten Änderungen
+- Ein Flug mit anderer Strecke oder anderem Datum überschreibt den geöffneten Plan nicht
+- Alle Pläne in einer Datei sichern und laden (Abgleich über die Kennung, der neuere Stand gilt); Einzeldateien wie bisher
+### Geändert
+- Speichern und Laden als Datei von „Briefing“ nach „Pläne“ verschoben
+- Felder, die ein älterer Plan nicht enthält, werden beim Öffnen auf die Vorgabe gesetzt
 
 ## [1.4.0] – 2026-12-26
 ### Neu
