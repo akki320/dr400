@@ -6,6 +6,8 @@ SkyDemon-Import: Unter „Route“ die GPX-Routendatei und den PLOG (PDF) hinein
 
 PDF-Export: Unter „Briefing“ die Angaben ergänzen, dann „PDF-Export“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
 
+Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öffnen. Die Liste liegt nur im jeweiligen Browser; zum Übertragen und Sichern als Datei speichern und auf dem anderen Gerät laden.
+
 Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**

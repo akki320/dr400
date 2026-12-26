@@ -31,7 +31,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;padding:12px 20px;flex
 .brand span{font-size:12px;color:var(--text2)}
 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
 .seg button{appearance:none;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:500;
-  padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){.seg button.on{background:#636366}}
 h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:28px 0 4px}
@@ -117,6 +117,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
 <header class="top"><div class="wrap">
   <div class="brand"><b>D-EFMD · DR 400/180</b><span>Flugplanung · Werk-Nr. 1477 · <a href="#" id="verLink" style="color:var(--blue);text-decoration:none">v<span id="verNo"></span></a></span></div>
   <nav class="seg" id="nav">
+    <button data-p="plans">Pläne</button>
     <button data-p="route">Route</button>
     <button data-p="wb" class="on">Masse &amp; Schwerpunkt</button>
     <button data-p="tl">Start &amp; Landung</button>
@@ -130,6 +131,33 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
 </div></header>
 
 <div class="wrap">
+
+<!-- ================= PLÄNE ================= -->
+<section class="page" id="p-plans">
+  <h1>Pläne</h1>
+  <p class="sub">Die aktuelle Planung mit allen Eingaben speichern und später wieder öffnen: Route, Beladung, Kraftstoff, Start &amp; Landung und Briefing.</p>
+  <div class="card noprint">
+    <h2>Aktuelle Planung</h2>
+    <p class="note" id="planState" style="margin:0 0 12px"></p>
+    <input type="text" class="w" id="planName" aria-label="Name des Plans" maxlength="80" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="planUpdate" type="button">Änderungen speichern</button>
+      <button class="btn" id="planNew" type="button">Als neuen Plan speichern</button>
+    </div>
+  </div>
+  <div class="msgs" id="planMsgs" role="status"></div>
+  <h3>Gespeicherte Pläne</h3>
+  <div class="list" id="planList"></div>
+  <h3>Sichern und auf ein anderes Gerät übertragen</h3>
+  <div class="card noprint">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sec" id="planAll" type="button">Alle Pläne als Datei sichern</button>
+      <button class="btn sec" id="planLoad" type="button">Datei laden</button>
+      <input type="file" id="planFile" accept=".json,application/json" style="display:none">
+    </div>
+    <p class="note" style="margin:12px 0 0">Die Liste liegt nur in diesem Browser auf diesem Gerät und wird nicht automatisch abgeglichen. Zum Übertragen: Datei sichern, per AirDrop oder iCloud Drive auf das andere Gerät bringen und dort mit „Datei laden“ öffnen. Safari löscht gespeicherte Daten, wenn die Seite sieben Tage lang nicht benutzt wurde, obwohl Safari in Gebrauch war. Wichtige Pläne deshalb immer auch als Datei sichern.</p>
+  </div>
+</section>
 
 <!-- ================= ROUTE ================= -->
 <section class="page" id="p-route">
@@ -325,9 +353,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
   <p class="sub">Angaben für den LBA-Flugdurchführungsplan. Graue Vorschläge kommen aus Route, PLOG und Start &amp; Landung und werden ins PDF übernommen, solange das Feld leer ist.</p>
   <div class="card noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <button class="btn" id="pdfBtn2" type="button">Flugdurchführungsplan (PDF)</button>
-    <button class="btn sec" id="planSave" type="button">Planung speichern</button>
-    <button class="btn sec" id="planLoad" type="button">Planung laden</button>
-    <input type="file" id="planFile" accept=".json,application/json" style="display:none">
+    <button class="btn sec" id="planGo" type="button">Planung speichern / öffnen</button>
   </div>
   <div class="msgs" id="briefMsgs"></div>
   <div class="grid g2">
@@ -1260,19 +1286,20 @@ function infoFromPlog(){
   const low=N.secs.filter(s=>s.msa!=null&&s.lvl<s.msa); if(low.length){const lv=low.map(s=>s.lvl), a=Math.min(...lv), b=Math.max(...lv); out.push(`Achtung: geplante Höhen ${a===b?f(a):f(a)+'-'+f(b)} ft liegen unter der MSA (bis ${f(Math.max(...low.map(s=>s.msa)))} ft)`)}
   const old=linesOf('bInfo',9).filter(l=>!out.includes(l)); $('bInfo').value=[...out,...old].join('\n'); all();
 }
-/* Planung als Datei */
+/* Planung als Objekt (für Liste und Datei) */
 function download(data,name,type){const u=URL.createObjectURL(new Blob([data],{type})); const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function flightId(){const N=navlog(), etd=parseEtd($('rEtd').value); const d=etd!=null?new Date(etd).toISOString():''; const c=s=>(icaoOf(s)||String(s||'').replace(/[^\wÄÖÜäöüß-]+/g,'_')||'XXXX');
   return {route:N?`${c(N.dep)}-${c(N.dst)}`:'ohne Route',date:d.slice(0,10)||'ohne Datum',time:d?d.slice(11,16).replace(':','')+'Z':''}}
-function planObject(){all(); const inputs={}; IDS.forEach(i=>{const e=$(i); inputs[i]=e.type==='checkbox'?e.checked:e.value});
+function planObject(){all(); return planData()}
+function planData(){const inputs={}; IDS.forEach(i=>{const e=$(i); inputs[i]=e.type==='checkbox'?e.checked:e.value});
   const ad={}; adData(navlog()).forEach(a=>{if(BR.ad[a.key]) ad[a.key]=BR.ad[a.key]});
   return {typ:'D-EFMD Flugplanung',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),inputs,route:ROUTE,briefing:{rem:BR.rem,day:BR.day,ad}}}
 function applyPlan(o){
   if(!o||o.typ!=='D-EFMD Flugplanung'||!o.inputs) throw new Error('Das ist keine Planungsdatei aus diesem Dashboard.');
   if(!(o.format<=1)) throw new Error(`Die Datei stammt aus einer neueren Dashboard-Version (${esc(o.version)}).`);
   if(o.route&&!Array.isArray(o.route.wps)&&!o.route.plog) throw new Error('Die Route in der Datei ist beschädigt.');
-  ['met','metA','dmet','dmetA'].forEach(i=>$(i).value=''); // ältere Dateien enthalten kein METAR
-  IDS.forEach(i=>{if(i in o.inputs){const e=$(i); if(e.type==='checkbox') e.checked=!!o.inputs[i]; else e.value=o.inputs[i]}});
+  // Felder, die ein älterer Plan noch nicht kennt (z. B. METAR), auf die Vorgabe setzen statt den Wert des vorigen Flugs zu behalten
+  IDS.forEach(i=>{const e=$(i), v=i in o.inputs?o.inputs[i]:DEFAULTS[i]; if(e.type==='checkbox') e.checked=!!v; else e.value=v});
   ROUTE=o.route||null; IMPLOG=[]; if(ROUTE) localStorage.setItem('efmd_route',JSON.stringify(ROUTE)); else localStorage.removeItem('efmd_route');
   const b=o.briefing||{}; BR={rem:b.rem||{},day:b.day||{},ad:{...BR.ad,...(b.ad||{})}};
   BRMSG=[['ok',`Planung geladen (gespeichert ${esc(String(o.gespeichert||'').slice(0,16).replace('T',' '))} Z mit v${esc(o.version)}).`]];
@@ -1283,13 +1310,91 @@ function applyPlan(o){
   $('bEtd').addEventListener('input',()=>{$('rEtd').value=$('bEtd').value;all()});
   $('bInfoFill').onclick=infoFromPlog; bindLines('notamLines','bNotam'); bindLines('wxLines','bWx');
   $('adTab').addEventListener('input',e=>{const d=e.target.dataset; if(!d.ad) return; const a=adData(navlog()).find(x=>x.role===d.ad), v=e.target.value.trim();
-    const t=AD_DAY.includes(d.k)?(BR.day[d.ad]=BR.day[d.ad]||{}):(BR.ad[a.key]=BR.ad[a.key]||{}); if(v) t[d.k]=v; else delete t[d.k]; drawBrief()});
-  $('navTab').addEventListener('input',e=>{const k=e.target.dataset.rem; if(k==null) return; const v=e.target.value; if(v.trim()) BR.rem[k]=v; else delete BR.rem[k]; drawBrief()});
-  $('planSave').onclick=()=>{const o=planObject(), i=flightId(); download(JSON.stringify(o,null,1),['Planung',i.route,i.date,i.time].filter(Boolean).join(' ')+'.json','application/json')};
-  $('planLoad').onclick=()=>$('planFile').click();
-  $('planFile').onchange=async()=>{const fl=$('planFile').files[0]; $('planFile').value=''; if(!fl) return; try{applyPlan(JSON.parse(await fl.text()))}catch(e){BRMSG=[['bad',e instanceof SyntaxError?'Die Datei ist kein gültiges JSON.':e.message]];drawBrief()}};
+    const t=AD_DAY.includes(d.k)?(BR.day[d.ad]=BR.day[d.ad]||{}):(BR.ad[a.key]=BR.ad[a.key]||{}); if(v) t[d.k]=v; else delete t[d.k]; drawBrief(); drawPlans()});
+  $('navTab').addEventListener('input',e=>{const k=e.target.dataset.rem; if(k==null) return; const v=e.target.value; if(v.trim()) BR.rem[k]=v; else delete BR.rem[k]; drawBrief(); drawPlans()});
   const pdf=async()=>{try{await exportPDF()}catch(e){console.error(e);BRMSG=[['bad','PDF konnte nicht erzeugt werden: '+esc(e.message)]];drawBrief();document.querySelector('#nav button[data-p="brief"]').click()}};
   $('pdfBtn').onclick=pdf; $('pdfBtn2').onclick=pdf;
+})();
+
+/* ======================= GESPEICHERTE PLÄNE ======================= */
+/* efmd_plans: [{id,name,label,route,date,saved,plan}], plan = planData(); efmd_cur: {id,sig} des geöffneten Plans */
+let PLMSG=[], plRaw=null, plList=[];
+function plans(){const r=localStorage.getItem('efmd_plans')||'[]'; if(r!==plRaw){plRaw=r; try{const l=JSON.parse(r); plList=Array.isArray(l)?l:[]}catch(e){plList=[]}} return plList}
+function putPlans(l){try{localStorage.setItem('efmd_plans',JSON.stringify(l)); return true}catch(e){plRaw=null; PLMSG=[['bad','Der Browser hat keinen Speicherplatz mehr frei. Es wurde nichts gespeichert. Bitte Pläne als Datei sichern und alte Pläne löschen.']]; return false}}
+function cur(){try{return JSON.parse(localStorage.getItem('efmd_cur')||'null')}catch(e){return null}}
+function setCur(id){if(id) localStorage.setItem('efmd_cur',JSON.stringify({id,sig:planSig()})); else localStorage.removeItem('efmd_cur')}
+function planSig(o=planData()){const t=JSON.stringify([o.inputs,o.route,o.briefing]); let h=5381; for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return t.length+'-'+h}
+const planLabel=()=>{const i=flightId(); return [i.route,i.date,i.time].filter(Boolean).join(' ')};
+const planTitle=p=>p.name||p.label;
+const zTime=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/); return m?`${m[3]}.${m[2]}.${m[1]} ${m[4]} Z`:'–'};
+// Andere Strecke oder anderes Datum (z. B. Rückflug) ist ein anderer Flug: der geöffnete Plan darf dann nicht überschrieben werden
+function openPlan(){const c=cur(), p=c&&plans().find(x=>x.id===c.id); if(!p) return null; const i=flightId(); return {p,same:p.route===i.route&&p.date===i.date,dirty:c.sig!==planSig()}}
+function unsaved(){const o=openPlan(); if(o) return o.dirty; return !!ROUTE||IDS.some(i=>{if(i==='burn') return false; const e=$(i); return (e.type==='checkbox'?e.checked:e.value)!==DEFAULTS[i]})}
+function drawPlans(){
+  const o=openPlan(), can=o&&o.same;
+  $('planState').textContent=!o?(unsaved()?'Noch nicht gespeichert.':'Noch keine Eingaben.'):!o.same?`Strecke oder Datum weichen vom geöffneten Plan „${planTitle(o.p)}“ ab. Dieser bleibt unverändert, die aktuelle Planung wird als neuer Plan gespeichert.`:o.dirty?`„${planTitle(o.p)}“ ist geöffnet und hat ungespeicherte Änderungen.`:`„${planTitle(o.p)}“ ist geöffnet und gespeichert.`;
+  $('planUpdate').hidden=!can; $('planUpdate').disabled=!!can&&!o.dirty; $('planUpdate').style.opacity=can&&!o.dirty?.45:''; $('planNew').className=can?'btn sec':'btn';
+  $('planName').placeholder=`Name für neuen Plan (sonst „${planLabel()}“)`;
+  const l=[...plans()].sort((a,b)=>String(b.saved).localeCompare(String(a.saved)));
+  const h=l.length?l.map(p=>`<div class="row" style="flex-wrap:wrap"><div class="lab" style="flex:1 1 240px;overflow-wrap:anywhere"><b>${esc(planTitle(p))}</b>${o&&o.p.id===p.id?' <span class="src">geöffnet</span>':''}<small>${p.name&&p.name!==p.label?esc(p.label)+' · ':''}gespeichert ${zTime(p.saved)}</small></div><div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap">${[['open','Öffnen'],['name','Umbenennen'],['file','Als Datei'],['del','Löschen']].map(([k,t])=>`<button class="btn sec" type="button" data-act="${k}" data-id="${esc(p.id)}" aria-label="${t}: ${esc(planTitle(p))}"${k==='del'?' style="color:var(--red)"':''}>${t}</button>`).join('')}</div></div>`).join(''):'<div class="row"><div class="lab note">Noch keine Pläne gespeichert.</div></div>';
+  if(drawPlans.h!==h){$('planList').innerHTML=h; drawPlans.h=h}
+  $('planAll').disabled=!l.length; $('planAll').style.opacity=l.length?'':.45;
+  $('planMsgs').innerHTML=PLMSG.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join('');
+}
+function savePlan(asNew){
+  const plan=planObject(), i=flightId(), o=openPlan(), old=!asNew&&o&&o.same?o.p:null, name=$('planName').value.trim();
+  const p={id:old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:name||(old?old.name:''),label:planLabel(),route:i.route,date:i.date,saved:plan.gespeichert,plan};
+  if(putPlans(old?plans().map(x=>x.id===p.id?p:x):[...plans(),p])){setCur(p.id); $('planName').value=''; PLMSG=[['ok',`„${esc(planTitle(p))}“ gespeichert.`]]; try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+  drawPlans();
+}
+function showPlan(plan,id){ // Plan in die Eingaben übernehmen; Fehler erscheinen auf der Seite „Pläne“
+  try{applyPlan(plan)}catch(e){PLMSG=[['bad',esc(e.message)]]; drawPlans(); return false}
+  setCur(id); PLMSG=[...BRMSG];
+  if(String(plan.gespeichert||'').slice(0,10)!==new Date().toISOString().slice(0,10)) PLMSG.push(['warn','Wetter, NOTAM, Beladung und Kraftstoff sind auf dem Stand von damals. Vor dem Flug bitte aktualisieren.']);
+  drawPlans(); return true;
+}
+const mayReplace=()=>!unsaved()||confirm('Die aktuelle Planung hat ungespeicherte Änderungen. Trotzdem öffnen und die Änderungen verwerfen?');
+const fileOf=p=>({...p.plan,id:p.id,name:p.name});
+async function giveFile(data,name){ // iPhone/iPad: Teilen-Menü (AirDrop, Dateien), sonst Download
+  const t=JSON.stringify(data,null,1);
+  if(navigator.maxTouchPoints>1&&navigator.canShare){const fl=new File([t],name,{type:'application/json'});
+    if(navigator.canShare({files:[fl]})) try{await navigator.share({files:[fl]}); return}catch(e){if(e.name==='AbortError') return}}
+  download(t,name,'application/json');
+}
+const safeName=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
+function rowOf(o){ // Listeneintrag aus einer einzelnen Planungsdatei
+  const m=String(o.inputs.rEtd||'').match(/^\d{4}-\d\d-\d\d/); return {id:String(o.id||'datei-'+(o.gespeichert||Date.now())),name:String(o.name||''),label:'',route:'',date:m?m[0]:'',saved:String(o.gespeichert||''),plan:o}}
+const okPlan=o=>!!o&&o.typ==='D-EFMD Flugplanung'&&!!o.inputs&&o.format<=1;
+function loadList(o){
+  if(!(o.format<=1)||!Array.isArray(o.plaene)) throw new Error('Die Sicherungsdatei ist beschädigt oder stammt aus einer neueren Dashboard-Version.');
+  const l=[...plans()]; let add=0, upd=0, keep=0, bad=0;
+  o.plaene.forEach(p=>{ if(!p||!p.id||!okPlan(p.plan)){bad++;return}
+    const q={id:String(p.id),name:String(p.name||''),label:String(p.label||''),route:String(p.route||''),date:String(p.date||''),saved:String(p.saved||''),plan:p.plan};
+    const i=l.findIndex(x=>x.id===q.id); if(i<0){l.push(q);add++} else if(q.saved>l[i].saved){l[i]=q;upd++} else keep++});
+  if(!putPlans(l)) return; const n=k=>`${k} ${k===1?'Plan':'Pläne'}`;
+  PLMSG=[['ok',`Sicherung geladen: ${n(add)} neu, ${n(upd)} durch neueren Stand ersetzt, ${n(keep)} schon vorhanden.`]]; if(bad) PLMSG.push(['warn',`${n(bad)} in der Datei nicht lesbar und übersprungen.`]);
+}
+function loadOne(o){
+  if(!mayReplace()) return; const p=o&&o.inputs?rowOf(o):null, have=p&&plans().find(x=>x.id===p.id);
+  if(!showPlan(o,null)) return;
+  if(have&&have.saved>p.saved){PLMSG.push(['warn',`In der Liste liegt ein neuerer Stand von „${esc(planTitle(have))}“. Er bleibt erhalten; die geöffnete Datei ist noch nicht in der Liste.`]); return}
+  const i=flightId(), {id,name,...plan}=o; Object.assign(p,{label:planLabel(),route:i.route,date:i.date,plan});
+  if(putPlans(have?plans().map(x=>x.id===p.id?p:x):[...plans(),p])) setCur(p.id);
+}
+(()=>{
+  $('planGo').onclick=()=>document.querySelector('#nav button[data-p="plans"]').click();
+  $('planNew').onclick=()=>savePlan(true); $('planUpdate').onclick=()=>savePlan(false);
+  $('planAll').onclick=()=>giveFile({typ:'D-EFMD Planliste',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),plaene:plans()},`D-EFMD Plaene ${new Date().toISOString().slice(0,10)}.json`);
+  $('planLoad').onclick=()=>$('planFile').click();
+  $('planFile').onchange=async()=>{const fl=$('planFile').files[0]; $('planFile').value=''; if(!fl) return;
+    try{const o=JSON.parse(await fl.text()); if(o&&o.typ==='D-EFMD Planliste') loadList(o); else loadOne(o)}catch(e){PLMSG=[['bad',e instanceof SyntaxError?'Die Datei ist kein gültiges JSON.':esc(e.message)]]} drawPlans()};
+  $('planList').onclick=e=>{const b=e.target.closest('button[data-act]'); if(!b) return; const p=plans().find(x=>x.id===b.dataset.id); if(!p){drawPlans();return}
+    const a=b.dataset.act, c=cur();
+    if(a==='open'){if(mayReplace()&&showPlan(p.plan,p.id)) window.scrollTo({top:0})}
+    if(a==='file') giveFile(fileOf(p),safeName('Planung '+planTitle(p))+'.json');
+    if(a==='name'){const n=prompt('Name des Plans (leer = automatisch)',planTitle(p)); if(n===null) return; const t=n.trim().slice(0,80); if(putPlans(plans().map(x=>x.id===p.id?{...x,name:t===x.label?'':t}:x))) PLMSG=[]; drawPlans()}
+    if(a==='del'&&confirm(`Plan „${planTitle(p)}“ endgültig löschen?`)){if(putPlans(plans().filter(x=>x.id!==p.id))){if(c&&c.id===p.id) setCur(null); PLMSG=[['info',`„${esc(planTitle(p))}“ gelöscht.`]]} drawPlans()}};
+  window.addEventListener('storage',e=>{if(e.key==='efmd_plans') drawPlans()});
 })();
 
 /* ======================= VERSIONSHISTORIE ======================= */
@@ -1299,6 +1404,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'1.5.0',d:'26.12.2026',items:['Neuer Bereich „Pläne“: Planungen mit allen Eingaben im Browser speichern, wieder öffnen, umbenennen und löschen. Ein Flug mit anderer Strecke oder anderem Datum überschreibt den geöffneten Plan nicht.','Alle Pläne gemeinsam als Datei sichern und auf einem anderen Gerät laden. Speichern und Laden einzelner Dateien ist von „Briefing“ nach „Pläne“ umgezogen.']},
   {v:'1.4.0',d:'26.12.2026',items:['Start & Landung: METAR-Text je Flugplatz einfügen und Wind, Temperatur und QNH übernehmen, mit Anzeige von Station und Uhrzeit. Läuft im Browser, ohne Abruf aus dem Internet.','METAR-Wind wird als rechtweisend gerechnet. Böen, wechselnde Richtung und umlaufender Wind erscheinen als Warnung.']},
   {v:'1.3.1',d:'26.12.2026',items:['Vorgaben geändert: Rollen/Anlassen 3 l (bisher 5 l), Steigflug-Zuschlag 7 l (bisher 3 l). Gespeicherte alte Vorgabewerte werden einmalig umgestellt, eigene Werte bleiben.']},
   {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, je 6 Zeilen NOTAM und Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
@@ -1315,16 +1421,17 @@ function buildVersions(){
 
 /* ======================= Persistenz & Init ======================= */
 const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
+const DEFAULTS={}; IDS.forEach(i=>{const e=$(i); DEFAULTS[i]=e.type==='checkbox'?e.checked:e.value}); // vor load(): Vorgaben aus dem HTML
 function save(){const o={_vorgaben:'1.3.1'};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
 function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
   if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
   if('taxi' in o&&o._vorgaben!=='1.3.1'){if(+o.taxi===5)o.taxi='3';if(+o.climbAdd===3)o.climbAdd='7'} // Vorgaben bis v1.3.0 einmalig ersetzen
   IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
-function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();drawMetar('');drawMetar('d');drawBrief();save()}
+function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();drawMetar('');drawMetar('d');drawBrief();save();drawPlans()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
-$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');location.reload()};
+$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');localStorage.removeItem('efmd_cur');location.reload()};
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 const t=localStorage.getItem('efmd_tab'); if(t){const b=document.querySelector(`#nav button[data-p="${t}"]`); b&&b.click();}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
