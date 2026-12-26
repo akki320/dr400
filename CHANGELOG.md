@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.3.1] – 2026-12-26
+### Geändert
+- Vorgaben: Rollen/Anlassen 3 l (bisher 5 l), Steigflug-Zuschlag 7 l (bisher 3 l); im Browser gespeicherte alte Vorgabewerte werden einmalig umgestellt
+
 ## [1.3.0] – 2026-12-26
 ### Neu
 - Export des LBA-Flugdurchführungsplans VFR als PDF (pdf-lib, lokal in `vendor/`): Seiten 1 und 2 mit bearbeitbaren Feldern, Seite 3 Schwerpunktdiagramm im Dashboard-Layout, Seite 4 Nachweis des Rechenwegs

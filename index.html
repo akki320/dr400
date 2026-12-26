@@ -296,8 +296,8 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
       </div>
       <h3>Zuschläge</h3>
       <div class="list">
-        <div class="row"><div class="lab">Rollen / Anlassen<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="taxi" value="5" min="0" step="1"><span class="unit">L</span></div>
-        <div class="row"><div class="lab">Steigflug-Zuschlag<small><span class="src as">FHB-Seite 5.3 fehlt im Scan</span></small></div><input type="number" id="climbAdd" value="3" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Rollen / Anlassen<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="taxi" value="3" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Steigflug-Zuschlag<small><span class="src as">FHB-Seite 5.3 fehlt im Scan</span></small></div><input type="number" id="climbAdd" value="7" min="0" step="1"><span class="unit">L</span></div>
         <div class="row"><div class="lab">An- und Abflug<small>LBA-Formular: mindestens 10 min (75 %: 6,5 L)</small></div><input type="number" id="apL" value="7" min="0" step="0.5"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Unvorhergesehenes<small>Prozent des Streckenkraftstoffs</small></div><input type="number" id="cont" value="5" min="0" step="1"><span class="unit">%</span></div>
         <div class="row"><div class="lab">Endreserve<small>Tag-VFR üblich 30 min <span class="src as">Part-NCO prüfen</span></small></div><input type="number" id="resMin" value="30" min="0" step="5"><span class="unit">min</span></div>
@@ -1220,6 +1220,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'1.3.1',d:'26.12.2026',items:['Vorgaben geändert: Rollen/Anlassen 3 l (bisher 5 l), Steigflug-Zuschlag 7 l (bisher 3 l). Gespeicherte alte Vorgabewerte werden einmalig umgestellt, eigene Werte bleiben.']},
   {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, je 6 Zeilen NOTAM und Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
   {v:'1.2.0',d:'26.12.2026',items:['PLOG-Import erkennt jetzt auch das neue SkyDemon-Layout (Querformat, Kopfwerte unter den Beschriftungen, kumulierte Distanzen und Zeiten, Wegpunktnamen in der Tabellenzeile).','Ausweichplatz wird erkannt (aus der PLOG-Summenzeile oder dem Routennamen) und getrennt gerechnet: Strecke, Zeit, ETA, Landung und Sonnenuntergangsprüfung beziehen sich auf das Ziel; der Ausweichkraftstoff fließt in den Mindestkraftstoff.','Wind, Höhe und TAS je Teilstrecke aus dem PLOG (Windquelle wählbar), Missweisung als Median über alle Teilstrecken.','Frequenzliste: Spalten werden automatisch erkannt (2 oder 4 Spalten), NDB-Frequenzen, mehrzeilige Bezeichnungen.']},
   {v:'1.1.0',d:'10.12.2026',items:['Neuer Bereich „Route“: Import von SkyDemon-GPX (Route, Wegpunkte, Höhe) und PLOG-PDF (Zeiten, Kraftstoff, Wind, Frequenzen, Funkfeuer).','Navigationsplan mit eigenem Wind: Kurs, Luvwinkel, Steuerkurs, Grundgeschwindigkeit, Zeiten, ETA, Kraftstoff je Teilstrecke; Abgleich mit dem PLOG; Tag-VFR-Prüfung gegen Sonnenuntergang.','Route koppelt Entfernung, Höhe, Windkomponente, Verbrauch (Landemasse) und Platzhöhen ins Dashboard.','Start & Landung: getrennte Eingaben für Abflug- und Zielflugplatz.']},
@@ -1234,9 +1235,10 @@ function buildVersions(){
 
 /* ======================= Persistenz & Init ======================= */
 const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
-function save(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
+function save(){const o={_vorgaben:'1.3.1'};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
 function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
-  if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75';if(+o.taxi===3)o.taxi='5'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
+  if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
+  if('taxi' in o&&o._vorgaben!=='1.3.1'){if(+o.taxi===5)o.taxi='3';if(+o.climbAdd===3)o.climbAdd='7'} // Vorgaben bis v1.3.0 einmalig ersetzen
   IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
 function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();drawBrief();save()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
