@@ -1,0 +1,1409 @@
+// Lage der Flugplätze für die Ausweichstrecke. Quelle: OurAirports (gemeinfrei), Stand 26.12.2026. ICAO;Breite;Länge;Name
+// Nicht amtlich: nur für Kurs und Entfernung, nie für Platzhöhe, Bahn oder Frequenz verwenden.
+window.FLUGPLAETZE=`EBAM;50.74010;3.48490;Amougies
+EBAR;49.66198;5.88595;Arlon-Sterpenich Ultralight
+EBAV;50.70615;5.06774;Avernas-le-Bauduin Ultralight
+EBAW;51.19067;4.46315;Antwerp (Deurne)
+EBBE;50.75860;4.76833;Beauvechain
+EBBL;51.16830;5.47000;Kleine Brogel
+EBBN;50.41500;6.27639;Büllingen
+EBBR;50.90140;4.48444;Brussels
+EBBT;51.34259;4.50345;Brasschaat
+EBBX;49.89148;5.22741;Jehonville
+EBBY;50.56814;4.43522;Baisy-Thy Ultralight
+EBBZ;50.54234;4.38247;Buzet
+EBCF;50.15280;4.38722;Cerfontaine
+EBCI;50.46196;4.45956;Brussels South Charleroi
+EBCV;50.57580;3.83100;Chièvres
+EBDT;51.00403;5.06470;Schaffen
+EBFN;51.09030;2.65278;Koksijde
+EBFS;50.24330;4.64583;Florennes
+EBGB;50.94855;4.39181;Grimbergen
+EBGG;50.75560;3.86389;Overboelare
+EBHN;51.30610;4.38722;Hoevenen
+EBIS;50.66364;3.80468;Ath/Isieres
+EBKH;51.18096;5.22112;Balen-Keiheuvel
+EBKT;50.81888;3.20955;Kortrijk-Wevelgem
+EBLB;50.48482;6.18301;Elsenborn
+EBLE;51.12000;5.30722;Leopoldsburg
+EBLG;50.63857;5.44390;Liège
+EBMB;50.91342;4.49101;Melsbroek
+EBMG;50.10421;4.63606;Matagne-la-Petite Ultralight
+EBML;50.37503;4.92649;Maillen Ultralight
+EBMO;50.85128;3.14767;Moorsele
+EBNM;50.48971;4.76970;Namur-Suarlée
+EBOS;51.19980;2.87467;Ostend-Bruges
+EBSG;50.45801;3.82100;Saint-Ghislain
+EBSH;50.03590;5.40425;Saint Hubert
+EBSL;50.94935;5.59355;Zutendaal
+EBSP;50.48201;5.91343;Spa-La Sauvenière
+EBST;50.79077;5.19958;Sint-Truiden / Brustem
+EBSU;50.03440;5.44081;Saint Hubert
+EBTN;50.78170;4.95778;Goetsenhoven
+EBTX;50.55110;5.85400;Theux (Verviers)
+EBTY;50.53164;3.49619;Maubray
+EBUL;51.14420;3.47556;Ursel
+EBWE;51.39480;4.96019;Weelde
+EBZH;50.97037;5.37533;Kiewit Hasselt
+EBZR;51.26909;4.76243;Oostmalle
+EBZU;51.25555;3.13986;Zuienkerke Sport Aviation
+EBZW;51.01540;5.52647;Genk Zwartberg
+EDAB;51.19361;14.51972;Bautzen
+EDAC;50.98195;12.50639;Leipzig–Altenburg
+EDAD;51.83180;12.18401;Dessau
+EDAE;52.19720;14.58570;Eisenhüttenstadt
+EDAG;50.64417;13.12639;Großrückerswalde
+EDAH;53.87870;14.15230;Heringsdorf
+EDAI;52.82667;12.54194;Sonderlandeplatz Segeletz
+EDAJ;50.88167;12.13583;Gera-Leumnitz
+EDAK;51.30806;13.55556;Großenhain
+EDAM;51.36256;11.94113;Merseburg
+EDAN;53.36244;11.61376;Neustadt-Glewe
+EDAO;51.49347;10.83756;Nordhausen
+EDAP;51.68472;14.42306;Cottbus-Neuhausen
+EDAQ;51.55222;12.05389;Halle-Oppin
+EDAR;50.97960;13.90845;Pirna-Pratzschwitz
+EDAS;51.63464;13.67505;Finsterwalde-Heinrichsruh
+EDAT;51.45111;14.19944;Nardt
+EDAU;51.29361;13.35611;Riesa-Göhlis
+EDAV;52.82631;13.70132;Eberswalde-Finow
+EDAW;51.57778;12.49444;Roitzschjora
+EDAX;53.30639;12.75222;Müritz Airpark
+EDAY;52.58055;13.91667;Strausberg
+EDAZ;52.20463;13.15953;Schönhagen
+EDBA;50.84187;11.06993;Arnstadt-Alkersleben
+EDBC;51.85640;11.42030;Cochstedt
+EDBE;52.43750;12.59000;Brandenburg-Mühlenfeld
+EDBF;52.79349;12.76032;Fehrbellin
+EDBG;52.24177;11.85619;Burg
+EDBH;54.33825;12.71051;Stralsund-Barth
+EDBI;50.70167;12.45389;Zwickau
+EDBJ;50.91535;11.71420;Jena-Schöngleina
+EDBK;52.91889;12.42528;Kyritz
+EDBL;51.24583;11.69333;Laucha
+EDBM;52.07361;11.62639;Magdeburg City
+EDBN;53.60220;13.30600;Neubrandenburg Trollenhagen
+EDBO;51.89973;13.05281;Oehna
+EDBP;53.61528;11.56111;Pinnow
+EDBQ;51.67207;13.96010;Bronkow
+EDBR;51.36333;14.95000;Rothenburg/Görlitz
+EDBS;51.19841;11.19176;Sömmerda-Dermsdorf
+EDBT;51.38055;11.44667;Allstedt
+EDBU;53.18002;12.18455;Pritzwalk-Sommersberg
+EDBV;54.33584;13.04333;Stralsund
+EDBW;52.63167;13.76694;Werneuchen
+EDBX;51.15889;14.95028;Görlitz
+EDBY;53.97276;13.34338;Schmoldow
+EDBZ;51.49193;13.87937;Schwarzheide/Schipkau
+EDCA;53.83280;13.66861;Anklam Otto Lilienthal
+EDCB;51.74583;11.22972;Ballenstedt
+EDCE;52.48279;14.09074;Müncheberg-Eggersdorf
+EDCG;54.38347;13.32554;Rügen
+EDCH;51.04341;12.23189;Sprossen (Zeitz)
+EDCI;51.27182;14.50571;Klix
+EDCJ;50.74750;12.83750;Chemnitz/Jahnsdorf
+EDCK;51.72375;11.94883;Köthen
+EDCL;52.70944;12.07333;Klietz-Scharlibbe
+EDCM;51.29694;14.12750;Kamenz
+EDCO;51.26778;10.63472;Obermehler-Schlotheim
+EDCP;54.15778;13.77444;Peenemünde
+EDCQ;51.76694;11.49833;Aschersleben
+EDCR;54.08194;11.64917;Rerik-Zweedorf
+EDCS;52.30833;13.10056;Saarmund
+EDCT;51.39500;12.53694;Taucha
+EDCU;53.80528;12.23056;Güstrow
+EDCV;53.50528;13.94833;Pasewalk
+EDCW;53.91444;11.49944;Wismar
+EDCX;54.16167;12.24861;Purkshof
+EDCY;51.57556;14.13694;Spremberg-Welzow
+EDDB;52.36174;13.50234;Berlin Brandenburg
+EDDC;51.13412;13.76783;Dresden
+EDDE;50.97828;10.96071;Erfurt-Weimar
+EDDF;50.02671;8.55835;Frankfurt Main
+EDDG;52.13382;7.68848;Münster Osnabrück
+EDDH;53.63040;9.98823;Hamburg Helmut Schmidt
+EDDK;50.86590;7.14274;Cologne Bonn
+EDDL;51.28950;6.76678;Düsseldorf
+EDDM;48.35380;11.78610;Munich
+EDDN;49.49870;11.07806;Nuremberg
+EDDP;51.42066;12.23270;Leipzig/Halle
+EDDR;49.21455;7.10973;Saarbrücken
+EDDS;48.68990;9.22196;Stuttgart
+EDDV;52.46110;9.68508;Hannover
+EDDW;53.04679;8.78932;Bremen
+EDEB;51.12917;10.62222;Bad Langensalza
+EDEG;50.97000;10.72778;Gotha-Ost
+EDEH;49.34500;8.48778;Herrenteich
+EDEL;49.90833;7.90778;Langenlonsheim
+EDEM;51.06275;9.42201;Mosenberg Airfeld
+EDEN;50.84405;9.70722;Bad Hersfeld
+EDEP;49.62194;8.62444;Heppenheim
+EDEQ;51.21305;10.54861;Mühlhausen
+EDER;50.49881;9.95417;Wasserkuppe
+EDES;49.85376;8.58624;August Euler
+EDEW;49.58167;9.40222;Walldürn
+EDFA;50.28833;8.53389;Anspach-Taunus
+EDFB;50.33797;8.87898;Reichelsheim
+EDFC;49.93881;9.06278;Aschaffenburg
+EDFD;50.30606;10.22728;Bad Neustadt/Saale-Grasberg
+EDFE;49.96000;8.64304;Frankfurt-Egelsbach
+EDFG;50.19674;9.16706;Gelnhausen
+EDFH;49.94635;7.26173;Frankfurt-Hahn
+EDFI;50.78778;8.39278;Hirzenhain
+EDFJ;50.09852;9.88390;Lager Hammelburg
+EDFK;50.21056;10.06889;Bad Kissingen
+EDFL;50.54479;8.59275;Gießen-Lützellinden
+EDFM;49.47306;8.51417;Mannheim-City
+EDFN;50.87444;8.81500;Marburg-Schönstadt
+EDFO;49.67847;8.97161;Michelstadt-Odenwald
+EDFP;50.36220;8.71164;Ober-Mörlen
+EDFQ;51.03527;8.68100;Allendorf-Eder
+EDFR;49.38894;10.21856;Rothenburg ob der Tauber
+EDFS;50.01083;10.25111;Schweinfurt South
+EDFT;50.68367;9.41170;Lauterbach
+EDFU;49.69504;9.18236;Mainbullau
+EDFV;49.60695;8.36833;Worms
+EDFW;49.81778;9.89750;Würzburg-Schenkenturm
+EDFX;49.32528;8.52861;Hockenheim
+EDFY;50.42695;8.01111;Limburg-Elz
+EDFZ;49.96750;8.14722;Mainz-Finthen
+EDGA;50.59306;7.94500;Ailertchen
+EDGB;50.67639;8.16944;Breitscheid
+EDGE;50.99160;10.47973;Eisenach-Kindel
+EDGF;50.47528;9.44322;Fulda-Jossa
+EDGH;49.79861;9.83667;Hettstadt
+EDGI;49.32167;9.66306;Ingelfingen-Bühlhof
+EDGJ;49.67361;10.07139;Ochsenfurt
+EDGK;51.25222;8.87361;Korbach
+EDGM;49.39889;9.12389;Mosbach-Lohrbach
+EDGP;49.84167;8.37667;Oppenheim
+EDGQ;51.00027;8.30914;Schameder
+EDGR;50.56638;8.86916;Gießen-Reiskirchen
+EDGS;50.70770;8.08297;Siegerland
+EDGT;50.79528;8.45833;Bottenhorn
+EDGU;49.51584;9.66944;Unterschüpf
+EDGW;51.30722;9.17528;Flugplatz „Graner Berg“
+EDGX;49.30306;8.65889;Walldorf
+EDGY;49.74429;10.20731;Kitzingen
+EDGZ;49.56676;8.61145;Weinheim/Bergstraße
+EDHB;54.24445;11.02472;Grube
+EDHC;53.01716;11.14473;Lüchow-Rehbeck
+EDHD;51.40755;10.14530;Eichsfeld
+EDHE;53.64548;9.70350;Uetersen-Heist
+EDHF;53.99201;9.57641;Itzehoe Hungriger Wolf
+EDHG;53.24832;10.45871;Lüneburg
+EDHI;53.53528;9.83556;Hamburg-Finkenwerder
+EDHK;54.37957;10.14527;Kiel-Holtenau
+EDHL;53.80540;10.71920;Lübeck Blankensee
+EDHM;53.91500;10.03556;Hartenholm
+EDHN;54.07944;9.94139;Neumünster
+EDHO;53.70031;9.74212;Ahrenlohe
+EDHS;53.56111;9.49917;Stade
+EDHU;53.20750;9.57333;Lauenbrück
+EDHW;53.96944;10.22167;Wahlstedt
+EDHY;52.81190;9.16380;Hoya
+EDJA;47.98809;10.23825;Memmingen Allgau
+EDJG;47.85276;12.55037;Grabenstätt
+EDKA;50.82305;6.18639;Aachen-Merzbrück
+EDKB;50.76889;7.16333;Bonn-Hangelar
+EDKD;51.31246;7.70413;Altena-Hegenscheid
+EDKF;51.05209;7.70683;Bergneustadt-Auf dem Dümpel
+EDKH;50.92861;7.89917;Hünsborn
+EDKI;50.81722;7.83056;Betzdorf-Kirchen
+EDKL;51.01528;7.00556;Leverkusen
+EDKM;51.30278;8.23917;Meschede-Schüren
+EDKN;51.12417;7.37361;Wipperfürth-Neye
+EDKO;51.40283;8.64304;Brilon-Hochsauerland
+EDKP;51.19188;7.79098;Plettenberg-Hüinghausen
+EDKR;51.16150;8.26067;Schmallenberg-Rennefeld
+EDKS;51.43639;7.69972;Iserlohn-Sümmern
+EDKU;51.14583;7.93667;Attendorn-Finnentrop
+EDKV;50.40611;6.53026;Dahlemer Binz
+EDKW;51.29722;7.81833;Werdohl-Küntrop
+EDKZ;51.09940;7.59690;Meinerzhagen
+EDLA;51.48389;7.89833;Arnsberg-Menden
+EDLB;51.78000;7.28806;Borkenberge
+EDLC;51.52917;6.53611;Kamp-Lintfort
+EDLD;51.61602;6.86126;Dinslaken-Schwarze Heide
+EDLE;51.40230;6.93733;Essen-Mülheim
+EDLF;51.33389;6.35944;Grefrath-Niershorst
+EDLG;51.69083;6.10417;Goch-Asperden
+EDLH;51.68972;7.81611;Hamm-Lippewiesen
+EDLI;51.96472;8.54444;Bielefeld
+EDLJ;51.94083;8.90472;Detmold
+EDLK;51.38500;6.58778;Krefeld-Egelsberg
+EDLM;51.64720;7.16333;Marl-Loemühle
+EDLN;51.23028;6.50444;Mönchengladbach
+EDLO;51.93222;8.66167;Oerlinghausen
+EDLP;51.61253;8.61746;Paderborn Lippstadt
+EDLQ;51.93167;8.08167;Beelen
+EDLR;51.68833;8.77528;Paderborn-Haxterberg
+EDLS;51.99583;6.84056;Stadtlohn-Vreden
+EDLT;51.94474;7.77362;Münster-Telgte
+EDLU;51.83060;8.17472;Oelde Bergeler
+EDLV;51.60136;6.14123;Weeze (Niederrhein)
+EDLW;51.51830;7.61224;Dortmund
+EDLX;51.66278;6.59583;Wesel-Römerwardt
+EDLY;51.85333;6.81472;Borken-Hoxfeld
+EDLZ;51.57806;8.21472;Soest-Bad Sassendorf
+EDMA;48.42528;10.93167;Augsburg
+EDMB;48.11236;9.76401;Biberach an der Riß
+EDMC;48.41972;9.79833;Blaubeuren
+EDMD;48.22868;11.42213;Dachau-Gröbenried
+EDME;48.39611;12.72361;Eggenfelden
+EDMF;48.51805;13.34583;Fürstenzell
+EDMG;48.48667;10.28333;Günzburg-Donauried
+EDMH;49.11223;10.78217;Gunzenhausen-Reutberg
+EDMI;48.23500;10.13770;Illertissen
+EDMJ;48.17437;11.12536;Jesenwang
+EDMK;47.69194;10.33806;Kempten-Durach
+EDML;48.51202;12.03486;Landshut
+EDMN;48.10695;10.52500;Mindelheim-Mattsies
+EDMO;48.08140;11.28310;Oberpfaffenhofen
+EDMP;48.42611;12.34528;Vilsbiburg
+EDMQ;48.70306;10.85232;Donauwörth-Genderkingen
+EDMS;48.90083;12.51667;Straubing
+EDMT;48.01000;10.09861;Tannheim
+EDMU;48.56934;10.35854;Gundelfingen
+EDMV;48.63500;13.19556;Vilshofen
+EDMW;48.83028;12.87972;Deggendorf
+EDMY;48.27958;12.50045;Mühldorf
+EDNA;48.26361;12.41167;Ampfing-Waldkraiburg
+EDNB;49.12472;12.98556;Arnbruck
+EDNC;49.02139;11.48472;Beilngries
+EDND;49.06508;10.40352;Dinkelsbühl-Sinbronn
+EDNE;48.34222;9.91611;Erbach
+EDNF;48.82250;13.36750;Elsenthal Grafe
+EDNG;48.63425;10.21648;Giengen/Brenz
+EDNH;48.01612;10.61502;Bad Wörishofen (Nord)
+EDNI;49.13104;11.44321;Berching
+EDNJ;48.78194;11.21528;Neuburg-Egweil
+EDNK;48.23833;12.97667;Kirchdorf/Inn
+EDNL;47.85889;10.01417;Leutkirch-Unterzeil
+EDNM;49.22250;12.29667;Nittenau-Bruck
+EDNO;48.87056;10.50500;Nördlingen
+EDNP;48.42028;12.86472;Pfarrkirchen
+EDNQ;48.84806;10.33389;Bopfingen
+EDNR;49.14194;12.08194;Regensburg-Oberhub
+EDNS;48.17917;10.70278;Schwabmünchen
+EDNT;48.99611;10.88417;Treuchtlingen-Bubenheim
+EDNU;48.29000;10.44194;Thannhausen
+EDNV;47.94611;12.20472;Vogtareuth
+EDNW;48.28944;10.14028;Weißenhorn
+EDNX;48.23917;11.55933;Schleissheim
+EDNY;47.67130;9.51149;Bodensee Friedrichshafen
+EDNZ;50.13694;11.79444;Zell-Haidberg
+EDOA;50.49730;12.37799;Auerbach
+EDOB;50.90445;11.26028;Bad Berka
+EDOC;52.52964;11.34942;Gardelegen
+EDOD;51.90083;13.19444;Reinsdorf
+EDOE;51.21389;12.36361;Böhlen
+EDOF;51.37250;11.14139;Bad Frankenhausen
+EDOG;51.57091;13.05164;Torgau-Beilrode
+EDOH;50.94833;13.26167;Langhennersdorf
+EDOI;52.66167;12.74583;Bienenfarm
+EDOJ;52.14271;12.67144;Lüsse
+EDOK;50.73278;11.23611;Rudolstadt-Groschwitz
+EDOL;52.03805;11.20556;Oschersleben
+EDOM;51.94750;11.76972;Klein Mühlingen
+EDON;52.61306;14.24278;Neuhardenberg Marxwalde
+EDOQ;51.29677;13.07869;Oschatz
+EDOR;52.74083;12.39000;Stölln-Rhinow
+EDOS;50.66969;11.05109;Pennewitz
+EDOT;50.64398;12.17457;Greiz-Obergrochlitz
+EDOU;50.96509;11.39980;Weimar-Umpferstedt
+EDOV;52.62889;11.81861;Stendal-Borstel
+EDOW;53.56833;12.65278;Waren-Vielist
+EDOX;51.59511;12.23791;Renneritz
+EDOZ;51.99713;11.78979;Schönebeck-Zackmünde
+EDPA;48.77778;10.26472;Aalen Heidenheim Elchingen
+EDPB;48.56278;9.72889;Bad Ditzenbach
+EDPC;47.92690;12.28720;Bad Endorf/Jolling
+EDPD;48.65673;12.49879;Dingolfing
+EDPE;48.87694;11.18222;Eichstätt
+EDPF;49.33972;12.18806;Schwandorf
+EDPG;48.95389;12.42139;Griesau
+EDPH;49.26802;11.01261;Schwabach-Heidenberg
+EDPI;48.45659;11.94162;Moosburg auf der Kippe
+EDPJ;48.49694;9.64028;Laichingen Jakob Laur
+EDPK;48.04778;12.50056;Schönberg
+EDPM;48.67818;9.84591;Donzdorf
+EDPO;49.28556;11.44306;Neumarkt-Oberpfalz
+EDPQ;49.42944;12.09806;Schmidgaden
+EDPS;48.68278;13.69472;Flugplatz Sonnen
+EDPT;48.62028;10.05833;Gerstetten
+EDPU;48.74667;10.00500;Bartholomä-Amalienhof
+EDPW;49.06417;11.20917;Thalmässing-Waizenhofen
+EDPY;48.96148;10.23449;Ellwangen
+EDPZ;47.84692;11.06109;Paterzell
+EDQA;49.92040;10.91423;Bamberg-Breitenau
+EDQB;49.51000;10.36639;Bad Windsheim
+EDQC;50.26250;10.99556;Coburg-Brandensteinsebene
+EDQD;49.98500;11.64000;Bayreuth
+EDQE;49.79417;11.13361;Burg Feuerstein
+EDQF;49.36111;10.66944;Ansbach-Petersdorf
+EDQG;49.64806;9.96639;Giebelstadt
+EDQH;49.58271;10.87834;Herzogenaurach
+EDQI;49.60516;11.28358;Lauf-Lillinghof
+EDQK;50.13492;11.45907;Kulmbach
+EDQL;50.14861;11.04806;Lichtenfels
+EDQM;50.28854;11.85288;Hof-Plauen
+EDQN;49.58750;10.57750;Neustadt/Aisch
+EDQO;50.22583;11.73167;Ottengrüner Heide
+EDQP;49.86333;11.78778;Rosenthal-Plössen
+EDQR;50.04000;10.82254;Ebern-Sendelbach
+EDQS;50.63205;10.72601;Suhl-Goldlauter
+EDQT;50.01820;10.52917;Haßfurt-Schweinfurt
+EDQW;49.67890;12.11640;Weiden in der Oberpfalz
+EDQX;49.64234;11.16257;Hetzleser Berg
+EDQY;50.23056;10.99583;Coburg-Steinrücken
+EDQZ;49.76238;11.57462;Pegnitz-Zipser Berg
+EDRA;50.55778;7.13714;Bad Neuenahr-Ahrweiler
+EDRB;49.94528;6.56500;Bitburg
+EDRC;49.45300;7.03900;Marpingen Glider
+EDRD;49.84306;6.91611;Neumagen-Dhron
+EDRE;50.36600;7.31533;Mendig
+EDRF;49.47280;8.19574;Bad Dürkheim
+EDRG;49.73222;7.33611;Idar-Oberstein/Göttschied
+EDRH;49.61056;7.18667;Hoppstädten-Weiersbach
+EDRI;49.14167;8.39472;Linkenheim
+EDRJ;49.31250;6.67444;Saarlouis-Düren
+EDRK;50.32556;7.52861;Koblenz-Winningen
+EDRL;49.33083;8.20972;Flugplatz Lachen-Speyerdorf
+EDRM;49.96778;7.11194;Traben-Trarbach/Mont Royal
+EDRN;49.96992;7.47836;Nannhausen
+EDRO;49.03188;7.99051;Schweighofen
+EDRP;49.26444;7.48833;Pirmasens-Pottschütthöhe
+EDRQ;49.60654;7.79559;Imsweiler UL
+EDRS;49.79083;7.66611;Bad Sobernheim-Domberg
+EDRT;49.86389;6.78750;Trier-Föhren
+EDRV;50.45190;6.78409;Wershofen/Eifel
+EDRW;50.56611;7.65333;Dierdorf-Wienau
+EDRX;49.34000;7.25333;Bexbach
+EDRY;49.30472;8.45139;Speyer
+EDRZ;49.20940;7.40056;Zweibrücken
+EDSA;48.24972;9.06250;Albstadt-Degerfeld
+EDSB;48.77940;8.08050;Karlsruhe Baden-Baden
+EDSC;48.38571;9.07633;Farrenberg Gliderfield
+EDSD;48.63850;8.81750;Deckenpfronn-Egelsee
+EDSE;48.65861;9.62417;Göppingen-Bezgenriet
+EDSF;47.63330;7.94120;Hütten
+EDSG;48.53611;9.43694;Grabenstetten
+EDSH;48.91972;9.45528;Backnang-Heiningen
+EDSI;47.79877;8.71855;Binningen
+EDSK;48.56111;7.84333;Kehl-Sundheim
+EDSL;47.84368;8.56434;Blumberg
+EDSM;47.82432;7.63948;Müllheim
+EDSN;47.97666;8.90389;Neuhausen ob Eck
+EDSO;48.62120;9.65570;Gruibingen-Nortel
+EDSP;48.54728;8.94592;Poltringen
+EDSR;47.80259;8.97938;Radolfzell-Stahlringen
+EDST;48.63184;9.42920;Hahnweide
+EDSV;48.61493;8.75546;Wächtersberg-Hub Glider
+EDSW;48.26988;7.84194;Altdorf-Wallburg
+EDSX;49.00933;9.35460;Völkleshofen-Lichtenberg
+EDSZ;48.18660;8.72280;Rottweil-Zepfenhan
+EDTA;47.65090;8.38670;Bohlhof
+EDTB;48.79194;8.18583;Baden-Oos
+EDTC;49.13484;8.56412;Bruchsal
+EDTD;47.97333;8.52222;Donaueschingen-Villingen
+EDTE;48.48544;8.77803;Eutingen
+EDTF;48.02278;7.83250;Freiburg im Breisgau
+EDTG;47.90319;7.61742;Bremgarten
+EDTH;48.80300;9.92771;Heubach
+EDTK;49.24720;8.89380;Sinsheim
+EDTL;48.36930;7.82772;Lahr
+EDTM;48.05389;9.37278;Mengen-Hohentengen
+EDTN;48.61278;9.47722;Nabern-Teck
+EDTO;48.44813;7.92356;Offenburg-Baden
+EDTP;47.90889;9.25056;Pfullendorf
+EDTQ;48.86417;9.22472;Pattonville
+EDTR;47.56028;7.74833;Herten-Rheinfelden
+EDTS;48.06583;8.57139;Schwenningen am Neckar
+EDTU;48.02945;9.50722;Bad Saulgau
+EDTW;48.27917;8.42833;Winzeln-Schramberg
+EDTX;49.12444;9.78111;Schwäbisch Hall-Weckrieden
+EDTY;49.11833;9.78389;Adolf Würth
+EDTZ;47.68144;9.13926;Konstanz
+EDUA;52.65055;12.48778;Flugplatz Stechow-Ferchesar
+EDUF;51.54778;13.22806;Falkenberg-Lönnewitz
+EDUG;53.00628;13.20218;Gransee
+EDUO;51.54290;11.59524;Oberrißdorf
+EDUP;53.07046;11.81867;Perleberg
+EDUW;53.91773;13.22026;Tutow-Betriebs
+EDUZ;52.00083;12.14861;Zerbst
+EDVA;51.85417;10.02556;Bad Gandersheim
+EDVC;52.68816;10.11278;Celle-Arloh
+EDVD;51.66190;9.60440;Uslar
+EDVE;52.31920;10.55610;Braunschweig-Wolfsburg
+EDVF;51.91722;9.11167;Blomberg-Borkhausen
+EDVG;51.37639;8.98111;Mengeringhausen
+EDVH;52.76187;9.61056;Hodenhagen
+EDVI;51.80667;9.37833;Höxter-Holzminden
+EDVJ;52.03068;10.36247;Salzgitter-Schäferstuhl
+EDVK;51.41839;9.39164;Kassel
+EDVL;51.61088;9.39837;Hölleberg
+EDVM;52.17982;9.94580;Hildesheim
+EDVN;51.70639;10.03972;Northeim
+EDVP;52.32380;10.18150;Peine-Glindbruchkippe
+EDVQ;52.52468;10.46260;Wilsche
+EDVR;52.17528;9.05333;Rinteln
+EDVT;51.95200;9.66200;Ithwiesen
+EDVU;52.98370;10.46542;Uelzen
+EDVW;51.96667;9.29167;Bad Pyrmont
+EDVY;52.22137;8.85976;Porta Westfalica
+EDWC;52.48756;8.18515;Damme
+EDWE;53.39111;7.22750;Emden
+EDWF;53.27194;7.44167;Flugplatz Leer-Papenburg
+EDWG;53.78254;7.91958;Wangerooge
+EDWH;53.06889;8.31361;Oldenburg-Hatten
+EDWI;53.50222;8.05222;JadeWeser
+EDWJ;53.68142;7.05640;Juist
+EDWK;53.33278;9.02833;Karlshöfen
+EDWL;53.74238;7.49634;Langeoog
+EDWM;53.05389;9.20861;Weser-Wümme
+EDWN;52.45750;7.18222;Nordhorn-Lingen
+EDWO;52.28639;7.96972;Atterheide
+EDWP;53.32139;8.07333;Wiefelstede-Conneforde
+EDWQ;53.03611;8.50556;Ganderkesee Atlas
+EDWR;53.59639;6.70917;Borkum
+EDWS;53.63306;7.19028;Norden-Norddeich
+EDWT;53.53830;8.53880;Blexen
+EDWU;52.90833;8.04056;Varrelbusch
+EDWV;52.96528;9.28278;Verden-Scharnhorst
+EDWX;53.28861;7.93056;Westerstede-Felde
+EDWY;53.70694;7.23000;Norderney
+EDWZ;53.72485;7.37326;Baltrum
+EDXA;52.37722;7.91333;Flugplatz Achmer
+EDXB;54.15333;8.90167;Heide-Büsum
+EDXC;54.42550;9.54188;Schleswig-Kropp
+EDXD;52.35139;8.32833;Bohmte-Bad Essen
+EDXE;52.27639;7.49278;Rheine-Eschendorf
+EDXF;54.77334;9.37889;Flensburg-Schäferhaus
+EDXG;52.20083;8.38056;Melle-Grönegau
+EDXH;54.18528;7.91583;Helgoland-Düne
+EDXI;52.70972;9.16250;Nienburg-Holzbalge
+EDXJ;54.51000;9.13833;Husum-Schwesing
+EDXK;54.79091;8.96344;Leck
+EDXL;53.16444;7.79389;Barßel
+EDXM;53.97826;9.14521;Sankt Michaelisdonn
+EDXN;53.76722;8.64361;Nordholz-Spieka
+EDXO;54.30889;8.68694;Sankt Peter-Ording
+EDXP;53.70667;7.82028;Harle
+EDXQ;53.12833;9.34861;Rotenburg (Wümme)
+EDXR;54.22000;9.59944;Rendsburg-Schachtholm
+EDXS;53.33556;9.25944;Seedorf
+EDXT;54.06674;10.74218;Sierksdorf/Hof Altona
+EDXU;53.28667;8.94722;Hüttenbusch
+EDXW;54.91320;8.34047;Westerland Sylt
+EDXY;54.68444;8.52833;Wyk auf Föhr
+EDXZ;53.56805;8.78944;Kührstedt-Bederkesa
+EHAL;53.45361;5.67840;Ameland Ballum
+EHAM;52.30860;4.76389;Amsterdam Schiphol
+EHBD;51.25530;5.60139;Kempen Budel
+EHBK;50.91109;5.76940;Maastricht Aachen
+EHDL;52.06060;5.87306;Deelen
+EHDR;53.11793;6.12732;Drachten
+EHEH;51.45010;5.37453;Eindhoven
+EHGG;53.11911;6.57765;Groningen Eelde
+EHGR;51.56740;4.93183;Gilze Rijen
+EHHO;52.73080;6.51611;Hoogeveen
+EHHV;52.19190;5.14694;Hilversum
+EHKD;52.92340;4.78062;De Kooy / Den Helder Naval Air Station
+EHLE;52.45319;5.51462;Lelystad
+EHLV;52.29739;4.51196;Langeveld Glidersite
+EHLW;53.22860;5.76056;Leeuwarden
+EHMM;52.81488;5.02125;Middenmeer
+EHMZ;51.51220;3.73111;Midden-Zeeland
+EHOW;53.20878;7.03305;Oostwold
+EHRD;51.95690;4.43722;Rotterdam The Hague
+EHSE;51.55490;4.55300;Breda
+EHST;52.99860;7.02278;Stadskanaal
+EHTE;52.24276;6.05000;Teuge
+EHTL;52.05720;5.92444;Terlet Glidersite
+EHTW;52.27583;6.88917;Twente
+EHTX;53.11496;4.83055;Texel
+EHVK;51.65722;5.70778;Volkel
+EHWO;51.44910;4.34203;Woensdrecht
+EKAB;56.01111;9.01604;Arnborg Gliding Center
+EKAE;54.85280;10.45640;Ærø
+EKAH;56.30333;10.61829;Aarhus
+EKAS;56.17892;10.07662;True Gliderfield
+EKAT;56.69835;11.55572;Anholt
+EKBH;55.63197;8.75574;Bolhede
+EKBI;55.74034;9.15702;Billund
+EKBR;55.94361;9.65333;Brædstrup
+EKCH;55.61790;12.65600;Copenhagen Kastrup
+EKCR;56.10441;9.39250;Christianshede
+EKEB;55.52590;8.55340;Esbjerg
+EKEL;55.75675;10.24870;Endelave
+EKFR;55.89861;12.24500;Freerslev
+EKFS;55.24777;10.20123;Vøjstrup
+EKFU;56.82489;8.98721;Fur
+EKGE;55.55097;9.18998;Gesten
+EKGH;55.94140;12.38220;Grønholt Hillerød
+EKGL;55.88556;12.22806;Gørløse
+EKGO;55.55196;11.19700;Gørlev
+EKGR;56.44250;10.93060;Grenaa
+EKHE;55.98472;12.21444;Annisse flyveplads
+EKHG;56.18470;9.04445;Herning
+EKHK;55.73392;11.60471;Holbæk (Ny Hagested)
+EKHM;55.90819;9.44636;Hammer
+EKHO;56.39687;8.44406;Lindtorp
+EKHV;55.30183;9.52450;Haderslev
+EKKA;56.29714;9.10431;Midtjyllands / Karup
+EKKL;55.70001;11.25009;Kalundborg
+EKKO;55.33709;11.24179;Korsør
+EKKS;55.25151;12.06273;Kongsted Gliderfield
+EKLS;57.27720;11.00010;Læsø
+EKLV;56.50300;8.31133;Lemvig
+EKMB;54.69945;11.43816;Lolland Falster Maribo
+EKMN;54.96545;12.19648;Kostervig Mon
+EKNB;55.07485;9.75338;Nordborg Pøl
+EKNM;56.82440;8.78667;Morsø, Tødsø
+EKOD;55.47531;10.32721;Odense Hans Christian Andersen
+EKPB;54.87030;9.27901;Kruså-Padborg
+EKRA;55.77757;9.94154;Rårup
+EKRD;56.50660;10.03640;Randers
+EKRK;55.58560;12.13140;Copenhagen Roskilde
+EKRN;55.06330;14.75960;Bornholm
+EKRO;55.32508;10.58168;Rolfsted
+EKRS;55.42580;11.80670;Ringsted
+EKSA;57.34670;10.40700;Sæby (Ottestrup)
+EKSB;54.96440;9.79173;Sønderborg
+EKSD;56.10270;8.51423;Spjald
+EKSL;55.45262;11.64354;Slaglille
+EKSN;57.50350;10.22940;Sindal
+EKSP;55.22105;9.26702;Skrydstrup
+EKSS;55.88907;10.61377;Samsø
+EKST;55.01660;10.56330;Sydfyn (Tasinge)
+EKSV;56.55020;9.17298;Skive
+EKTD;54.92970;8.84057;Tønder
+EKTO;55.58164;11.75910;Tølløse Flying Club
+EKTS;57.06880;8.70522;Thisted
+EKVA;55.60778;8.44028;Varde
+EKVB;56.40999;9.40928;Viborg
+EKVD;55.43630;9.33092;Kolding Vamdrup
+EKVH;56.84661;9.46060;Vesthimmerland
+EKVJ;55.99010;8.35391;Stauning Vestjylland
+EKVO;55.02570;11.34784;Vejrø
+EKYT;57.09476;9.84993;Aalborg
+ELLX;49.62685;6.21213;Luxembourg-Findel
+ELNT;49.98110;5.91778;Wiltz-Noertrange
+ELUS;49.76816;5.96596;Useldange
+EPAR;49.65750;22.51430;Arłamów
+EPBA;49.80500;19.00190;Bielsko-Biała Aleksandrowice
+EPBB;53.66790;21.25543;Babięta
+EPBC;52.26920;20.90720;Warsaw Babice
+EPBD;53.10521;17.96038;Bydgoszcz Aeroklub
+EPBE;51.40212;19.37824;Bełchatów
+EPBI;51.60774;21.00479;Brzeska Wola
+EPBK;53.10140;23.17060;Białystok-Krywlany
+EPBO;53.95105;17.94803;Borsk
+EPBW;49.72299;22.02538;Stara Wieś Field
+EPBY;53.09680;17.97770;Ignacy Jan Paderewski Bydgoszcz
+EPCD;51.08207;23.43701;Depułtycze Królewskie
+EPCE;54.41653;17.76573;Cewice Naval
+EPCH;52.78621;23.43097;Czyże
+EPDA;54.40470;16.35310;Darłówo Naval
+EPDE;51.55102;21.89232;Deblin Military
+EPDK;51.61260;23.00720;Debowa Klada
+EPDS;50.79686;16.11448;Witków
+EPEK;53.80737;22.54059;Makosieje
+EPEL;54.14080;19.42330;Elbląg
+EPFG;52.62053;15.20084;Kiełpin
+EPGD;54.37760;18.46620;Gdańsk Lech Wałęsa
+EPGE;53.98244;22.40315;Giże
+EPGI;53.52440;18.84920;Grudziądz Lisie Kąty
+EPGL;50.26874;18.67247;Gliwice-Trynek
+EPGM;54.00645;21.81824;Giżycko-Mazury Residence
+EPGR;53.60807;20.34969;Łańsk / Gryźliny
+EPGS;51.87549;20.93774;Grójec-Słomczyn
+EPGU;52.69356;15.21591;Ulim
+EPGY;52.83698;21.77764;Grądy
+EPHN;52.90878;23.54134;Narew
+EPIN;52.80615;18.28313;Inowrocław
+EPIR;52.82940;18.33060;Inowroclaw Military
+EPJA;54.71028;18.64528;Jastarnia
+EPJG;50.89890;15.78560;Jelenia Góra
+EPJL;50.00850;22.91890;Laszki Field
+EPJS;50.94403;15.76653;Jeżów Sudecki
+EPKA;50.89670;20.73170;Kielce-Masłów
+EPKB;52.31955;18.16432;Kazimierz Biskupi
+EPKC;50.08435;19.99031;Kraków Rakowice-Czyżyny (Disused)
+EPKD;51.25532;20.47132;Końskie-Komaszyce
+EPKE;54.04714;21.42612;Kȩtrzyn-Wilamowo
+EPKG;54.20008;15.68375;Kołobrzeg-Bagicz
+EPKI;53.98290;20.87722;Kikity
+EPKK;50.07770;19.78480;Kraków John Paul II
+EPKL;50.89932;20.12804;Krasocin Field
+EPKM;50.23818;19.03368;Katowice-Muchowiec
+EPKN;50.53060;18.07928;Opole-Kamień Śląski
+EPKO;54.12977;17.84535;Korne
+EPKP;50.08644;20.20025;Pobiednik Wielki
+EPKR;49.68381;21.74095;Krosno
+EPKS;52.33170;16.96640;Krzesiny Military
+EPKT;50.47601;19.08070;Katowice Wojciech Korfanty
+EPKU;51.87563;21.00301;Kukały
+EPKW;49.94159;19.01957;Bielsko-Biała Kaniów
+EPLB;51.24016;22.71346;Lublin
+EPLD;51.58955;19.25418;Ldzań
+EPLI;54.00790;18.49998;Linowiec
+EPLK;51.55170;19.17910;Łask
+EPLL;51.72190;19.39810;Łódź Władysław Reymont
+EPLP;49.69775;19.09678;Lipowa
+EPLR;51.22190;22.39470;Lublin Radwiec
+EPLS;51.83500;16.52190;Leszno-Strzyzewice
+EPLU;51.42300;16.19620;Lubin
+EPLY;52.00494;19.14379;Leźnica Wielka
+EPMB;54.02660;19.13572;Malbork Królewo
+EPMG;53.82528;21.31898;Lotnisko Mrągowo
+EPMI;53.39510;16.08280;Miroslawiec Military
+EPML;50.32230;21.46210;Mielec
+EPMM;52.19550;21.65590;Minsk Mazowiecki Military
+EPMO;52.45110;20.65180;Warsaw Modlin
+EPMR;50.95780;16.77030;Mirosławice Private
+EPMX;52.66521;20.42842;Milewo
+EPMY;52.94116;15.02981;Myślibórz-Giżyn
+EPNA;53.45488;16.48946;Nadarzyce
+EPNC;52.57162;20.87165;Nasielsk-Chrcynno
+EPNL;49.74532;20.62347;Nowy Sącz-Łososina Dolna
+EPNM;51.62833;20.54123;Nowe Miasto nad Pilicą
+EPNT;49.46280;20.05030;Nowy Targ
+EPOD;53.77389;20.41347;Olsztyn-Dajtki
+EPOK;54.57970;18.51720;Oksywie / Gdynia-Kosakowo
+EPOM;51.70077;17.84663;Ostrów Wielkopolski Michałków
+EPOP;50.63330;17.78170;Opole-Polska Nowa Wieś
+EPPB;52.53440;17.21880;Poznań-Bednary
+EPPC;50.51744;20.51676;Pińczów
+EPPG;52.23500;16.24300;Kakolewo (former military)
+EPPI;53.17010;16.71109;Piła
+EPPK;52.43458;17.04404;Poznań-Kobylnica
+EPPL;52.56222;19.72032;Płock
+EPPO;52.42160;16.82336;Poznań-Ławica
+EPPR;54.24800;18.67160;Pruszcz Gdański
+EPPS;53.14496;16.88268;Śmiłowo Henryk Stokłosa
+EPPT;51.38310;19.68830;Piotrków Trybunalski-Bujny
+EPPW;52.38009;17.85316;Powidz Military
+EPPZ;53.00835;20.93157;Przasnysz-Sierakowo
+EPRA;51.38937;21.21474;Warsaw Radom
+EPRD;54.13437;21.59875;Mazury Air Camp
+EPRG;50.07080;18.62830;Rybnik-Gotartowice
+EPRJ;50.10417;22.04703;Rzeszów Sports
+EPRP;51.47890;21.11000;Radom-Piastrów
+EPRS;52.24279;20.12658;Sochaczew-Rybno
+EPRU;50.88472;19.20184;Częstochowa-Rudniki
+EPRZ;50.10979;22.02416;Rzeszów-Jasionka
+EPSC;53.58470;14.90220;Solidarity Szczecin–Goleniów
+EPSD;53.39066;14.63277;Szczecin-Dąbie
+EPSI;51.53556;18.80139;Sieradz
+EPSJ;51.95114;21.35253;Sobienie Field
+EPSK;54.41004;17.09057;Słupsk-Krȩpa
+EPSL;51.23190;22.69030;Świdnik
+EPSN;53.79060;15.82630;Swidwin Military
+EPSO;52.19860;20.29280;Sochaczew
+EPSP;52.60866;16.15035;Sieraków-Lutomek
+EPSS;50.81718;16.58186;Świdnica - Krzczonów
+EPST;50.62638;21.99896;Stalowa Wola-Turbia
+EPSU;54.07280;22.89920;Suwałki
+EPSY;53.48190;20.93770;Olsztyn-Mazury
+EPTM;51.58440;20.09780;Tomaszów Mazowiecki Military
+EPTO;53.02920;18.54590;Toruń
+EPVA;52.43590;21.33000;Roszczep
+EPVK;54.06462;15.81256;Karlino
+EPWA;52.16570;20.96710;Warsaw Chopin
+EPWC;50.88034;16.30865;Świebodzice
+EPWK;52.58470;19.01560;Włocławek-Kruszyn
+EPWR;51.10372;16.88210;Copernicus Wrocław
+EPWS;51.20610;16.99860;Wrocław-Szymanów
+EPWT;53.29852;18.41407;Watorowo
+EPZA;50.70170;23.20440;Zamość-Mokre
+EPZB;52.36206;16.63872;Zborowo
+EPZE;52.32254;17.04085;Żerniki Gądki
+EPZG;52.13850;15.79860;Zielona Góra-Babimost
+EPZI;53.18850;18.96170;Zieleń
+EPZK;51.36018;18.82206;Konopnica
+EPZL;52.63547;20.07036;Zdziar-Lopatki
+EPZP;51.97890;15.46390;Zielona Góra-Przylep
+EPZR;49.77110;19.21810;Żar
+EPZW;54.27794;22.53794;Zawiszyn
+ETAD;49.97651;6.69841;Spangdahlem
+ETAR;49.43690;7.60028;Ramstein
+ETHA;47.83550;10.87120;Altenstadt Army
+ETHB;52.27850;9.08217;Bückeburg
+ETHC;52.59120;10.02210;Celle Army
+ETHE;52.29120;7.38700;Rheine-Bentlage
+ETHF;51.11460;9.28600;Fritzlar Army
+ETHL;48.22030;9.91002;Laupheim
+ETHN;49.39162;9.95675;Niederstetten Army
+ETHS;52.91940;10.18583;Faßberg
+ETIC;49.69870;11.94020;Grafenwöhr Army Air Field
+ETIH;49.21654;11.83606;Hohenfels Army
+ETMN;53.76769;8.65920;Sea-Airport Cuxhaven/Nordholz / Nordholz Naval Airbase
+ETND;52.58556;8.34222;Diepholz
+ETNG;50.96080;6.04242;Geilenkirchen
+ETNH;54.31220;9.53817;Hohn
+ETNL;53.91820;12.27830;Rostock-Laage
+ETNN;50.83120;6.65817;Nörvenich
+ETNS;54.45930;9.51633;Schleswig
+ETNT;53.54780;7.66733;Wittmundhafen
+ETNW;52.45730;9.42717;Wunstorf
+ETOI;49.63408;11.76750;Vilseck Army Air Field
+ETOU;50.04980;8.32540;Wiesbaden Army
+ETSB;50.17380;7.06333;Büchel
+ETSH;51.76780;13.16770;Holzdorf
+ETSI;48.71570;11.53400;Ingolstadt Manching
+ETSL;48.18550;10.86120;Lechfeld
+ETSN;48.71100;11.21150;Neuburg
+ETSR;49.21750;11.10020;Roth
+ETWM;52.72320;7.32633;Meppen
+LFAB;49.88466;1.08101;Dieppe-Saint-Aubin
+LFAC;50.96210;1.95476;Calais Marck
+LFAD;49.43124;2.80151;Compiègne Margny
+LFAE;50.06817;1.42475;Eu Mers-Le Tréport
+LFAF;49.59580;3.63167;Laon-Chambry
+LFAG;49.86887;3.02957;Péronne Saint-Quentin
+LFAI;48.59620;3.00679;Nangis-Les Loges
+LFAJ;48.70946;0.00286;Argentan
+LFAK;51.03956;2.54913;Dunkerque-Les Moëres
+LFAL;47.69261;-0.00220;La Flèche-Thorée-les-Pins
+LFAM;50.42310;1.59194;Berck-sur-Mer
+LFAO;48.54580;-0.38744;Bagnoles-Couterne
+LFAP;49.48097;4.36330;Rethel-Perthes
+LFAQ;49.97005;2.69394;Albert Bray airport
+LFAR;49.67212;2.56781;Montdidier
+LFAS;48.92720;-0.14472;Falaise-Mont d'Eraines
+LFAT;50.51828;1.62166;Le Touquet-Côte d'Opale
+LFAU;49.62277;-1.83069;Aérodrome de Vauville
+LFAV;50.32782;3.46106;Valenciennes-Denain
+LFAW;49.41042;5.88930;Villerupt
+LFAX;48.53916;0.53204;Mortagne-au-Perche
+LFAY;49.87300;2.38707;Amiens Glisy
+LFBA;44.17417;0.59309;Agen La Garenne airport
+LFBC;44.53330;-1.12500;Cazaux (BA 120)
+LFBD;44.82865;-0.71536;Bordeaux–Mérignac
+LFBE;44.82530;0.51861;Bergerac Dordogne-Périgord airport
+LFBF;43.54560;1.36750;Toulouse-Francazal (BA 101)
+LFBG;45.65830;-0.31750;Cognac-Châteaubernard (BA 709)
+LFBH;46.17920;-1.19528;La Rochelle Île de Ré
+LFBI;46.58770;0.30667;Poitiers-Biard
+LFBJ;45.90223;0.91822;Aérodrome de Saint-Junien
+LFBK;46.22260;2.36396;Montluçon-Guéret
+LFBL;45.86280;1.17944;Limoges
+LFBM;43.91170;-0.50750;Mont-de-Marsan (BA 118)
+LFBN;46.31348;-0.39453;Niort - Marais Poitevin
+LFBO;43.62910;1.36382;Toulouse-Blagnac
+LFBP;43.38000;-0.41861;Pau Pyrénées
+LFBR;43.44890;1.26333;Aérodrome de Muret - Lherm
+LFBS;44.36756;-1.13390;Biscarrosse Parentis
+LFBT;43.17870;-0.00644;Tarbes-Lourdes-Pyrénées
+LFBU;45.72920;0.22146;Angoulême Brie-Champniers airport
+LFBX;45.19810;0.81556;Périgueux-Bassillac
+LFBY;43.68920;-1.06889;Dax Seyresse
+LFBZ;43.46837;-1.52322;Biarritz Pays Basque airport
+LFCA;46.78264;0.55049;Aérodrome de Châtellerault-Targé
+LFCB;42.80000;0.60000;Aérodrome de Bagnères de Luchon
+LFCC;44.35140;1.47528;Cahors Lalbenque airport
+LFCD;44.75500;-1.06500;Aérodrome d'Andernos
+LFCE;46.17607;1.95383;Guéret Saint-Laurent
+LFCF;44.67330;1.78917;Aérodrome de Figeac - Livernon
+LFCG;43.00780;1.10315;Aérodrome de Saint-Girons - Antichan
+LFCH;44.59640;-1.11083;Aérodrome d'Arcachon-La Teste-de-Buch
+LFCI;43.91390;2.11306;Albi Le Sequestre airport
+LFCJ;45.48420;-0.42139;Aérodrome de Jonzac Neulles
+LFCK;43.55630;2.28918;Castres Mazamet
+LFCL;43.58677;1.49924;Toulouse-Lasbordes
+LFCM;43.98930;3.18300;Millau-Larzac
+LFCN;43.76970;-0.03278;Nogaro
+LFCO;43.16350;-0.56149;Oloron Herrere
+LFCP;45.57000;-0.51500;Pons Avy
+LFCQ;43.77110;2.01083;Aérodrome de Graulhet-Montdragon
+LFCR;44.40790;2.48267;Rodez–Aveyron
+LFCS;44.70030;-0.59556;Aérodrome de Bordeaux-Léognan-Saucats
+LFCT;46.96190;-0.15278;Aérodrome de Thouars
+LFCU;45.53574;2.42447;Ussel-Thalamy
+LFCV;44.36949;2.02572;Aérodrome de Villefranche de Rouergue
+LFCW;44.39690;0.75889;Villeneuve-sur-Lot
+LFCX;44.08642;1.12719;Aérodrome de Castelsarrasin Moissac
+LFCY;45.62810;-0.97250;Royan-Médis
+LFCZ;44.14593;-1.16432;Aérodrome de Mimizan
+LFDA;43.70940;-0.24528;Aire-sur-l'Adour
+LFDB;44.02570;1.37804;Aérodrome Morin - Védrines
+LFDC;45.27440;-0.45222;Aérodrome de Montendre-Marcillac
+LFDE;45.42140;2.06889;Aérodrome d'Égletons
+LFDF;44.85360;0.17667;Aérodrome de Sainte-Foy-la-Grande
+LFDG;43.88390;1.87556;Aérodrome de Gaillac - Lisle-sur-Tarn
+LFDH;43.68361;0.59975;Auch Gers
+LFDI;44.98347;-0.13836;Libourne-Artigues-de-Lussac
+LFDJ;43.09060;1.69583;Aérodrome de Pamiers - Les Pujols
+LFDK;45.49500;-1.08222;Soulac Sur Mer
+LFDL;47.03594;0.10062;Loudun
+LFDM;44.49905;0.20051;Marmande – Virazeil
+LFDN;45.88780;-0.98306;Rochefort-Saint-Agnant (BA 721)
+LFDP;45.95920;-1.31611;St Pierre d'Oléron
+LFDQ;43.27940;0.52167;Castelnau Magnoac
+LFDR;44.56810;-0.05611;La Réole Floudes
+LFDS;44.79171;1.24707;Sarlat Domme
+LFDT;43.21527;0.07730;Aérodrome de Tarbes Laloubère
+LFDU;45.19780;-0.88222;Lesparre St Laurent Medoc
+LFDV;46.27280;0.19056;Couhé Vérac
+LFDW;46.58360;0.64250;Chauvigny
+LFDX;44.46092;1.00671;Fumel Montayral
+LFDY;44.87605;-0.48042;Bordeaux Yvrac
+LFEA;47.32526;-3.20126;Aérodrome de Belle Île
+LFEB;48.44335;-2.10314;Dinan-Trélivan
+LFEC;48.46320;-5.06358;Ouessant
+LFED;48.05674;-2.92082;Pontivy
+LFEF;47.33977;0.94586;Amboise Dierre
+LFEG;46.59626;1.60157;Argenton-sur-Creuse
+LFEH;47.47993;2.39327;Aubigny-sur-Nère
+LFEI;47.61440;2.78194;Briare Châtillon
+LFEJ;46.84086;1.61995;Châteauroux Villers
+LFEK;46.88798;2.03990;Issoudun Le Fay
+LFEL;46.62080;1.08750;Le Blanc
+LFEM;47.96060;2.68583;Montargis Vimory
+LFEN;47.26607;0.69869;Tours Sorigny
+LFEP;47.22140;4.56111;Pouilly-Maconge
+LFEQ;47.48220;-3.10000;Quiberon
+LFER;47.69872;-2.03794;Redon Bains-sur-Oust
+LFES;48.05250;-3.66472;Guiscriff Scaer
+LFET;47.54629;5.21044;Til Châtel
+LFEU;48.86752;5.18507;Bar-le-Duc
+LFEV;47.43166;5.61775;Gray Saint-Adrien
+LFEW;47.23926;4.26593;Saulieu-Liernais
+LFEX;48.59347;6.24104;Nancy Azelot
+LFEY;46.71764;-2.39254;Île d'Yeu
+LFEZ;48.72440;6.20778;Nancy-Malzéville
+LFFB;48.35007;2.42443;Buno-Bonnevaux
+LFFC;49.07881;1.68829;Mantes-Chérence
+LFFD;48.89767;1.25084;Saint-André-de-l'Eure
+LFFE;49.04602;2.35398;Enghien-Moisselles
+LFFG;48.75702;3.27810;La Ferté-Gaucher
+LFFH;49.06675;3.35547;Château-Thierry-Belleau
+LFFI;47.40810;-1.17750;Ancenis
+LFFJ;48.38509;5.14347;Joinville Mussey
+LFFK;46.44140;-0.79278;Fontenay Le Comte
+LFFL;48.51580;1.64000;Bailleau Armenonville
+LFFN;48.43040;4.47249;Brienne-le-Château
+LFFO;46.89042;-2.08847;Beauvoir Fromentine
+LFFP;48.15518;2.18756;Pithiviers
+LFFQ;48.49857;2.33689;Cerny-La Ferté Alais
+LFFR;48.06591;4.41237;Bar-sur-Seine
+LFFT;48.35895;5.71962;Neufchâteau
+LFFU;46.87110;2.37694;Châteauneuf Sur Cher
+LFFV;47.19405;2.06541;Vierzon-Méreau
+LFFW;46.93200;-1.32788;Montaigu St Georges
+LFFX;46.56206;4.97563;Tournus Cuisery
+LFFY;49.30527;1.63791;Étrépagny
+LFFZ;48.70957;3.76330;Sézanne-Saint-Remy
+LFGA;48.10990;7.35901;Colmar Houssen airport
+LFGB;47.74130;7.43221;Mulhouse-Habsheim
+LFGC;48.55326;7.77660;Strasbourg Neuhof
+LFGE;47.50377;3.90103;Avallon
+LFGF;47.00664;4.89413;Beaune-Challanges
+LFGG;47.70073;6.83127;Belfort Chaux
+LFGH;47.36092;2.91586;Cosne-sur-Loire
+LFGI;47.38528;4.94694;Dijon Darois
+LFGJ;47.03896;5.42759;Dole Tavaux
+LFGK;47.99446;3.39271;Joigny
+LFGL;46.67505;5.46911;Lons-le-Saunier Courlaoux
+LFGM;46.60318;4.33816;Montceau-les-Mines Pouilloux
+LFGN;46.46580;4.13454;Paray-le-Monial
+LFGO;48.29159;3.24574;Pont-sur-Yonne
+LFGP;47.98019;3.77558;Saint-Florentin - Chéu
+LFGQ;47.48100;4.34298;Semur-en-Auxois
+LFGR;49.15216;5.93345;Doncourt-lès-Conflans
+LFGS;49.48362;5.57194;Longuyon Villette
+LFGT;48.71688;7.07432;Sarrebourg Buhl
+LFGU;49.12810;7.10833;Sarreguemines Neunkirch
+LFGW;49.12240;5.46905;Verdun-Le Rozelier
+LFGX;46.76303;5.81966;Champagnole-Crotenay
+LFGY;48.26647;7.00745;Saint-Dié-Remomeix
+LFGZ;47.14203;4.96854;Nuits-Saint-Georges
+LFHA;45.51500;3.26750;Issoire-Le Broc
+LFHC;45.86970;5.18722;Aérodrome de Pérouges - Meximieux
+LFHD;44.39760;4.71765;Pierrelatte
+LFHE;45.06610;5.10333;Aérodrome de Romans - Saint-Paul
+LFHF;44.44461;4.33275;Ruoms
+LFHG;45.49189;4.53437;Saint-Chamond L'Horme
+LFHH;45.46243;4.82815;Vienne Reventin
+LFHI;45.68691;5.45224;Morestel
+LFHJ;45.65420;4.91361;Lyon Corbas
+LFHL;44.70359;3.88485;Langogne-Lespéron
+LFHM;45.82301;6.64941;Megève Altiport
+LFHN;46.12334;5.80486;Bellegarde-Vouvray
+LFHO;44.54437;4.37219;Aubenas-South Ardèche
+LFHP;45.08070;3.76289;Le Puy-Loudes
+LFHQ;45.07640;2.99361;Saint-Flour-Coltines
+LFHR;45.31989;3.36162;Brioude Beaumont
+LFHS;46.20090;5.29203;Bourg-Ceyzériat
+LFHT;45.51620;3.74514;Ambert - Le Poyet
+LFHU;45.08740;6.08360;L'Alpe d'Huez - Henri Giraud Altiport
+LFHV;45.91831;4.63518;Villefranche-Tarare
+LFHW;46.14084;4.71382;Belleville Villié Morgon
+LFHX;46.25390;3.58861;Lapalisse - Périgny
+LFHY;46.53460;3.42372;Moulins-Montbeugny
+LFIB;44.78250;0.95889;Aérodrome de Belvès Saint-Pardoux
+LFID;43.91030;0.38722;Aérodrome de Condom - Valence-sur-Baïse
+LFIF;43.82457;2.74398;Saint-Affrique-Belmont
+LFIG;44.17780;2.51500;Cassagnes-Bégonhès
+LFIH;45.26810;0.01694;Chalais
+LFIK;45.23867;0.26480;Aérodrome de Ribérac-Tourette
+LFIL;43.91220;-0.96792;Rion des Landes
+LFIM;43.10742;0.61913;Saint Gaudens Montréjeau
+LFIP;42.79672;0.43650;Altiport de Peyresourde Balestas
+LFIR;43.48140;1.98000;Revel Montgey
+LFIS;50.88261;1.73576;Saint-Inglevert
+LFIT;43.61220;1.72528;Toulouse - Bourg-Saint-Bernard
+LFIV;45.38060;-1.11583;Aérodrome de Vendays-Montalivet
+LFIX;43.33750;-1.42222;Itxassou
+LFIY;45.96499;-0.52337;St Jean d'Angély
+LFJA;48.08072;5.04770;Chaumont-Semoutiers
+LFJB;46.90280;-0.69778;Mauléon
+LFJC;47.43760;3.50742;Clamecy-Rix
+LFJD;46.04053;5.49454;Corlier Altiport
+LFJE;44.49580;5.40285;Altiport de La Motte Chalancon
+LFJF;44.69450;5.15111;Aérodrome d'Aubenasson
+LFJH;43.20220;1.05111;Aérodrome de Cazères - Palaminy
+LFJI;45.82500;-1.07667;Aérodrome de Marennes - Le Bournet
+LFJL;48.98210;6.25132;Metz-Nancy-Lorraine
+LFJR;47.56030;-0.31222;Angers Marcé airport
+LFJS;49.34498;3.28268;Soissons-Courmelles
+LFJT;47.14925;0.71113;Tours Le Louroux
+LFJU;46.71228;2.94477;Lurcy-Lévis
+LFJV;43.42528;-0.28694;Aérodrome de Lasclaveries
+LFJY;49.02550;5.87607;Chambley airfield
+LFKA;45.62604;6.32812;Albertville General Pierre Delachenal
+LFKB;42.55270;9.48373;Bastia-Poretta International airport
+LFKC;42.53042;8.79298;Calvi Sainte Catherine
+LFKD;45.25380;6.80114;Sollières Sardières
+LFKE;45.02780;5.31000;Saint-Jean-en-Royans
+LFKF;41.50185;9.09709;Figari Sud-Corse
+LFKG;42.05339;9.40024;Aérodrome de Ghisonaccia - Alzitone
+LFKH;45.51670;5.68056;St Jean D'avelanne
+LFKJ;41.92360;8.80292;Ajaccio Napoléon Bonaparte airport
+LFKK;44.79380;5.76410;Château de Montmeilleur
+LFKL;45.71054;4.69667;Lyon Brindas
+LFKM;45.60720;4.30583;St Galmier
+LFKO;41.66060;8.88975;Propriano
+LFKP;45.55492;5.38587;La Tour-de-Pin
+LFKR;45.37672;6.27692;Saint-Rémy-de-Maurienne
+LFKS;41.92440;9.40600;Solenzara (BA 126)
+LFKT;42.29190;9.18900;Aérodrome de Corte
+LFKX;45.40751;6.57760;Méribel Altiport
+LFKY;45.69412;5.69153;Belley-Peyrieu
+LFLA;47.85020;3.49711;Auxerre Branches airport
+LFLB;45.63810;5.88023;Chambéry Aix les Bains airport
+LFLC;45.78670;3.16917;Clermont-Ferrand Auvergne airport
+LFLD;47.06016;2.36963;Bourges airport
+LFLE;45.56110;5.97576;Chambéry Challes-les-Eaux
+LFLG;45.21805;5.84832;Grenoble Le Versoud
+LFLH;46.82581;4.81765;Chalon Champforgeuil
+LFLI;46.19200;6.26839;Annemasse
+LFLJ;45.39753;6.63498;Courchevel Altiport
+LFLL;45.72600;5.09014;Lyon Saint-Exupéry
+LFLM;46.29513;4.79598;Mâcon-Charnay
+LFLN;46.41402;4.01418;Saint-Yan
+LFLO;46.05382;3.99902;Roanne-Renaison
+LFLP;45.92895;6.09870;Annecy Meythet airport
+LFLQ;44.57988;4.73879;Montélimar-Ancône
+LFLR;45.25153;4.82640;Saint-Rambert-d'Albon
+LFLS;45.36290;5.32937;Grenoble Alpes Isère
+LFLT;46.35277;2.57048;Montluçon-Domérat
+LFLU;44.92160;4.96990;Valence-Chabeuil
+LFLV;46.16969;3.40364;Vichy-Charmeil
+LFLW;44.89140;2.42194;Aurillac airport
+LFLX;46.86022;1.72833;Châteauroux Déols airport
+LFLY;45.72795;4.94399;Lyon Bron
+LFLZ;45.70622;4.19734;Aérodrome de Feurs - Chambéon
+LFMA;43.50629;5.36643;Aix Les Milles airport
+LFMC;43.38470;6.38714;Le Luc-Le Cannet
+LFMD;43.54800;6.95518;Cannes Mandelieu
+LFME;43.85390;4.41361;Nîmes Courbessac
+LFMF;43.60958;6.69737;Fayence-Tourrettes
+LFMG;43.40750;1.99028;Aérodrome de la Montagne Noire
+LFMH;45.54060;4.29639;Saint-Étienne-Bouthéon
+LFMI;43.52270;4.92384;Istres-Le Tubé
+LFMK;43.21600;2.30632;Carcassonne Salvaza
+LFML;43.43809;5.21250;Marseille Provence
+LFMN;43.65840;7.21587;Nice-Côte d'Azur
+LFMO;44.14050;4.86672;Orange-Caritat (BA 115)
+LFMP;42.74040;2.87067;Perpignan-Rivesaltes (Llabanère)
+LFMQ;43.25250;5.78519;Le Castellet
+LFMR;44.38720;6.60883;Barcelonnette - Saint-Pons
+LFMS;44.06970;4.14212;Aérodrome d'Alès Cévennes
+LFMT;43.57620;3.96301;Montpellier-Méditerranée
+LFMU;43.32350;3.35390;Béziers Vias airport
+LFMV;43.90730;4.90183;Avignon Caumont airport
+LFMW;43.31220;1.92111;Aérodrome de Castelnaudary-Villeneuve
+LFMX;44.06000;5.99139;Château-Arnoux-Saint-Auban
+LFMY;43.60640;5.10925;Salon-de-Provence (BA 701)
+LFMZ;43.17580;2.73417;Lézignan-Corbières
+LFNA;44.45500;6.03778;Gap-Tallard
+LFNB;44.50210;3.53282;Mende-Brenoux
+LFNC;44.70170;6.60028;Mont-Dauphin Saint-Crépin
+LFNE;43.65830;5.01361;Aérodrome d'Eyguières
+LFNF;43.73780;5.78417;Vinon
+LFNG;43.61030;4.07028;Aérodrome de Montpellier - Candillargues
+LFNH;44.02769;5.08425;Edgar Soumille
+LFNJ;44.51746;5.73574;Aspres-sur-Buëch
+LFNL;43.80080;3.78250;Aérodrome de Saint-Martin-de-Londres
+LFNN;43.19417;3.05167;Narbonne
+LFNO;44.28640;3.46667;Florac Ste Enimie
+LFNQ;42.54360;2.12000;Mont Louis La Quillane
+LFNR;43.53666;5.17744;Berre-la-Fare
+LFNS;44.28647;5.92909;Sistéron-Vaumeilh
+LFNT;43.99690;4.75556;Avignon-Pujaut
+LFNU;44.08215;4.39393;Uzès-Belvezet
+LFNV;44.33574;4.90688;Valréas Visan
+LFNW;42.91140;2.05611;Puivert
+LFNX;43.64080;3.14556;Bédarieux La Tour
+LFNZ;43.76890;4.89361;Le Mazet De Romanin
+LFOA;47.05330;2.63250;Avord (BA 702)
+LFOB;49.45440;2.11278;Beauvais-Tillé airport
+LFOC;48.05791;1.37931;Châteaudun
+LFOD;47.25680;-0.11514;Aérodrome de Saumur - Saint-Florent
+LFOE;49.02870;1.21986;Évreux-Fauville (BA 105)
+LFOF;48.44657;0.10800;Alençon-Valframbert
+LFOG;48.74996;-0.59393;Aérodrome de Flers Saint-Paul
+LFOH;49.53404;0.08841;Le Havre-Octeville
+LFOI;50.14350;1.83189;Abbeville-Buigny Baie de Somme
+LFOJ;47.98780;1.76056;Orléans-Bricy (BA 123)
+LFOK;48.77333;4.20611;Chalons Vatry airport
+LFOL;48.75850;0.65663;L'Aigle-Saint-Michel
+LFOM;49.20228;-1.50798;Lessay
+LFON;48.70543;1.36115;Dreux Vernouillet
+LFOO;46.47690;-1.72278;Les Sables-d'Olonne Talmont
+LFOP;49.38489;1.17914;Rouen Vallée de Seine
+LFOQ;47.67850;1.20884;Blois Le Breuil
+LFOR;48.45750;1.51984;Chartres-Métropole
+LFOS;49.83516;0.65528;Saint-Valery-Vittefleur
+LFOT;47.43220;0.72761;Tours Val de Loire
+LFOU;47.08210;-0.87706;Cholet Le Pontreau airfield
+LFOV;48.03221;-0.74400;Laval-Entrammes
+LFOW;49.81609;3.20573;Saint-Quentin-Roupy
+LFOX;48.38190;2.07528;Étampes-Mondésir
+LFOY;49.54468;0.36040;Havre-Saint-Romain-de-Colbosc
+LFOZ;47.89776;2.16448;Orléans–Saint-Denis-de-l'Hôtel
+LFPA;49.16580;2.31306;Persan-Beaumont
+LFPB;48.96228;2.43654;Paris-Le Bourget
+LFPC;49.25350;2.51914;Creil
+LFPD;49.10235;0.56588;Bernay-Saint-Martin
+LFPE;48.92746;2.83346;Meaux-Esbly
+LFPF;48.84316;1.90628;Beynes Thiverval
+LFPG;49.00896;2.55412;Charles de Gaulle
+LFPH;48.89657;2.60621;Chelles-le-Pin
+LFPK;48.83960;3.00865;Coulommiers-Voisins
+LFPL;48.82103;2.62597;Lognes Emerainville
+LFPM;48.60470;2.67112;Melun-Villaroche
+LFPN;48.75190;2.10619;Toussus-le-Noble
+LFPO;48.72950;2.35896;Paris-Orly
+LFPP;49.10884;2.73614;Le Plessis-Belleville
+LFPQ;48.70628;2.90285;Fontenay-Trésigny
+LFPR;44.18000;4.91889;Plan-de-Dieu-Orange
+LFPT;49.09606;2.03554;Pontoise-Cormeilles
+LFPU;48.34119;2.79852;Moret-Episy
+LFPV;48.77441;2.20310;Vélizy-Villacoublay
+LFPX;48.84232;1.98050;Chavenay-Villepreux
+LFPZ;48.81246;2.06753;Saint-Cyr-l'École
+LFQA;49.20870;4.15658;Reims-Prunay
+LFQB;48.32210;4.01670;Troyes-Barberey
+LFQC;48.59326;6.54542;Lunéville-Croismare
+LFQD;50.32390;2.80278;Arras-Roclincourt
+LFQE;49.22690;5.67222;Lieutenant Étienne Mantoux
+LFQF;46.96728;4.26093;Autun-Bellevue
+LFQG;47.00291;3.11311;Nevers-Fourchambault
+LFQH;47.84392;4.58005;Châtillon-sur-Seine
+LFQJ;50.31050;4.03312;Maubeuge-Élesmes
+LFQK;48.90511;4.35270;Châlons - Écury-sur-Coole
+LFQL;50.46640;2.81972;Lens-Bénifontaine
+LFQM;47.20661;6.08317;Besançon La Vèze
+LFQN;50.72746;2.23259;Saint-Omer Wizernes
+LFQO;50.68720;3.07556;Marcq-en-Baroeul
+LFQP;48.76620;7.20055;Phalsbourg-Bourscheid
+LFQQ;50.56656;3.10243;Lille
+LFQS;50.33788;2.99071;Vitry-en-Artois
+LFQT;50.61840;2.64224;Merville-Calonne
+LFQU;48.95094;7.07847;Sarre-Union
+LFQV;49.78390;4.64708;Charleville-Mézières Ardennes-Etienne Riché
+LFQW;47.63859;6.20444;Vesoul-Frotey
+LFQX;48.11398;4.81942;Juvancourt
+LFQY;48.75339;7.42540;Saverne Steinbourg
+LFQZ;48.77438;6.71411;Dieuze-Guéblange
+LFRB;48.44790;-4.41854;Brest Bretagne airport
+LFRC;49.65010;-1.47028;Cherbourg Manche airport
+LFRD;48.58770;-2.07996;Dinard Pleurtuit Saint-Malo airport
+LFRE;47.28940;-2.34639;La Baule-Escoublac
+LFRF;48.88310;-1.56417;Granville
+LFRG;49.36524;0.15448;Deauville Normandie airport
+LFRH;47.76060;-3.44000;Lorient South Brittany (Bretagne Sud)
+LFRI;46.70190;-1.37863;La Roche-sur-Yon Les Ajoncs
+LFRJ;48.53030;-4.15164;Landivisiau
+LFRK;49.17678;-0.45488;Caen Carpiquet airport
+LFRL;48.28170;-4.44502;Lanvéoc-Poulmic
+LFRM;47.94860;0.20170;Le Mans-Arnage
+LFRN;48.06950;-1.73479;Rennes-Saint-Jacques
+LFRO;48.75440;-3.47166;Lannion
+LFRP;48.00280;-2.37722;Ploërmel Loyat
+LFRQ;47.97303;-4.16965;Quimper-Cornouaille
+LFRS;47.15320;-1.61073;Nantes Atlantique
+LFRT;48.53863;-2.85352;Saint-Brieuc-Armor
+LFRU;48.60320;-3.81578;Morlaix-Ploujean
+LFRV;47.72330;-2.71856;Vannes-Meucon
+LFRW;48.66226;-1.40369;Avranches Le Val-Saint-Père
+LFRZ;47.31142;-2.15263;Saint-Nazaire-Montoir
+LFSA;47.27314;6.08289;Besançon-Thise
+LFSB;47.60068;7.52112;EuroAirport Basel–Mulhouse–Freiburg
+LFSD;47.26890;5.09000;Dijon Longvic airport
+LFSE;48.21190;6.44917;Épinal Dogneville
+LFSG;48.32500;6.06998;Épinal Mirecourt
+LFSH;48.79482;7.81613;Haguenau
+LFSI;48.63600;4.89942;Saint-Dizier – Robinson
+LFSJ;49.65970;5.03778;Sédan Douzy
+LFSK;48.70237;4.68311;Vitry-le-François Vauclerc
+LFSL;45.03972;1.48556;Brive Souillac airport
+LFSM;47.48700;6.79054;Montbéliard-Courcelles
+LFSN;48.69210;6.23046;Nancy-Essey
+LFSO;48.58310;5.95500;Nancy-Ochey (BA 133)
+LFSP;46.90403;6.32683;Pontarlier
+LFSS;47.79167;-1.64361;Saint Sulpice des Landes
+LFST;48.53830;7.62823;Strasbourg
+LFSU;47.96480;5.29366;Langres-Rolampont
+LFSV;48.60013;6.05651;Pont-Saint-Vincent
+LFSW;49.00446;4.08534;Épernay Plivot
+LFSX;47.78775;6.35342;Luxeuil-Saint-Sauveur (BA 116)
+LFSY;47.60938;4.61820;Cessey-Baigneux-les-Juffs
+LFTA;46.36353;-1.42736;La Tranche-sur-Mer ULM
+LFTF;43.24762;6.12665;Cuers-Pierrefeu
+LFTH;43.09730;6.14603;Toulon-Hyères
+LFTM;44.45830;5.72833;Serres - La Bâtie-Montsaléon
+LFTN;44.24440;4.01222;La Grand'combe
+LFTP;43.86889;6.16278;Puimoisson
+LFTQ;47.73956;-1.18952;Châteaubriant Pouancé
+LFTW;43.75740;4.41635;Nîmes-Arles-Camargue
+LFTZ;43.20540;6.48200;La Môle
+LFXA;45.98730;5.32844;Ambérieu (BA 278)
+LFXB;45.70190;-0.63611;Saintes Thénac
+LFXQ;47.94306;-2.18587;Coëtquidan
+LFXU;48.99830;1.94278;Les Mureaux
+LFYG;50.14053;3.26323;Cambrai Niergnies
+LFYR;47.31754;1.69104;Romorantin Pruniers Airbase
+LFYS;42.44720;2.01083;Ste Léocadie
+LFYV;49.63832;0.72847;Yvetot Lucien Camu
+LKBA;48.79044;16.89253;Břeclav
+LKBE;49.74080;14.64470;Benešov
+LKBO;49.67060;17.29500;Bohuňovice
+LKBR;50.56190;16.34280;Broumov
+LKBU;49.97440;14.17810;Bubovice
+LKCB;50.06610;12.41170;Cheb
+LKCE;50.70940;14.56670;Česká Lípa
+LKCH;50.46890;13.46810;Chomutov
+LKCM;49.23670;16.55500;Medlánky
+LKCR;49.93640;15.78060;Chrudim
+LKCS;48.94817;14.42832;České Budějovice South Bohemian
+LKCT;49.68580;15.67610;Chotěboř
+LKCV;49.93970;15.38180;Čáslav
+LKDK;50.41420;15.83690;Dvůr Králové nad Labem
+LKER;49.80280;13.03810;Erpužice
+LKFR;49.58940;18.37920;Frýdlant
+LKHB;49.59720;15.54920;Havlíčkův Brod
+LKHC;50.35760;15.57698;Hořice
+LKHD;50.65720;15.07780;Hodkovice nad Mohelkou
+LKHK;50.25320;15.84520;Hradec Králové
+LKHN;49.54610;17.70440;Hranice
+LKHS;49.04000;14.49500;Hosín
+LKHV;49.84810;13.89350;Hořovice
+LKJA;50.33140;15.95390;Jaroměř
+LKJC;50.43000;15.33310;Jičín
+LKJH;49.15068;14.97241;Jindřichův Hradec
+LKJI;49.41940;15.63530;Jihlava
+LKKA;49.36830;16.11610;Křižanov
+LKKB;50.12140;14.54360;Prague–Kbely
+LKKC;49.87060;12.77250;Kříženec Planá
+LKKL;50.11280;14.08970;Kladno
+LKKM;49.28560;17.41580;Kroměříž
+LKKO;50.00190;15.17330;Kolín
+LKKR;50.07441;17.69522;Krnov
+LKKT;49.41830;13.32190;Klatovy - Josef Hubáč
+LKKU;49.02940;17.43970;Kunovice
+LKKV;50.20300;12.91500;Karlovy Vary
+LKKY;48.98000;17.12470;Kyjov
+LKLB;50.76705;15.02307;Liberec
+LKLN;49.67520;13.27460;Plzeň-Líně
+LKLT;50.13140;14.52560;Letňany
+LKLU;49.08819;17.71877;Luhačovice
+LKMB;50.39830;14.89830;Mladá Boleslav
+LKMH;50.54020;15.00660;Mnichovo Hradiště
+LKMI;50.30170;17.29750;Mikulovice
+LKMK;49.79830;16.68780;Moravská Třebová
+LKMO;50.52500;13.68310;Most
+LKMT;49.69630;18.11110;Leoš Janáček Ostrava
+LKNA;49.16627;16.12398;Náměšť
+LKNM;50.36420;16.11360;Nové Město nad Metují
+LKNY;50.16910;15.05245;Nymburk
+LKOL;49.58771;17.20928;Olomouc
+LKPA;49.73940;16.25890;Polička
+LKPC;50.30610;13.93420;Panensky Tynec
+LKPD;50.01505;15.73981;Pardubice
+LKPI;49.58080;15.76280;Přibyslav
+LKPJ;49.44780;17.13390;Prostějov
+LKPL;49.72310;13.45220;Letkov
+LKPM;49.72010;14.10060;Příbram
+LKPN;49.93920;15.54970;Podhořany
+LKPO;49.42580;17.40470;Přerov
+LKPR;50.10087;14.25991;Václav Havel Prague
+LKPS;49.92030;13.37690;Plasy Rybnice
+LKRA;50.40390;13.75190;Rana Loumy
+LKRK;50.09420;13.68890;Rakovnik
+LKRO;50.41019;14.22708;Roudnice nad Labem
+LKRY;49.75194;13.58972;Rokycany
+LKSA;49.56652;13.04867;Staňkov
+LKSB;49.48739;17.05261;Stichovice Pluml
+LKSK;49.82780;16.00580;Skuteč
+LKSN;50.21639;14.08784;Slaný
+LKSO;49.24550;14.71299;Soběslav
+LKSR;49.08250;14.07580;Prachatice
+LKST;49.25170;13.89280;Strakonice
+LKSU;49.96060;17.01780;Šumperk
+LKSZ;50.32470;14.25890;Sazená
+LKTA;49.39110;14.70830;Tábor
+LKTB;49.15128;16.69397;Brno-Tuřany
+LKTC;49.98544;14.42647;Točná
+LKTD;49.79722;12.70717;Tachov
+LKTO;50.08640;12.95280;Toužim
+LKUL;50.69970;13.96970;Usti Nad Labem
+LKUO;49.97860;16.42640;Ústí Nad Orlicí
+LKVL;49.72890;14.87890;Vlašim
+LKVM;49.92810;16.18503;Vysoké Mýto
+LKVO;50.21660;14.39580;Vodochody
+LKVP;50.46780;16.20560;Velké Poříčí
+LKVR;50.62420;15.64640;Vrchlabí
+LKVY;49.30030;17.02530;Letiště Vyškov
+LKZA;49.92826;18.07556;Zábřeh Dolní Benešov
+LKZB;49.81420;15.20170;Zbraslavice
+LKZD;50.31750;13.51280;Žatec-Macerka
+LKZL;49.19830;17.51780;Zlín Otrokovice
+LKZM;50.08390;16.44390;Žamberk
+LKZN;48.81774;16.06583;Znojmo
+LOAA;48.41856;15.21529;Ottenschlag
+LOAB;48.92222;15.29694;Dobersberg
+LOAD;48.16008;15.58677;Völtendorf
+LOAG;48.44615;15.63501;Krems/Langenlois
+LOAN;47.84330;16.26010;Wiener Neustadt East
+LOAR;48.66611;16.82528;Altlichtenwarth Gliderfield
+LOAS;48.09916;16.93353;Spitzerberg
+LOAU;48.40912;16.19102;Stockerau
+LOAV;47.96444;16.25944;Vöslau-Kottingbrunn
+LOGF;47.06222;16.08444;Fürstenfeld
+LOGG;47.14722;16.31667;Punitz-Güssing
+LOGI;47.49336;14.49558;Trieben
+LOGK;47.45754;15.33113;Kapfenberg
+LOGL;47.55615;15.32033;Lanzen-Turnau
+LOGM;47.78973;15.30033;Mariazell
+LOGO;47.47874;14.00710;Niederöblarn
+LOGP;47.38667;16.11278;Pinkafeld
+LOGT;47.37965;14.96404;Leoben/Timmersdorf
+LOGW;47.17029;15.66447;Weiz-Unterfladnitz
+LOIH;47.38448;9.69978;Hohenems-Dornbirn
+LOIJ;47.52010;12.44970;Sankt Johann
+LOIK;47.56471;12.12758;Kufstein-Langkampfen
+LOIR;47.47090;10.69130;Reutte-Höfen
+LOKF;46.70893;14.07672;Feldkirchen
+LOKG;46.53278;14.33083;Ferlach-Glainach
+LOKH;46.92749;14.43185;Friesach/Hirt
+LOKL;46.79807;12.87833;Lienz-Nikolsdorf
+LOKM;46.97500;14.37123;Mayerhofen
+LOKN;46.58110;13.62920;Nötsch im Gailtal
+LOKR;46.74314;14.41313;Sankt Donat / Mairist
+LOKW;46.81820;14.82515;Wolfsberg
+LOLC;47.89860;13.93940;Scharnstein
+LOLE;48.33879;13.98521;Eferding
+LOLF;48.51375;14.40658;Freistadt
+LOLG;48.10332;14.95109;Sankt Georgen-Ybbsfeld
+LOLH;48.13911;14.33584;Hofkirchen
+LOLK;48.21227;13.34568;Ried-Kirchheim
+LOLM;47.87167;14.12515;Micheldorf
+LOLO;48.30004;14.33361;Linz-East
+LOLS;48.40330;13.44830;Schärding-Suben
+LOLT;48.05056;14.66194;Flugplatz Seitenstetten
+LOLU;47.95154;13.86727;Gmunden-Laakirchen
+LOLW;48.18251;14.03928;Wels
+LOSM;47.13200;13.69587;Mauterndorf
+LOWG;46.99110;15.43960;Graz
+LOWI;47.26028;11.34389;Innsbruck
+LOWK;46.64250;14.33770;Klagenfurt
+LOWL;48.23536;14.18813;Linz-Hörsching
+LOWS;47.79330;13.00430;Salzburg
+LOWW;48.11030;16.56970;Vienna
+LOWZ;47.29147;12.79063;Zell am See
+LOXA;47.53573;14.14149;Fiala-Fernbrugg
+LOXN;47.83972;16.22028;Wiener Neustadt West
+LOXT;48.32028;16.11333;Brumowski
+LOXZ;47.20280;14.74420;Hinterstoisser
+LSGB;46.25830;6.98639;Bex
+LSGC;47.08390;6.79284;Les Eplatures
+LSGE;46.75528;7.07575;Ecuvillens
+LSGG;46.23810;6.10895;Geneva
+LSGK;46.48653;7.24836;Saanen
+LSGL;46.54509;6.61663;Lausanne la Blécherette
+LSGN;46.95737;6.86457;Neuchâtel
+LSGP;46.40640;6.25806;La Côte
+LSGR;46.61360;7.67778;Reichenbach
+LSGS;46.21917;7.32694;Sion
+LSGT;46.59420;7.09444;La Gruyère
+LSGY;46.76187;6.61318;Yverdon-les-Bains
+LSMA;46.94390;8.28417;Alpnach
+LSMD;47.39860;8.64823;Dübendorf
+LSME;47.09244;8.30518;Emmen
+LSMM;46.74232;8.10892;Meiringen
+LSMP;46.84320;6.91506;Payerne
+LSPA;47.57398;9.04778;Amlikon
+LSPD;47.43860;7.49139;Dittingen
+LSPF;47.69020;8.52618;Schmerlat
+LSPG;46.90830;8.25417;Kägiswil
+LSPH;47.51500;8.77194;Winterthur
+LSPL;47.18281;7.74119;Langenthal
+LSPM;46.51250;8.68978;Ambri
+LSPN;47.22670;8.07806;Triengen
+LSPO;47.34131;7.88494;Olten
+LSPR;46.29590;8.99213;Lodrino
+LSPU;46.48030;8.26333;Münster
+LSPV;47.20484;8.86735;Wangen-Lachen
+LSTA;46.30449;7.81909;Raron
+LSTB;46.97931;7.13253;Bellechasse
+LSTO;46.91670;6.61500;Môtiers
+LSTR;46.59026;6.40059;Montricher
+LSTS;46.49740;7.41257;Sankt Stephan
+LSTZ;46.55171;7.38101;Zweisimmen
+LSVD;46.82194;8.88028;Clariden-Hüfifirn Mountain Landing Site
+LSVP;46.46889;7.82833;Petersgrat Mountain Landing Site
+LSVV;46.87833;9.15194;Vorabgletscher Mountain Landing Site
+LSYI;46.81056;8.96778;Limmerenfirn Mountain Landing Site
+LSYK;46.48583;7.82833;Kanderfirn Mountain Landing Site
+LSYQ;46.12335;7.23413;Croix de Coeur Altiport
+LSYR;46.06083;7.35472;Rosa Blanche Mountain Landing Site
+LSYX;45.98830;7.04250;Glacier du Trient Mountain Landing Site
+LSYZ;46.32065;7.23288;Altiport du Glacier de Tsanfleuron
+LSZA;46.00430;8.91058;Lugano
+LSZB;46.91274;7.49882;Bern
+LSZC;46.97444;8.39694;Buochs
+LSZE;47.01490;9.48181;Bad Ragaz
+LSZF;47.44360;8.23361;Birrfeld
+LSZG;47.18160;7.41719;Grenchen
+LSZH;47.45806;8.54806;Zürich
+LSZI;47.50890;7.95000;Fricktal-Schupfart
+LSZJ;47.18337;7.09085;Courtelary
+LSZK;47.37640;8.75750;Speck-Fehraltorf
+LSZL;46.16253;8.87891;Locarno
+LSZM;47.07835;9.06466;Mollis
+LSZN;47.23860;8.51556;Hausen am Albis
+LSZO;47.18899;8.20456;Luzern-Beromünster
+LSZP;47.08824;7.28906;Biel-Kappelen
+LSZQ;47.39241;7.02896;Bressaucourt
+LSZR;47.48500;9.56077;Sankt Gallen Altenrhein
+LSZS;46.53410;9.88411;Engadin
+LSZT;47.52440;9.00306;Lommis
+LSZU;47.26470;8.30250;Buttwil
+LSZV;47.50890;9.26278;Sitterdorf
+LSZW;46.75640;7.60056;Thun
+LSZX;47.17170;9.03944;Schänis`;

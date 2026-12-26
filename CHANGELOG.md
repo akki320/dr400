@@ -5,6 +5,17 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.5.0] – 2026-12-26
+### Neu
+- Route: „Rückflug erzeugen“ dreht den Flugplan um (Start/Ziel getauscht, Kurse, Steuerkurse, Geschwindigkeiten und Zeiten neu gerechnet)
+- Ausweichflugplatz des Rückflugs über die ICAO-Kennung; Lage aus `assets/flugplaetze.js` (OurAirports, gemeinfrei, nicht amtlich), sonst Entfernung und Kurs von Hand
+- Geplanter Verbrauch des Hinflugs wird vom Tankinhalt abgezogen; Verbrauch und nachgetankte Menge änderbar
+- Angaben, die nur für den Hinflug galten (ETD, METAR, Platzwind, NOTAM, Wetter, Bemerkungen), werden geleert; übrige Werte gelten bis zur Prüfung als offen und stehen rot im PDF
+- Sonnenuntergang am Ziel des Rückflugs wird aus Datum und Lage berechnet
+- „Zurück zum Hinflug“ stellt die ursprüngliche Planung wieder her
+### Geändert
+- Fehlende TORA/LDA wird als fehlend gemeldet statt als 0 m
+
 ## [1.4.0] – 2026-12-26
 ### Neu
 - Start & Landung: METAR-Text je Flugplatz einfügen; Wind, Temperatur und QNH werden nach Bestätigung übernommen (kein Abruf aus dem Internet)

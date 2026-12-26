@@ -148,6 +148,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
   <div class="msgs" id="impMsgs"></div>
 
   <div id="routeBody" style="display:none">
+    <div id="retBox" style="margin-top:16px"></div>
     <div class="grid g4" id="routeStats" style="margin-top:16px"></div>
     <div class="grid g2" style="margin-top:4px">
       <div>
@@ -196,6 +197,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
         <div class="row"><div class="lab">Gepäck<small>Arm 1,90 m · max. 60 kg <span class="src">FHB 2.3</span></small></div><input type="number" id="bag" value="0" min="0" step="1"><span class="unit">kg</span></div>
       </div>
       <h3>Kraftstoff beim Start</h3>
+      <div class="note" id="retFuelNote" style="margin:-4px 0 8px 16px"></div>
       <div class="list">
         <div class="row"><div class="lab">Haupttank hinten<small>Arm 1,12 m · 110 L <span class="src">FHB 2.5</span></small></div><input type="number" id="fr" value="110" min="0" step="1"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Tank vorne links<small>Arm 0,10 m · 40 L</small></div><input type="number" id="ffl" value="0" min="0" step="1"><span class="unit">L</span></div>
@@ -399,6 +401,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
     <div class="card"><h2>Dokumente</h2>
       <p><b>Flughandbuch DR 400/180</b> (Avions Pierre Robin, LBA-anerkannt; Ausgaben Nr. 1 vom 10.05.1972 bis Nr. 8 vom 28.06.1977), Datei <i>D-EFMD_FHB_Korr._S._4.1.pdf</i>, 62 gescannte Seiten.</p>
       <p><b>Rüstbericht</b> Porta Air Service, Auftrag 41961, 20.10.2021, Datei <i>D-EFMD_Ruestbericht_20.10.21_Korrektur.pdf</i>. Basis: Wägebericht vom 24.04.2020 (638,9 kg).</p>
+      <p><b>Lage der Ausweichflugplätze</b> beim Rückflug: OurAirports (gemeinfrei), Stand 26.12.2026. Nicht amtlich, nur für Kurs und Entfernung.</p>
       <h3 style="margin-left:0">Verwendete Seiten</h3>
       <div class="kv">
         <div>Kraftstoffanlage, Tankinhalte</div><div>1.12, 2.5</div>
@@ -511,6 +514,17 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
 
 /* ======================= MASSE & SCHWERPUNKT ======================= */
 let WB={};
+function drain(L,burnL,from){ // Tankinhalt nach Entnahme von burnL Litern
+  const totL=L.rear+L.fl+L.fr+L.aux, rem={...L}, b=Math.min(burnL,totL);
+  if(from==='rear'){ // Zusatztank wird in den hinteren Tank umgepumpt (FHB 8.8) -> zuerst hinten+Zusatz, dann vorne
+    let r=b; const fa=Math.min(rem.aux,r); rem.aux-=fa; r-=fa; const fr0=Math.min(rem.rear,r); rem.rear-=fr0; r-=fr0;
+    const t=Math.min(r,rem.fl+rem.fr); const sh=rem.fl+rem.fr? t/(rem.fl+rem.fr):0; rem.fl-=rem.fl*sh; rem.fr-=rem.fr*sh;
+  } else if(from==='front'){
+    const t=Math.min(b,rem.fl+rem.fr); const sh=rem.fl+rem.fr? t/(rem.fl+rem.fr):0; rem.fl-=rem.fl*sh; rem.fr-=rem.fr*sh;
+    let left=b-t; const fa=Math.min(left,rem.aux); rem.aux-=fa; left-=fa; rem.rear-=Math.min(left,rem.rear);
+  } else { const k=totL? (totL-b)/totL:0; for(const k2 in rem) rem[k2]*=k; }
+  return rem;
+}
 function calcWB(){
   const rho=num('rho')||0.75, auxOn=$('auxOn').checked;
   $('auxRow').style.display=auxOn?'':'none';
@@ -531,14 +545,7 @@ function calcWB(){
   const tom=all.reduce((s,r)=>s+r[1],0), tmom=all.reduce((s,r)=>s+(r[3]??r[1]*r[2]),0), tcg=tmom/tom;
   // Landung
   let burnL=num('burn'); const totL=L.rear+L.fl+L.fr+L.aux; const from=$('burnFrom').value;
-  let rem={...L}; let b=Math.min(burnL,totL);
-  if(from==='rear'){ // Zusatztank wird in den hinteren Tank umgepumpt (FHB 8.8) -> zuerst hinten+Zusatz, dann vorne
-    let r=b; const fa=Math.min(rem.aux,r); rem.aux-=fa; r-=fa; const fr0=Math.min(rem.rear,r); rem.rear-=fr0; r-=fr0;
-    const t=Math.min(r,rem.fl+rem.fr); const sh=rem.fl+rem.fr? t/(rem.fl+rem.fr):0; rem.fl-=rem.fl*sh; rem.fr-=rem.fr*sh;
-  } else if(from==='front'){
-    const t=Math.min(b,rem.fl+rem.fr); const sh=rem.fl+rem.fr? t/(rem.fl+rem.fr):0; rem.fl-=rem.fl*sh; rem.fr-=rem.fr*sh;
-    let left=b-t; const fa=Math.min(left,rem.aux); rem.aux-=fa; left-=fa; rem.rear-=Math.min(left,rem.rear);
-  } else { const k=totL? (totL-b)/totL:0; for(const k2 in rem) rem[k2]*=k; }
+  const rem=drain(L,burnL,from);
   const lfuel=[[rem.rear*rho,AC.arms.fuelRear],[(rem.fl+rem.fr)*rho,AC.arms.fuelFront],[rem.aux*rho,AC.arms.aux]];
   const lm=zfm+lfuel.reduce((s,r)=>s+r[0],0), lmom=zmom+lfuel.reduce((s,r)=>s+r[0]*r[1],0), lcg=lmom/lm;
   const zcg=zmom/zfm;
@@ -694,6 +701,7 @@ function applyMetar(pre,m){
   if(m.oat!=null) $(pre+'oat').value=m.oat;
   if(m.wind){ if(!m.wind.vrb) $(pre+'wdir').value=m.wind.dir; $(pre+'wspd').value=m.wind.vrb?0:m.wind.spd }
   const day=BR.day[pre?'dst':'dep']; if(day){if(m.wind) delete day.wind; if(m.oat!=null) delete day.temp} // sonst stünden im PDF noch die alten Tageswerte aus dem Briefing
+  if(window.retDone) retDone([m.wind&&pre+'wspd',m.oat!=null&&pre+'oat',m.qnh!=null&&pre+'qnh']);
   $(pre+'metA').value=JSON.stringify(m); $(pre+'met').value=''; all();
 }
 const METHTML={};
@@ -749,19 +757,22 @@ function calcTL(){
   const to15=perf(TO,Math.min(tom,1100),D.pa,D.oat,c)*wfD*sf, toRoll=perf(TO,Math.min(tom,1100),D.pa,D.oat,c+1)*wfD*sf;
   const lc=$('brk').value==='brk'?0:2;
   const ld15=perf(LD,Math.min(lm,1045),Z.pa,Z.oat,lc)*wfZ*sf, ldRoll=perf(LD,Math.min(lm,1045),Z.pa,Z.oat,lc+1)*wfZ*sf;
-  const card=(d15,roll,m,lbl,avail,wf)=>{const ok=d15<=avail, rok=roll<=avail; return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
+  const leer=id=>$(id).value.trim()==='';
+  const card=(d15,roll,m,lbl,avail,wf,miss)=>{const ok=d15<=avail, rok=roll<=avail; return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
      <div><div class="note">über 15 m Hindernis</div><div class="big">${f(d15)}<small> m</small></div></div>
      <div><div class="note">Rollstrecke</div><div class="big" style="font-size:30px">${f(roll)}<small> m</small></div></div>
      <div style="margin-left:auto;text-align:right"><div class="note">${lbl}</div><div style="font-weight:600">${f(m,1)} kg</div></div></div>
      <div class="bar"><i style="width:${Math.min(100,d15/Math.max(avail,1)*100)}%;background:${ok?'var(--green)':rok?'var(--orange)':'var(--red)'}"></i></div>
-     <div class="note" style="margin-top:6px">${ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>`};
-  $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton',num('avail'),wfD);
-  $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst',num('dlda'),wfZ);
+     <div class="note" style="margin-top:6px">${miss?'Verfügbare Strecke fehlt':ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>`};
+  $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton',num('avail'),wfD,leer('avail'));
+  $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst',num('dlda'),wfZ,leer('dlda'));
   const tS=tlSteps(TO,Math.min(tom,1100),D,grass,wfD,sf), lS=tlSteps(LD,Math.min(lm,1045),Z,lc>0,wfZ,sf);
   $('toSteps').innerHTML=stepTable(tS,grass?'Tabelle Gras statt Beton':'Beton / Asphalt',D,wfD,sf);
   $('ldSteps').innerHTML=stepTable(lS,lc?'Tabelle Gras ohne Bremsen statt gebremst':'gebremst, kein Zuschlag im FHB',Z,wfZ,sf);
-  if(to15>num('avail')) msgs.push(['bad',`Startstrecke über 15 m (${f(to15)} m) länger als die verfügbare Strecke (${f(num('avail'))} m).`]);
-  if(ld15>num('dlda')) msgs.push(['bad',`Landestrecke aus 15 m (${f(ld15)} m) länger als die verfügbare Strecke (${f(num('dlda'))} m).`]);
+  if(leer('avail')) msgs.push(['bad','Verfügbare Startstrecke (TORA) fehlt.']);
+  else if(to15>num('avail')) msgs.push(['bad',`Startstrecke über 15 m (${f(to15)} m) länger als die verfügbare Strecke (${f(num('avail'))} m).`]);
+  if(leer('dlda')) msgs.push(['bad','Verfügbare Landestrecke (LDA) fehlt.']);
+  else if(ld15>num('dlda')) msgs.push(['bad',`Landestrecke aus 15 m (${f(ld15)} m) länger als die verfügbare Strecke (${f(num('dlda'))} m).`]);
   TLX={D,Z,to:tS,ld:lS,wfD,wfZ,sf,grass,nobrk:lc>0,tom,lm,msgs};
   $('tlMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 }
@@ -999,13 +1010,16 @@ function applyImport(gpx,plog){
   const R=ROUTE&&!gpx?ROUTE:(ROUTE&&gpx?{...ROUTE,...gpx,plog:ROUTE.plog}:{...gpx});
   if(gpx&&ROUTE&&ROUTE.plog&&!plog) IMPLOG.push(['info','Vorhandener PLOG bleibt verknüpft. Passt er nicht zur neuen Route, beide Dateien neu laden.']);
   if(plog) R.plog=plog;
+  if(window.retImport) retImport(R,gpx,plog);
   if(!R.wps){IMPLOG.push(['warn','PLOG ohne Route: Für Kurse und Karte bitte zusätzlich die GPX-Datei laden.']); R.wps=null}
   ROUTE=R; prefillFromRoute(!!gpx,!!plog); localStorage.setItem('efmd_route',JSON.stringify(ROUTE)); all();
 }
+const ssAuto=()=>(ROUTE&&ROUTE.plog&&ROUTE.plog.ss)||(window.retSunset?retSunset():''); // Sonnenuntergang am Ziel: PLOG, beim Rückflug berechnet
 function routeAlign(){const P=ROUTE&&ROUTE.plog, W=ROUTE&&ROUTE.wps; return !!(P&&W&&P.legs.length===W.length-1)}
 function destIdx(){ // Index des Zielflugplatzes in der GPX; Punkte danach = Ausweichplatz
   const P=ROUTE.plog, W=ROUTE.wps; if(!W) return null;
   if(routeAlign()&&P.mainLegs<P.legs.length) return P.mainLegs;
+  if(ROUTE.di!=null) return ROUTE.di; // umgedrehte Route: Ziel ist bekannt
   const nm=(ROUTE.name||'').split(/\s+-\s+/).pop().trim().toLowerCase();
   if(nm){for(let i=1;i<W.length-1;i++){if((W[i].name||'').toLowerCase()===nm) return i}}
   return W.length-1;
@@ -1041,16 +1055,17 @@ function calcRoute(){
   const usePlogTas=$('rTas').value==='plog'&&P&&P.legs.length;
   const msgs=[...IMPLOG];
   const di=W?destIdx():(P?P.mainLegs:0); const plogWind=$('rWsrc').value==='plog'&&P&&(routeAlign()||!W);
-  const exact=plogWind&&usePlogTas; // Wind und TAS aus dem PLOG: dann gelten dessen Kurse, GS und Zeiten unverändert
+  const exact=plogWind&&usePlogTas&&!P.abgeleitet; // Wind und TAS aus dem PLOG: dann gelten dessen Kurse, GS und Zeiten unverändert
   let legs=[];
   if(W){ for(let i=1;i<W.length;i++){const r=gcLeg(W[i-1],W[i]); legs.push({from:W[i-1],to:W[i],dist:r.dist,tc:r.tc,pl:routeAlign()?P.legs[i-1]:null,alt:i>di})} }
   else if(P) legs=P.legs.map((l,i)=>({from:{name:i?P.legs[i-1].to:'Start'},to:{name:l.to||''},dist:l.dist,tc:l.tt,pl:l,alt:i>=P.mainLegs}));
   const etd=parseEtd($('rEtd').value); let tMin=0, tot=0, fuel=0, aMin=0, aTot=0, aFuel=0;
   const rows=legs.map((L,i)=>{
-    const lalt=L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt;
+    const lalt=L.to.lvl!=null?L.to.lvl:L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt;
     const tas=usePlogTas&&L.pl?L.pl.tas:kt(interp1(C.alts,C.tas,lalt));
     const lwd=plogWind&&L.pl?L.pl.wd:wd, lws=plogWind&&L.pl?L.pl.ws:ws;
     if(exact&&L.pl) L.tc=L.pl.tt;
+    else if(P&&P.abgeleitet&&L.pl&&L.pl.dist&&Math.abs(L.pl.dist-L.dist)>.5){L.dist=L.pl.dist;L.tc=L.pl.tt} // GPX ohne Platzrundenpunkte: Strecke und Kurs aus dem PLOG des Hinflugs
     const w=windTri(L.tc,tas,lwd,lws); const th=L.tc+w.wca; let mh=th-vr, min=L.dist/w.gs*60, gs=w.gs;
     if(exact&&L.pl){const pv=i?P.legs[i-1].cumMin:0; mh=L.pl.mh; gs=L.pl.gs; min=L.pl.cumMin!=null&&pv!=null?L.pl.cumMin-pv:L.pl.min}
     if(L.alt){aMin+=min;aTot+=L.dist;aFuel+=lph*min/60} else {tMin+=min;tot+=L.dist;fuel+=lph*min/60}
@@ -1062,7 +1077,7 @@ function calcRoute(){
   const dep=W?W[0]:null, dst=W?W[di]:null, altAp=W&&di<W.length-1?W[W.length-1]:null;
   const depEl=P&&P.depElev!=null?P.depElev:dep&&dep.eleFt, dstEl=P&&P.dstElev!=null?P.dstElev:dst&&dst.eleFt;
   if(altAp) msgs.push(['info',`Ausweichplatz erkannt: ${[altAp.icao,altAp.name].filter(Boolean).join(' ')} (${f(aTot)} NM nach dem Ziel). Ziel für Strecke, Zeit, Landung und Sonnenuntergang ist ${[dst.icao,dst.name].filter(Boolean).join(' ')}.`]);
-  if(P&&W&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und GPX (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
+  if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und GPX (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
   if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG ist kein Wind gesetzt (000/00). Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
   if(rows.some(r=>!isFinite(r.gs)||r.gs<=0)) msgs.push(['bad','Wind stärker als TAS: Winddreieck nicht lösbar.']);
   // Kopplung
@@ -1075,7 +1090,7 @@ function calcRoute(){
   // Statistiken
   const etaTxt=RT.eta!=null?hhmm(RT.eta)+' Z':'–';
   let dayMsg=null;
-  const ssv=hhmmOf($('bSS').value)||(P&&P.ss?P.ss:null);
+  const ssv=hhmmOf($('bSS').value)||ssAuto()||null;
   if(RT.eta!=null&&ssv){const [h,mi]=ssv.split(':').map(Number); const d=new Date(RT.eta); const ssT=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,mi); const diff=(ssT-RT.eta)/60000;
     dayMsg=diff>=0?['ok',`Ankunft ${f(diff)} min vor Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]:['bad',`Ankunft nach Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]}
   if(dayMsg) msgs.push(dayMsg); RT.dayMsg=dayMsg;
@@ -1095,7 +1110,8 @@ function calcRoute(){
     h+=`<tr class="tot" style="color:var(--text2)"><td>Summe Ausweichstrecke</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${f(aTot,1)}</td><td>${hm2(aMin)}</td><td></td><td>${f(aFuel,1)}</td></tr>`}
   $('legTab').innerHTML=h;
   // PLOG-Abgleich
-  if(P){const pl=P.legs[0]||{}; const cmp=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  if(P&&P.abgeleitet) $('plogCmp').innerHTML='<tr><td class="note">Rückflug aus dem Hinflug abgeleitet, dafür gibt es keinen eigenen PLOG. Kurse, Steuerkurse, Geschwindigkeiten und Zeiten sind neu gerechnet. MSA, Höhe, TAS und Wind je Teilstrecke stammen vom Hinflug.</td></tr>';
+  else if(P){const pl=P.legs[0]||{}; const cmp=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
     let c='<tr><th>Größe</th><th>PLOG (SkyDemon)</th><th>Dashboard</th></tr>';
     c+=cmp('Strecke bis Ziel',P.totDist!=null?f(P.totDist)+' NM':'–',f(tot)+' NM');
     c+=cmp('Flugzeit',P.totMin!=null?hm2(P.totMin)+' h':'–',hm2(tMin)+' h');
@@ -1178,7 +1194,7 @@ function navlog(){
   const groups=[]; pts.forEach((p,i)=>{ if(i<=a){(groups[0]=groups[0]||{p:[],k:'dep'}).p.push(p)} else if(i>=z){const g=groups[groups.length-1]; if(i>z&&g.k==='arr') g.p.push(p); else groups.push({p:[p],k:'arr'})} else groups.push({p:[p]}) });
   const vr=num('rVar'), P=ROUTE.plog, dOf=r=>RT.exact&&r.pl?r.pl.dist:r.dist;
   const mk=(r,o)=>{const tc=Math.round(norm360(r.tc))%360, mc=Math.round(norm360(tc-vr))%360, mh=Math.round(norm360(r.mh))%360;
-    const m=r.pl&&isFinite(lvlFt(r.pl.msa))?lvlFt(r.pl.msa):null;
+    const m=r.pl&&isFinite(lvlFt(r.pl.msa))?lvlFt(r.pl.msa):r.to&&r.to.msa!=null?r.to.msa:null;
     return {...o,msa:m,lvl:r.lalt,tas:Math.round(r.tas),wind:p3(r.wd)+'/'+String(Math.round(r.ws)).padStart(2,'0'),tc,mc,mh,wca:((mh-mc+540)%360)-180,vari:((tc-mc+540)%360)-180,gs:Math.round(r.gs)}};
   const totNm=RT.exact&&P.totDist!=null?P.totDist:Math.round(total), totMin=pts[n-1].t1;
   const secs=groups.map(g=>{const l=g.p[g.p.length-1], first=g.p[0], src=g.k==='dep'?l.r:first.r;
@@ -1196,14 +1212,14 @@ const AD_COLS=[['rwy','Bahnrichtung mw',90],['id','Piste',56],['len','Bahnlänge
 const AD_DAY=['temp','wind','id','cond'];
 function adData(N){ // je Flugplatz: eigene Eingabe, sonst Vorschlag aus dem Dashboard
   const P=ROUTE&&ROUTE.plog, wsp=(d,s)=>metarWind(d[0]==='d'?'d':'')?windStr(metarWind(d[0]==='d'?'d':'')):num(s)>0?p3(num(d))+'/'+String(num(s)).padStart(2,'0'):'';
-  return [['dep',N&&N.dep||'',{str:`${num('avail')}/–`,elev:String(num('elev')),temp:String(num('oat')),wind:wsp('wdir','wspd'),surf:$('surfTO').value==='grass'?'Gras':''}],
-    ['dst',N&&N.dst||'',{str:`–/${num('dlda')}`,elev:String(num('delev')),temp:String(num('doat')),wind:wsp('dwdir','dwspd'),surf:$('brk').value==='nobrk'?'Gras':''}],
+  return [['dep',N&&N.dep||'',{str:$('avail').value.trim()?`${num('avail')}/–`:'',elev:String(num('elev')),temp:String(num('oat')),wind:wsp('wdir','wspd'),surf:$('surfTO').value==='grass'?'Gras':''}],
+    ['dst',N&&N.dst||'',{str:$('dlda').value.trim()?`–/${num('dlda')}`:'',elev:String(num('delev')),temp:String(num('doat')),wind:wsp('dwdir','dwspd'),surf:$('brk').value==='nobrk'?'Gras':''}],
     ['alt',N&&N.alt?N.alt.name:'',{elev:P&&P.altElev!=null&&N&&N.alt?String(P.altElev):''}]].map(([role,name,auto])=>{
       const key=icaoOf(name)||role, own={...(BR.ad[key]||{}),...(BR.day[role]||{})}; const v={}; AD_COLS.forEach(c=>v[c[0]]=own[c[0]]||auto[c[0]]||''); return {role,name,key,auto,own,v}});
 }
 function briefData(){
   const N=navlog(), P=ROUTE&&ROUTE.plog, etd=parseEtd($('rEtd').value);
-  return {N,etd,ad:adData(N),ss:hhmmOf($('bSS').value)||(P&&P.ss)||'',freqDep:$('bFreqDep').value.trim()||plogFreq(icaoOf(N&&N.dep)),freqDst:$('bFreqDst').value.trim()||plogFreq(icaoOf(N&&N.dst)),info:linesOf('bInfo',4),notam:notamLines()};
+  return {N,etd,ad:adData(N),ss:hhmmOf($('bSS').value)||ssAuto(),freqDep:$('bFreqDep').value.trim()||plogFreq(icaoOf(N&&N.dep)),freqDst:$('bFreqDst').value.trim()||plogFreq(icaoOf(N&&N.dst)),info:linesOf('bInfo',4),notam:notamLines()};
 }
 function notamLines(){
   const pib=$('bPib').value.trim(), ts=$('bPibTs').value.trim();
@@ -1224,11 +1240,11 @@ function bindLines(box,id){
     const lost=all6.length-max; $(id).value=all6.slice(0,max).join('\n'); BRMSG=lost>0?[['warn',`${lost} Zeile(n) haben nicht mehr ins Formular gepasst und fehlen. Bitte kürzen.`]]:[]; e.target.blur(); all()});
 }
 /* Warnungen, die auch rot ins PDF kommen */
-function badList(){const t=[...(WB.msgs||[]),...(TLX.msgs||[]),...(FUEL.msgs||[])].filter(m=>m[0]==='bad').map(m=>m[1]); if(RT.dayMsg&&RT.dayMsg[0]==='bad') t.push(RT.dayMsg[1]); return t}
+function badList(){const t=[...(WB.msgs||[]),...(TLX.msgs||[]),...(FUEL.msgs||[])].filter(m=>m[0]==='bad').map(m=>m[1]); if(RT.dayMsg&&RT.dayMsg[0]==='bad') t.push(RT.dayMsg[1]); if(window.retBad) t.push(...retBad()); return t}
 function drawBrief(){
   const B=briefData(), N=B.N, P=ROUTE&&ROUTE.plog, act=document.activeElement;
   if(act!==$('bEtd')) $('bEtd').value=$('rEtd').value;
-  $('bSS').placeholder=P&&P.ss?P.ss:'15:25';
+  $('bSS').placeholder=ssAuto()||'15:25';
   $('bFreqDep').placeholder=plogFreq(icaoOf(N&&N.dep))||'z. B. Info 123,450'; $('bFreqDst').placeholder=plogFreq(icaoOf(N&&N.dst))||'z. B. Info 123,450';
   const auto=$('bPib').value.trim()?B.notam[0]:''; drawLines('notamLines','bNotam',auto,'NOTAM'); drawLines('wxLines','bWx','','Wetter');
   // Tabellen nur neu bauen, wenn gerade nicht darin getippt wird
@@ -1299,6 +1315,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'1.5.0',d:'26.12.2026',items:['Route: „Rückflug erzeugen“ dreht den Flugplan um. Start und Ziel werden getauscht, Kurse, Steuerkurse und Zeiten neu gerechnet, der Ausweichflugplatz wird neu eingegeben.','Der geplante Verbrauch des Hinflugs wird vom Tankinhalt abgezogen und gilt für Masse, Schwerpunkt und Kraftstoff. Verbrauch und nachgetankte Menge sind änderbar.','Angaben, die nur für den Hinflug galten, werden geleert oder als ungeprüft gemeldet, auch im PDF. Der Hinflug lässt sich wieder öffnen.']},
   {v:'1.4.0',d:'26.12.2026',items:['Start & Landung: METAR-Text je Flugplatz einfügen und Wind, Temperatur und QNH übernehmen, mit Anzeige von Station und Uhrzeit. Läuft im Browser, ohne Abruf aus dem Internet.','METAR-Wind wird als rechtweisend gerechnet. Böen, wechselnde Richtung und umlaufender Wind erscheinen als Warnung.']},
   {v:'1.3.1',d:'26.12.2026',items:['Vorgaben geändert: Rollen/Anlassen 3 l (bisher 5 l), Steigflug-Zuschlag 7 l (bisher 3 l). Gespeicherte alte Vorgabewerte werden einmalig umgestellt, eigene Werte bleiben.']},
   {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, je 6 Zeilen NOTAM und Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
@@ -1320,7 +1337,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
   if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
   if('taxi' in o&&o._vorgaben!=='1.3.1'){if(+o.taxi===5)o.taxi='3';if(+o.climbAdd===3)o.climbAdd='7'} // Vorgaben bis v1.3.0 einmalig ersetzen
   IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
-function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();drawMetar('');drawMetar('d');drawBrief();save()}
+function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();if(window.drawReturn)drawReturn();drawMetar('');drawMetar('d');drawBrief();save()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
@@ -1332,5 +1349,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="assets/lba-formular.js"></script>
 <script src="pdf-export.js"></script>
+<script src="assets/flugplaetze.js"></script>
+<script src="rueckflug.js"></script>
 </body>
 </html>
