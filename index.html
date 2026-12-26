@@ -349,18 +349,22 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
       <div class="list">
         <div class="row"><div class="lab">PIB-Nummer</div><input type="text" id="bPib" placeholder="EDDZ…" style="width:190px"></div>
         <div class="row"><div class="lab">Zeitstempel</div><input type="text" id="bPibTs" placeholder="23.12.2026, 07:05 UTC" style="width:190px"></div>
-        <div class="row"><div class="lab">Keine relevanten NOTAMs<small>erst nach eigener Prüfung einschalten</small></div><label class="sw"><input type="checkbox" id="bNoNotam"><span></span></label></div>
+        <div class="row"><div class="lab">Keine relevanten NOTAMs<small>erst nach eigener Prüfung einschalten, schreibt den Satz in Zeile 1</small></div><label class="sw"><input type="checkbox" id="bNoNotam"><span></span></label></div>
       </div>
-      <div class="card" style="margin-top:8px" id="bNotamCard"><textarea class="f" id="bNotam" rows="6" wrap="off" placeholder="bis zu 6 Zeilen NOTAM-Text"></textarea></div>
       <h3>Wetter-Beratung</h3>
       <div class="list">
         <div class="row"><div class="lab">GAFOR eingeholt</div><label class="sw"><input type="checkbox" id="bGafor"><span></span></label></div>
         <div class="row"><div class="lab">Gültig bis (UTC)</div><input type="text" id="bWxUntil" placeholder="12:00"><span class="unit">Z</span></div>
         <div class="row"><div class="lab">Quelle</div><input type="text" id="bWxHead" class="w" style="width:240px" placeholder="DWD GAFOR …"></div>
       </div>
-      <div class="card" style="margin-top:8px"><textarea class="f" id="bWx" rows="6" wrap="off" placeholder="bis zu 6 Zeilen Wettertext"></textarea></div>
     </div>
   </div>
+  <h3>NOTAM-Text · 6 Zeilen im PDF</h3>
+  <div class="list" id="notamLines"></div>
+  <h3>Wetter-Text · 6 Zeilen im PDF</h3>
+  <div class="list" id="wxLines"></div>
+  <p class="note">Jede Zeile landet in derselben Zeile des Formulars. Eingefügter längerer Text wird auf die folgenden Zeilen verteilt.</p>
+  <textarea id="bNotam" hidden></textarea><textarea id="bWx" hidden></textarea>
   <h3>Flugplatzdaten aus der AIP</h3>
   <div class="card tight" style="overflow-x:auto"><table id="adTab"></table></div>
   <p class="note">Bahn, Länge, Strecke, Belag und Beschränkungen merkt sich das Dashboard je Flugplatz. Bitte vor jedem Flug mit der aktuellen AIP abgleichen. Temperatur und Wind gelten nur für diesen Flug.</p>
@@ -1077,6 +1081,7 @@ try{BR={...BR,...JSON.parse(localStorage.getItem('efmd_brief')||'{}')}}catch(e){
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hhmmOf=s=>{const m=String(s||'').trim().match(/^(\d{1,2}):?(\d{2})$/); return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:null};
 const linesOf=(id,n)=>$(id).value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,n);
+const rawLines=id=>{const l=$(id).value.split(/\r?\n/); return Array.from({length:6},(_,i)=>(l[i]||'').trim())}; // leere Zeilen behalten ihren Platz
 const isCoord=s=>!s||/^[NS]\d{4,6}\s*[EW]\d{5,7}$/.test(s)||/^Platzrunde/i.test(s);
 const shortAp=s=>String(s||'').split('/')[0].trim();
 const nmFmt=x=>f(x,x<9.95?1:0);
@@ -1124,8 +1129,21 @@ function briefData(){
 }
 function notamLines(){
   const pib=$('bPib').value.trim(), ts=$('bPibTs').value.trim();
-  if($('bNoNotam').checked) return pib?[`VFR eBulletin PIB ${pib}${ts?` (${ts})`:''} geprüft – keine relevanten NOTAMs für den Flug vorhanden.`]:[];
-  const l=linesOf('bNotam',6); if(pib&&l.length&&l.length<6) l.unshift(`VFR eBulletin PIB ${pib}${ts?` (${ts})`:''}`); return l;
+  const auto=!pib?'':`VFR eBulletin PIB ${pib}${ts?` (${ts})`:''}${$('bNoNotam').checked?' geprüft – keine relevanten NOTAMs für den Flug vorhanden.':''}`;
+  return auto?[auto,...rawLines('bNotam').slice(0,5)]:rawLines('bNotam');
+}
+/* Zeilenfelder für NOTAM und Wetter; gespeichert wird in den versteckten Textfeldern bNotam und bWx */
+function drawLines(box,id,auto,hint){
+  if($(box).contains(document.activeElement)) return;
+  const l=rawLines(id), n=auto?5:6; const row=(k,inner)=>`<div class="row" style="padding:7px 16px;min-height:0"><span class="unit" style="min-width:14px">${k}</span>${inner}</div>`;
+  $(box).innerHTML=(auto?row(1,`<div class="lab note">${esc(auto)}</div>`):'')+Array.from({length:n},(_,i)=>row(i+(auto?2:1),`<input type="text" class="w" style="flex:1" data-line="${i}" aria-label="${hint} Zeile ${i+1}" value="${esc(l[i])}" placeholder="${i?'':hint+' eintragen oder einfügen'}">`)).join('');
+}
+function bindLines(box,id){
+  $(box).addEventListener('input',e=>{const i=e.target.dataset.line; if(i==null) return; const l=rawLines(id); l[i]=e.target.value; $(id).value=l.join('\n'); all()});
+  $(box).addEventListener('paste',e=>{const i=+e.target.dataset.line, t=(e.clipboardData||{getData:()=>''}).getData('text'); if(!/\n/.test(t.trim())&&t.length<=165) return; e.preventDefault();
+    const out=[]; t.split(/\r?\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean).forEach(x=>{let c=''; x.split(' ').forEach(w=>{if(c&&(c+' '+w).length>165){out.push(c);c=w} else c=c?c+' '+w:w}); if(c) out.push(c)});
+    const l=rawLines(id), tail=l.slice(i+1).filter(Boolean), max=e.currentTarget.querySelectorAll('input').length, all6=[...l.slice(0,i),...(l[i]?[l[i]]:[]),...out,...tail]; while(all6.length>max&&all6.includes('')) all6.splice(all6.indexOf(''),1);
+    const lost=all6.length-max; $(id).value=all6.slice(0,max).join('\n'); BRMSG=lost>0?[['warn',`${lost} Zeile(n) haben nicht mehr ins Formular gepasst und fehlen. Bitte kürzen.`]]:[]; e.target.blur(); all()});
 }
 /* Warnungen, die auch rot ins PDF kommen */
 function badList(){const t=[...(WB.msgs||[]),...(TLX.msgs||[]),...(FUEL.msgs||[])].filter(m=>m[0]==='bad').map(m=>m[1]); if(RT.dayMsg&&RT.dayMsg[0]==='bad') t.push(RT.dayMsg[1]); return t}
@@ -1134,7 +1152,7 @@ function drawBrief(){
   if(act!==$('bEtd')) $('bEtd').value=$('rEtd').value;
   $('bSS').placeholder=P&&P.ss?P.ss:'15:25';
   $('bFreqDep').placeholder=plogFreq(icaoOf(N&&N.dep))||'z. B. Info 123,450'; $('bFreqDst').placeholder=plogFreq(icaoOf(N&&N.dst))||'z. B. Info 123,450';
-  $('bNotamCard').style.display=$('bNoNotam').checked?'none':'';
+  const auto=$('bPib').value.trim()?B.notam[0]:''; drawLines('notamLines','bNotam',auto,'NOTAM'); drawLines('wxLines','bWx','','Wetter');
   // Tabellen nur neu bauen, wenn gerade nicht darin getippt wird
   if(!(act&&act.closest&&act.closest('#adTab'))) $('adTab').innerHTML='<tr><th>Flugplatz</th>'+AD_COLS.map(c=>`<th style="text-align:left">${c[1]}</th>`).join('')+'</tr>'+B.ad.map(a=>`<tr><td><b>${esc(a.name)||'–'}</b><div class="note">${{dep:'Start',dst:'Ziel',alt:'Ausweich'}[a.role]}</div></td>`+AD_COLS.map(c=>`<td style="padding:6px 4px"><input type="text" class="w" aria-label="${c[1]} ${esc(a.name)}" style="width:${c[2]}px" data-ad="${a.role}" data-k="${c[0]}" value="${esc(a.own[c[0]])}" placeholder="${esc(a.auto[c[0]]||'')}"></td>`).join('')+'</tr>').join('');
   if(!(act&&act.closest&&act.closest('#navTab'))) $('navTab').innerHTML=N?'<tr><th>Kontrollpunkt</th><th>MSA</th><th>Höhe</th><th>TAS</th><th>Wind</th><th>rwK</th><th>mwK</th><th>mwSK</th><th>GS</th><th>NM</th><th>Zeit</th><th>Rest</th><th style="text-align:left">Bemerkung</th></tr>'
@@ -1146,8 +1164,10 @@ function drawBrief(){
   if(N&&B.etd==null) m.push(['warn','Datum und ETD fehlen (Format 2026-12-23 09:00).']);
   if($('bSS').value.trim()&&!hhmmOf($('bSS').value)) m.push(['warn','Sonnenuntergang bitte als HH:MM eintragen.']);
   if($('bWxUntil').value.trim()&&!hhmmOf($('bWxUntil').value)) m.push(['warn','„Gültig bis“ bitte als HH:MM eintragen.']);
-  if($('bNoNotam').checked&&!$('bPib').value.trim()) m.push(['warn','PIB-Nummer fehlt: Der NOTAM-Abschnitt bleibt im PDF leer.']);
-  [['bInfo',4,'Freigaben/Info'],['bNotam',6,'NOTAM'],['bWx',6,'Wetter']].forEach(([i,n,l])=>{if($(i).value.split(/\r?\n/).filter(x=>x.trim()).length>n) m.push(['warn',`${l}: Nur die ersten ${n} Zeilen passen ins Formular.`])});
+  if($('bNoNotam').checked&&!$('bPib').value.trim()) m.push(['warn','PIB-Nummer fehlt: Der Satz „keine relevanten NOTAMs“ kommt nur mit PIB-Nummer ins PDF.']);
+  if(auto&&rawLines('bNotam')[5]) m.push(['warn','NOTAM: Zeile 1 enthält die PIB-Angabe, deine letzte Zeile passt nicht mehr ins Formular.']);
+  if($('bNoNotam').checked&&rawLines('bNotam').some(Boolean)) m.push(['info','„Keine relevanten NOTAMs“ ist eingeschaltet, es sind aber eigene NOTAM-Zeilen eingetragen. Beides steht im PDF.']);
+  [['bInfo',4,'Freigaben/Info']].forEach(([i,n,l])=>{if($(i).value.split(/\r?\n/).filter(x=>x.trim()).length>n) m.push(['warn',`${l}: Nur die ersten ${n} Zeilen passen ins Formular.`])});
   const D=B.ad[0]; if(D.own.surf&&/gras/i.test(D.own.surf)!==($('surfTO').value==='grass')) m.push(['warn',`Belag am Startplatz (${esc(D.own.surf)}) passt nicht zur Auswahl unter Start & Landung.`]);
   BRMSG.forEach(x=>m.unshift(x));
   $('briefMsgs').innerHTML=m.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join('');
@@ -1182,7 +1202,7 @@ function applyPlan(o){
 }
 (()=>{
   $('bEtd').addEventListener('input',()=>{$('rEtd').value=$('bEtd').value;all()});
-  $('bInfoFill').onclick=infoFromPlog;
+  $('bInfoFill').onclick=infoFromPlog; bindLines('notamLines','bNotam'); bindLines('wxLines','bWx');
   $('adTab').addEventListener('input',e=>{const d=e.target.dataset; if(!d.ad) return; const a=adData(navlog()).find(x=>x.role===d.ad), v=e.target.value.trim();
     const t=AD_DAY.includes(d.k)?(BR.day[d.ad]=BR.day[d.ad]||{}):(BR.ad[a.key]=BR.ad[a.key]||{}); if(v) t[d.k]=v; else delete t[d.k]; drawBrief()});
   $('navTab').addEventListener('input',e=>{const k=e.target.dataset.rem; if(k==null) return; const v=e.target.value; if(v.trim()) BR.rem[k]=v; else delete BR.rem[k]; drawBrief()});
@@ -1200,7 +1220,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
-  {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, NOTAM, Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
+  {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, je 6 Zeilen NOTAM und Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (7 l), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
   {v:'1.2.0',d:'26.12.2026',items:['PLOG-Import erkennt jetzt auch das neue SkyDemon-Layout (Querformat, Kopfwerte unter den Beschriftungen, kumulierte Distanzen und Zeiten, Wegpunktnamen in der Tabellenzeile).','Ausweichplatz wird erkannt (aus der PLOG-Summenzeile oder dem Routennamen) und getrennt gerechnet: Strecke, Zeit, ETA, Landung und Sonnenuntergangsprüfung beziehen sich auf das Ziel; der Ausweichkraftstoff fließt in den Mindestkraftstoff.','Wind, Höhe und TAS je Teilstrecke aus dem PLOG (Windquelle wählbar), Missweisung als Median über alle Teilstrecken.','Frequenzliste: Spalten werden automatisch erkannt (2 oder 4 Spalten), NDB-Frequenzen, mehrzeilige Bezeichnungen.']},
   {v:'1.1.0',d:'10.12.2026',items:['Neuer Bereich „Route“: Import von SkyDemon-GPX (Route, Wegpunkte, Höhe) und PLOG-PDF (Zeiten, Kraftstoff, Wind, Frequenzen, Funkfeuer).','Navigationsplan mit eigenem Wind: Kurs, Luvwinkel, Steuerkurs, Grundgeschwindigkeit, Zeiten, ETA, Kraftstoff je Teilstrecke; Abgleich mit dem PLOG; Tag-VFR-Prüfung gegen Sonnenuntergang.','Route koppelt Entfernung, Höhe, Windkomponente, Verbrauch (Landemasse) und Platzhöhen ins Dashboard.','Start & Landung: getrennte Eingaben für Abflug- und Zielflugplatz.']},
   {v:'1.0.0',d:'05.12.2026',items:['Erste Version: Masse & Schwerpunkt mit Ladediagramm (N/U), Start- und Landestrecken, Reiseleistung und Kraftstoffplanung, Geschwindigkeiten und Limits, Quellenseite.','Datenbasis: Rüstbericht 20.10.2021 und Flughandbuch DR 400/180 (Scan).']},

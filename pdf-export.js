@@ -58,7 +58,7 @@ function formFields(B){
   // ---------- Seite 2 ----------
   pg=1;
   for(let i=0;i<6;i++) add(28,1254,92+22*i,112+22*i,B.notam[i]);
-  const wx=linesOf('bWx',6), wu=(hhmmOf($('bWxUntil').value)||':').split(':');
+  const wx=rawLines('bWx'), wu=(hhmmOf($('bWxUntil').value)||':').split(':');
   add(84,101,262,280,$('bGafor').checked?'X':'',true,1); add(318,354,262,282,wu[0],false,1); add(363,405,262,282,wu[1],false,1);
   add(458,1254,264,283,$('bWxHead').value.trim());
   for(let i=0;i<6;i++) add(28,1254,285+21.5*i,305+21.5*i,wx[i]);
