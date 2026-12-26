@@ -108,6 +108,23 @@ section.page{display:none}section.page.on{display:block}
 .bar{height:8px;border-radius:8px;background:var(--fill);overflow:hidden;margin-top:10px}
 .bar>i{display:block;height:100%;background:var(--blue);border-radius:8px}
 input.cpl{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+#p-plans .row{padding:14px 16px}#p-plans .row b{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.st{font-size:12px;font-weight:500;margin-left:8px;white-space:nowrap}.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px}
+.st.ok{color:var(--green)}.st.warn{color:var(--orange)}
+@media (prefers-color-scheme:light){.st.ok{color:#1f7a37}.st.warn{color:#a85b00}}
+.dots{width:36px;height:36px;padding:0;font-size:14px;line-height:1;flex:none}.btn.sec.dots{color:var(--text2)}
+.acts{display:flex;gap:6px;align-items:center;flex:none}
+#planMenu{position:absolute;z-index:30;min-width:215px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px var(--sep),0 8px 30px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){#planMenu{background:var(--card2)}}
+#planMenu button{display:block;width:100%;appearance:none;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--text);font:inherit;text-align:left;padding:11px 14px;cursor:pointer}
+#planMenu button:last-child{border-bottom:0}#planMenu button:hover,#planMenu button:focus-visible{background:var(--fill)}
+#planMenu small{display:block;color:var(--text2);font-size:12px;padding:10px 14px}
+#planToast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);display:flex;gap:16px;align-items:center;background:#2c2c2e;color:#f5f5f7;border-radius:22px;padding:10px 18px;font-size:14px;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.35)}
+#planToast span{overflow-wrap:anywhere}#planToast button{appearance:none;border:0;background:none;color:#409cff;font:inherit;font-weight:500;padding:4px 0;cursor:pointer}
+#planMenu[hidden],#planToast[hidden]{display:none}
+.planfoot{display:flex;gap:8px 16px;align-items:flex-start;flex-wrap:wrap;margin-top:16px}
+.planfoot details{flex:1 1 320px;padding:7px 4px}.planfoot summary{list-style:none;cursor:pointer}.planfoot summary::-webkit-details-marker{display:none}
+.planfoot summary i{font-style:normal;color:var(--blue)}.planfoot details p{margin:8px 0 0}
 footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
 @media print{header.top,.noprint{display:none!important}section.page{display:block!important;break-after:page}
   body{background:#fff}.card,.stat,.list{box-shadow:none;border:.5px solid #ccc}}
@@ -135,28 +152,23 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
 <!-- ================= PLÄNE ================= -->
 <section class="page" id="p-plans">
   <h1>Pläne</h1>
-  <p class="sub">Die aktuelle Planung mit allen Eingaben speichern und später wieder öffnen: Route, Beladung, Kraftstoff, Start &amp; Landung und Briefing.</p>
-  <div class="card noprint">
-    <h2>Aktuelle Planung</h2>
-    <p class="note" id="planState" style="margin:0 0 12px"></p>
-    <input type="text" class="w" id="planName" aria-label="Name des Plans" maxlength="80" style="margin-bottom:12px">
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn" id="planUpdate" type="button">Änderungen speichern</button>
-      <button class="btn" id="planNew" type="button">Als neuen Plan speichern</button>
-    </div>
-  </div>
-  <div class="msgs" id="planMsgs" role="status"></div>
+  <div class="msgs" id="planMsgs" role="status" style="margin:12px 0 0"></div>
+  <h3>Aktuelle Planung</h3>
+  <div class="list" id="planCur"></div>
   <h3>Gespeicherte Pläne</h3>
   <div class="list" id="planList"></div>
-  <h3>Sichern und auf ein anderes Gerät übertragen</h3>
-  <div class="card noprint">
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn sec" id="planAll" type="button">Alle Pläne als Datei sichern</button>
+  <div class="planfoot noprint">
+    <details class="note"><summary>Nur in diesem Browser gespeichert. Safari löscht nach 7 Tagen ohne Besuch. <i>Mehr</i></summary>
+      <p>Safari löscht gespeicherte Daten, wenn die Seite sieben Tage lang nicht benutzt wurde, obwohl Safari in Gebrauch war. Wichtige Pläne deshalb auch als Datei sichern.</p>
+      <p>Auf ein anderes Gerät übertragen: „Alle sichern“, die Datei per AirDrop oder iCloud Drive hinüberbringen und dort mit „Datei laden“ öffnen. Die Listen werden nicht automatisch abgeglichen.</p></details>
+    <div style="display:flex;gap:8px">
+      <button class="btn sec" id="planAll" type="button">Alle sichern</button>
       <button class="btn sec" id="planLoad" type="button">Datei laden</button>
       <input type="file" id="planFile" accept=".json,application/json" style="display:none">
     </div>
-    <p class="note" style="margin:12px 0 0">Die Liste liegt nur in diesem Browser auf diesem Gerät und wird nicht automatisch abgeglichen. Zum Übertragen: Datei sichern, per AirDrop oder iCloud Drive auf das andere Gerät bringen und dort mit „Datei laden“ öffnen. Safari löscht gespeicherte Daten, wenn die Seite sieben Tage lang nicht benutzt wurde, obwohl Safari in Gebrauch war. Wichtige Pläne deshalb immer auch als Datei sichern.</p>
   </div>
+  <div id="planMenu" class="noprint" hidden></div>
+  <div id="planToast" class="noprint" role="status" hidden></div>
 </section>
 
 <!-- ================= ROUTE ================= -->
@@ -1343,25 +1355,52 @@ function setCur(id){if(id) localStorage.setItem('efmd_cur',JSON.stringify({id,si
 function planSig(o=planData()){const t=JSON.stringify([o.inputs,o.route,o.briefing]); let h=5381; for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return t.length+'-'+h}
 const planLabel=()=>{const i=flightId(); return [i.route,i.date,i.time].filter(Boolean).join(' ')};
 const planTitle=p=>p.name||p.label;
+const planShort=p=>p.name||p.route||p.label; // Anzeige: Datum und ETD stehen in der zweiten Zeile
+const planWhen=p=>{const d=String(p.date||'').match(/^(\d{4})-(\d\d)-(\d\d)$/), t=String(p.label||'').match(/ (\d\d)(\d\d)Z$/);
+  return [p.name&&p.route&&!p.name.includes(p.route)?p.route:'',d?`${d[3]}.${d[2]}.${d[1]}`:'ohne Datum',t?`ETD ${t[1]}:${t[2]} Z`:''].filter(Boolean).join(' · ')};
 const zTime=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/); return m?`${m[3]}.${m[2]}.${m[1]} ${m[4]} Z`:'–'};
 // Andere Strecke oder anderes Datum (z. B. Rückflug) ist ein anderer Flug: der geöffnete Plan darf dann nicht überschrieben werden
 function openPlan(){const c=cur(), p=c&&plans().find(x=>x.id===c.id); if(!p) return null; const i=flightId(); return {p,same:p.route===i.route&&p.date===i.date,dirty:c.sig!==planSig()}}
 function unsaved(){const o=openPlan(); if(o) return o.dirty; return !!ROUTE||IDS.some(i=>{if(i==='burn') return false; const e=$(i); return (e.type==='checkbox'?e.checked:e.value)!==DEFAULTS[i]})}
 function drawPlans(){
-  const o=openPlan(), can=o&&o.same;
-  $('planState').textContent=!o?(unsaved()?'Noch nicht gespeichert.':'Noch keine Eingaben.'):!o.same?`Strecke oder Datum weichen vom geöffneten Plan „${planTitle(o.p)}“ ab. Dieser bleibt unverändert, die aktuelle Planung wird als neuer Plan gespeichert.`:o.dirty?`„${planTitle(o.p)}“ ist geöffnet und hat ungespeicherte Änderungen.`:`„${planTitle(o.p)}“ ist geöffnet und gespeichert.`;
-  $('planUpdate').hidden=!can; $('planUpdate').disabled=!!can&&!o.dirty; $('planUpdate').style.opacity=can&&!o.dirty?.45:''; $('planNew').className=can?'btn sec':'btn';
-  $('planName').placeholder=`Name für neuen Plan (sonst „${planLabel()}“)`;
-  const l=[...plans()].sort((a,b)=>String(b.saved).localeCompare(String(a.saved)));
-  const h=l.length?l.map(p=>`<div class="row" style="flex-wrap:wrap"><div class="lab" style="flex:1 1 240px;overflow-wrap:anywhere"><b>${esc(planTitle(p))}</b>${o&&o.p.id===p.id?' <span class="src">geöffnet</span>':''}<small>${p.name&&p.name!==p.label?esc(p.label)+' · ':''}gespeichert ${zTime(p.saved)}</small></div><div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap">${[['open','Öffnen'],['name','Umbenennen'],['file','Als Datei'],['del','Löschen']].map(([k,t])=>`<button class="btn sec" type="button" data-act="${k}" data-id="${esc(p.id)}" aria-label="${t}: ${esc(planTitle(p))}"${k==='del'?' style="color:var(--red)"':''}>${t}</button>`).join('')}</div></div>`).join(''):'<div class="row"><div class="lab note">Noch keine Pläne gespeichert.</div></div>';
-  if(drawPlans.h!==h){$('planList').innerHTML=h; drawPlans.h=h}
+  const o=openPlan(), can=o&&o.same, i=flightId(), now={name:'',route:i.route,date:i.date,label:planLabel()}, any=!!o||unsaved()||Object.keys(BR.rem).length>0;
+  const dots=(id,t)=>`<button class="btn sec dots" type="button" data-act="menu" data-id="${esc(id)}" aria-haspopup="true" aria-label="Weitere Aktionen: ${esc(t)}">•••</button>`;
+  const line=(t,st,sub,acts)=>`<div class="row"><div class="lab"><b>${esc(t)}</b>${st}<small>${esc(sub)}</small></div><div class="acts noprint">${acts}</div></div>`;
+  const title=can?planShort(o.p):i.route==='ohne Route'?'Ohne Route':i.route, need=!can||o.dirty;
+  const c=!any?'<div class="row"><div class="lab note">Noch keine Eingaben.</div></div>':
+    line(title,`<span class="st ${need?'warn':'ok'}">${!can?'Nicht gespeichert':o.dirty?'Geändert':'Gespeichert'}</span>`,planWhen(can?{...now,name:o.p.name}:now)+(o&&!can?` · neuer Flug, „${planShort(o.p)}“ bleibt unverändert`:''),
+      (need?`<button class="btn" type="button" data-act="save">Speichern</button>`:'')+dots('',title));
+  const l=[...plans()].sort((a,b)=>String(b.saved).localeCompare(String(a.saved))), key=p=>planShort(p)+'|'+planWhen(p), n={}; l.forEach(p=>n[key(p)]=(n[key(p)]||0)+1);
+  const h=l.length?l.map(p=>{const t=planShort(p), on=o&&o.p.id===p.id;
+    return line(t,on?' <span class="src">geöffnet</span>':'',planWhen(p)+(n[key(p)]>1?` · gespeichert ${zTime(p.saved)}`:''),
+      (on&&!o.dirty?'':`<button class="btn sec" type="button" data-act="open" data-id="${esc(p.id)}" aria-label="Öffnen: ${esc(t)}">Öffnen</button>`)+dots(p.id,t))}).join(''):'<div class="row"><div class="lab note">Noch keine Pläne gespeichert.</div></div>';
+  if(drawPlans.h!==c+h){closeMenu(); $('planCur').innerHTML=c; $('planList').innerHTML=h; drawPlans.h=c+h}
   $('planAll').disabled=!l.length; $('planAll').style.opacity=l.length?'':.45;
-  $('planMsgs').innerHTML=PLMSG.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join('');
+  $('planMsgs').innerHTML=PLMSG.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join(''); $('planMsgs').hidden=!PLMSG.length;
 }
-function savePlan(asNew){
-  const plan=planObject(), i=flightId(), o=openPlan(), old=!asNew&&o&&o.same?o.p:null, name=$('planName').value.trim();
+/* Menü „•••“: id leer = aktuelle Planung */
+let menuBtn=null, toastT=0;
+function closeMenu(focus){if(!menuBtn) return; $('planMenu').hidden=true; menuBtn.removeAttribute('aria-expanded'); if(focus) menuBtn.focus(); menuBtn=null}
+function openMenu(b){
+  const again=menuBtn===b; closeMenu(); if(again) return; const p=plans().find(x=>x.id===b.dataset.id), m=$('planMenu');
+  const it=p?[['name','Umbenennen'],['file','Als Datei sichern'],['del','Löschen']]:[['copy',(o=>o&&o.same)(openPlan())?'Als Kopie speichern':'Speichern unter …']];
+  m.innerHTML=it.map(([k,t])=>`<button type="button" data-act="${k}" data-id="${p?esc(p.id):''}"${k==='del'?' style="color:var(--red)"':''}>${t}</button>`).join('')+(p?`<small>Gespeichert ${zTime(p.saved)}</small>`:'');
+  m.hidden=false; menuBtn=b; b.setAttribute('aria-expanded','true');
+  const r=b.getBoundingClientRect(), below=r.bottom+6+m.offsetHeight<=innerHeight;
+  m.style.left=Math.max(8,r.right+scrollX-m.offsetWidth)+'px'; m.style.top=(below?r.bottom+6:Math.max(8,r.top-6-m.offsetHeight))+scrollY+'px';
+  m.querySelector('button').focus({preventScroll:true});
+}
+function toast(text,label,fn){const t=$('planToast'); clearTimeout(toastT); t.innerHTML=`<span>${esc(text)}</span><button type="button">${label}</button>`; t.hidden=false;
+  t.querySelector('button').onclick=()=>{t.hidden=true; clearTimeout(toastT); fn()}; toastT=setTimeout(()=>{t.hidden=true},10000)}
+function deletePlan(p){
+  const c=cur(), was=c&&c.id===p.id?c:null; if(!putPlans(plans().filter(x=>x.id!==p.id))){drawPlans();return}
+  if(was) setCur(null); drawPlans();
+  toast(`„${planShort(p)}“ gelöscht`,'Rückgängig',()=>{if(!plans().some(x=>x.id===p.id)&&putPlans([...plans(),p])&&was&&!cur()) localStorage.setItem('efmd_cur',JSON.stringify(was)); drawPlans()});
+}
+function savePlan(asNew,name=''){
+  const plan=planObject(), i=flightId(), o=openPlan(), old=!asNew&&o&&o.same?o.p:null;
   const p={id:old?old.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:name||(old?old.name:''),label:planLabel(),route:i.route,date:i.date,saved:plan.gespeichert,plan};
-  if(putPlans(old?plans().map(x=>x.id===p.id?p:x):[...plans(),p])){setCur(p.id); $('planName').value=''; PLMSG=[['ok',`„${esc(planTitle(p))}“ gespeichert.`]]; try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
+  if(putPlans(old?plans().map(x=>x.id===p.id?p:x):[...plans(),p])){setCur(p.id); PLMSG=[]; try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}
   drawPlans();
 }
 function showPlan(plan,id){ // Plan in die Eingaben übernehmen; Fehler erscheinen auf der Seite „Pläne“
@@ -1400,17 +1439,23 @@ function loadOne(o){
 }
 (()=>{
   $('planGo').onclick=()=>document.querySelector('#nav button[data-p="plans"]').click();
-  $('planNew').onclick=()=>savePlan(true); $('planUpdate').onclick=()=>savePlan(false);
   $('planAll').onclick=()=>giveFile({typ:'D-EFMD Planliste',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),plaene:plans()},`D-EFMD Plaene ${new Date().toISOString().slice(0,10)}.json`);
   $('planLoad').onclick=()=>$('planFile').click();
   $('planFile').onchange=async()=>{const fl=$('planFile').files[0]; $('planFile').value=''; if(!fl) return;
     try{const o=JSON.parse(await fl.text()); if(o&&o.typ==='D-EFMD Planliste') loadList(o); else loadOne(o)}catch(e){PLMSG=[['bad',e instanceof SyntaxError?'Die Datei ist kein gültiges JSON.':esc(e.message)]]} drawPlans()};
-  $('planList').onclick=e=>{const b=e.target.closest('button[data-act]'); if(!b) return; const p=plans().find(x=>x.id===b.dataset.id); if(!p){drawPlans();return}
-    const a=b.dataset.act, c=cur();
+  const clean=(n,...auto)=>{const t=n.trim().slice(0,80); return auto.includes(t)?'':t}; // automatischer Name bleibt automatisch
+  $('p-plans').addEventListener('click',e=>{const b=e.target.closest('button[data-act]'); if(!b) return; const a=b.dataset.act;
+    if(a==='menu'){openMenu(b);return} closeMenu();
+    if(a==='save'){savePlan(false);return}
+    if(a==='copy'){const o=openPlan(), i=flightId(), n=prompt('Name des Plans',o&&o.same?planShort(o.p)+' Kopie':i.route); if(n!==null) savePlan(true,clean(n,i.route,planLabel())); return}
+    const p=plans().find(x=>x.id===b.dataset.id); if(!p){drawPlans();return}
     if(a==='open'){if(mayReplace()&&showPlan(p.plan,p.id)) window.scrollTo({top:0})}
     if(a==='file') giveFile(fileOf(p),safeName('Planung '+planTitle(p))+'.json');
-    if(a==='name'){const n=prompt('Name des Plans (leer = automatisch)',planTitle(p)); if(n===null) return; const t=n.trim().slice(0,80); if(putPlans(plans().map(x=>x.id===p.id?{...x,name:t===x.label?'':t}:x))) PLMSG=[]; drawPlans()}
-    if(a==='del'&&confirm(`Plan „${planTitle(p)}“ endgültig löschen?`)){if(putPlans(plans().filter(x=>x.id!==p.id))){if(c&&c.id===p.id) setCur(null); PLMSG=[['info',`„${esc(planTitle(p))}“ gelöscht.`]]} drawPlans()}};
+    if(a==='name'){const n=prompt('Name des Plans (leer = automatisch)',planShort(p)); if(n===null) return; const t=clean(n,p.label,p.route); if(putPlans(plans().map(x=>x.id===p.id?{...x,name:t}:x))) PLMSG=[]; drawPlans()}
+    if(a==='del') deletePlan(p)});
+  document.addEventListener('click',e=>{if(menuBtn&&!e.target.closest('#planMenu,[data-act="menu"]')) closeMenu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') closeMenu(true)});
+  window.addEventListener('resize',()=>closeMenu());
   window.addEventListener('storage',e=>{if(e.key==='efmd_plans') drawPlans()});
 })();
 
@@ -1421,6 +1466,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'1.7.0',d:'26.12.2026',items:['Bereich „Pläne“ übersichtlicher: aktuelle Planung als eine Zeile mit Status, seltene Aktionen im Menü „•••“, kürzere Hinweise.','Löschen lässt sich zehn Sekunden lang rückgängig machen, statt vorher nachzufragen. Gleichnamige Pläne zeigen zusätzlich die Speicherzeit.']},
   {v:'1.6.0',d:'26.12.2026',items:['Route: „Rückflug erzeugen“ dreht den Flugplan um. Start und Ziel werden getauscht, Kurse, Steuerkurse und Zeiten neu gerechnet, der Ausweichflugplatz wird neu eingegeben.','Der geplante Verbrauch des Hinflugs wird vom Tankinhalt abgezogen und gilt für Masse, Schwerpunkt und Kraftstoff. Verbrauch und nachgetankte Menge sind änderbar.','Angaben, die nur für den Hinflug galten, werden geleert oder als ungeprüft gemeldet, auch im PDF. Der Hinflug lässt sich wieder öffnen.']},
   {v:'1.5.0',d:'26.12.2026',items:['Neuer Bereich „Pläne“: Planungen mit allen Eingaben im Browser speichern, wieder öffnen, umbenennen und löschen. Ein Flug mit anderer Strecke oder anderem Datum überschreibt den geöffneten Plan nicht.','Alle Pläne gemeinsam als Datei sichern und auf einem anderen Gerät laden. Speichern und Laden einzelner Dateien ist von „Briefing“ nach „Pläne“ umgezogen.']},
   {v:'1.4.0',d:'26.12.2026',items:['Start & Landung: METAR-Text je Flugplatz einfügen und Wind, Temperatur und QNH übernehmen, mit Anzeige von Station und Uhrzeit. Läuft im Browser, ohne Abruf aus dem Internet.','METAR-Wind wird als rechtweisend gerechnet. Böen, wechselnde Richtung und umlaufender Wind erscheinen als Warnung.']},

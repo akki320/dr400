@@ -5,6 +5,13 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.7.0] – 2026-12-26
+### Geändert
+- Pläne: aktuelle Planung als eine Zeile mit Status (Gespeichert, Geändert, Nicht gespeichert); Namensfeld und Einleitung entfallen
+- Pläne: Umbenennen, Als Datei sichern und Löschen im Menü „•••“; langer Hinweis zum Sichern hinter „Mehr“
+- Löschen ohne Rückfrage, dafür zehn Sekunden lang rückgängig zu machen
+- Pläne mit gleichem Namen, Datum und gleicher Abflugzeit zeigen zusätzlich die Speicherzeit
+
 ## [1.6.0] – 2026-12-26
 ### Neu
 - Route: „Rückflug erzeugen“ dreht den Flugplan um (Start/Ziel getauscht, Kurse, Steuerkurse, Geschwindigkeiten und Zeiten neu gerechnet)
