@@ -4,7 +4,9 @@ Einseitiges HTML-Dashboard (`index.html`) für die Robin DR 400/180 D-EFMD: Mass
 
 SkyDemon-Import: Unter „Route“ die GPX-Routendatei und den PLOG (PDF) hineinziehen. Der PDF-Import lädt pdf.js von cdnjs (Internet nötig).
 
-Öffnen: `index.html` im Browser (keine Abhängigkeiten). Eingaben werden lokal im Browser gespeichert.
+PDF-Export: Unter „Briefing“ die Angaben ergänzen, dann „PDF-Export“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
+
+Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

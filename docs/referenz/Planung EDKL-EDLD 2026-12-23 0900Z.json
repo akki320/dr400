@@ -1,0 +1,325 @@
+{
+ "typ": "D-EFMD Flugplanung",
+ "format": 1,
+ "version": "1.3.0",
+ "gespeichert": "2026-12-26T10:30:00.000Z",
+ "inputs": {
+  "pil": "65",
+  "cop": "85",
+  "rl": "0",
+  "rr": "0",
+  "bag": "10",
+  "fr": "110",
+  "ffl": "0",
+  "ffr": "0",
+  "fa": "0",
+  "rho": "0.75",
+  "burn": "30.2",
+  "burnFrom": "rear",
+  "auxOn": false,
+  "elev": "157",
+  "qnh": "1013.25",
+  "oat": "5",
+  "rwy": "147",
+  "wdir": "0",
+  "wspd": "0",
+  "surfTO": "grass",
+  "brk": "brk",
+  "avail": "895",
+  "sf": "0",
+  "delev": "213",
+  "dqnh": "1013.25",
+  "doat": "5",
+  "drwy": "262",
+  "dwdir": "0",
+  "dwspd": "0",
+  "dlda": "1000",
+  "pwr": "75",
+  "hw": "0",
+  "taxi": "5",
+  "climbAdd": "0",
+  "cont": "10",
+  "resMin": "30",
+  "apMin": "10",
+  "rEtd": "2026-12-23 09:00",
+  "rAlt": "1900",
+  "rWsrc": "plog",
+  "rWdir": "264",
+  "rWspd": "23",
+  "rVar": "3.4",
+  "rTas": "plog",
+  "rCouple": true,
+  "bSS": "15:25",
+  "bFreqDep": "",
+  "bFreqDst": "",
+  "bInfo": "Köln/Bonn Tower (VFR) 124,980  ·  Köln/Bonn Sector Dünnwald CTR (HX)  ·  Langenfeld Radio 133,165\nFIS Langen Information 129,875 (nach Verlassen PR)  ·  Langen Radar 135,350 / 128,555  ·  Segelflug Dorsten-Am Kanal 118,690\nAchtung: geplante Höhen 1.300-1.900 ft liegen unter der MSA (bis 2.800 ft Sonnborner Kreuz – EON Tower) · Echo = VRP Düsseldorf\nPlatzrunden: EDKL 1.100 ft MSL (33 RH / 15 LH)  ·  EDLD 1.200 ft MSL (08 RH / 26 LH)  ·  EDLM 1.300 ft MSL (07 RH / 25 LH)",
+  "bPib": "EDDZ2612230529",
+  "bPibTs": "23.12.2026, 07:05 UTC",
+  "bNoNotam": true,
+  "bNotam": "",
+  "bGafor": true,
+  "bWxUntil": "12:00",
+  "bWxHead": "DWD GAFOR Deutschland 23.12.2026, 10-12 UTC · Querschnitt EDKL-EDLD 09 UTC",
+  "bWx": "GAFOR: Niederrhein/Ruhrgebiet (EDDL, EDLM, EDLD) D1, teils Sprühregen · Raum Köln (EDDK, ETNN) O · EDKL am Übergang O / D1\nGAFOR: Bergisches Land (EDKN) M2 – Strecke Sonnborner Kreuz am Rand · Sauerland/Siegerland (EDKD, EDGS) X\nQuerschnitt: tiefe Wolkenschicht entlang der ganzen Strecke ca. 1.200-2.300 ft AMSL, darunter frei; nächste Schicht um FL120-FL145\nWind um 1.000 ft SW 10-15 kt, ab 3.000 ft W 25 kt · 0°-Grenze ca. 4.300 ft, -10 °C um FL100\nAchtung: Abschnitte mit 1.700/1.900 ft (inkl. Ausweichstrecke) liegen in der Wolkenschicht (Untergrenze ca. 1.200 ft) – Höhe anpassen\nVor Abflug METAR/TAF EDDK, EDDL, EDLV prüfen"
+ },
+ "route": {
+  "name": "Hin Ameise",
+  "wps": [
+   {
+    "lat": 51.015404,
+    "lon": 7.006181,
+    "name": "Leverkusen",
+    "icao": "EDKL",
+    "eleFt": 170.60368,
+    "level": null
+   },
+   {
+    "lat": 51.041851,
+    "lon": 7.007261,
+    "name": "AK Leverkusen",
+    "icao": "",
+    "eleFt": 190.28872,
+    "level": null
+   },
+   {
+    "lat": 51.191666,
+    "lon": 6.941667,
+    "name": "E",
+    "icao": "",
+    "eleFt": 229.65879999999999,
+    "level": null
+   },
+   {
+    "lat": 51.24268,
+    "lon": 7.093986,
+    "name": "",
+    "icao": "",
+    "eleFt": 574.147,
+    "level": null
+   },
+   {
+    "lat": 51.447769,
+    "lon": 7.014418,
+    "name": "EON Tower",
+    "icao": "",
+    "eleFt": 360.8924,
+    "level": null
+   },
+   {
+    "lat": 51.555313,
+    "lon": 6.92641,
+    "name": "Dreieck Bottrop",
+    "icao": "",
+    "eleFt": 200.13124,
+    "level": null
+   },
+   {
+    "lat": 51.616112,
+    "lon": 6.861111,
+    "name": "Dinslaken/Schwarze Heide",
+    "icao": "EDLD",
+    "eleFt": 239.50132,
+    "level": null
+   },
+   {
+    "lat": 51.646999,
+    "lon": 7.163653,
+    "name": "Marl-Loemuehle",
+    "icao": "EDLM",
+    "eleFt": 232.93964,
+    "level": null
+   }
+  ],
+  "kind": "Route",
+  "creator": "",
+  "plog": {
+   "legs": [
+    {
+     "msa": "2000",
+     "level": "1300",
+     "tas": 124,
+     "tt": 326,
+     "wd": 255,
+     "ws": 18,
+     "mh": 315,
+     "gs": 107,
+     "dist": 4.6,
+     "cum": 4.6,
+     "min": 3,
+     "cumMin": 3,
+     "to": "AK Leverkusen"
+    },
+    {
+     "msa": "2200",
+     "level": "1300",
+     "tas": 124,
+     "tt": 345,
+     "wd": 251,
+     "ws": 23,
+     "mh": 331,
+     "gs": 123,
+     "dist": 9.3,
+     "cum": 14.0,
+     "min": 5,
+     "cumMin": 7,
+     "to": "Echo (EDDL)"
+    },
+    {
+     "msa": "2200",
+     "level": "1700",
+     "tas": 125,
+     "tt": 62,
+     "wd": 261,
+     "ws": 21,
+     "mh": 55,
+     "gs": 147,
+     "dist": 6.5,
+     "cum": 20.0,
+     "min": 3,
+     "cumMin": 10,
+     "to": "Sonnborner Kreuz"
+    },
+    {
+     "msa": "2800",
+     "level": "1900",
+     "tas": 125,
+     "tt": 346,
+     "wd": 264,
+     "ws": 23,
+     "mh": 332,
+     "gs": 122,
+     "dist": 13.0,
+     "cum": 33.0,
+     "min": 6,
+     "cumMin": 16,
+     "to": "EON Tower"
+    },
+    {
+     "msa": "2000",
+     "level": "1300",
+     "tas": 124,
+     "tt": 333,
+     "wd": 244,
+     "ws": 24,
+     "mh": 319,
+     "gs": 118,
+     "dist": 7.3,
+     "cum": 40.0,
+     "min": 4,
+     "cumMin": 20,
+     "to": "Dreieck Bottrop"
+    },
+    {
+     "msa": "2300",
+     "level": "1300",
+     "tas": 124,
+     "tt": 326,
+     "wd": 244,
+     "ws": 24,
+     "mh": 312,
+     "gs": 123,
+     "dist": 4.4,
+     "cum": 45.0,
+     "min": 2,
+     "cumMin": 22,
+     "to": "EDLD Dinslaken"
+    },
+    {
+     "msa": "2300",
+     "level": "1900",
+     "tas": 125,
+     "tt": 81,
+     "wd": 256,
+     "ws": 24,
+     "mh": 78,
+     "gs": 149,
+     "dist": 11.0,
+     "cum": 56,
+     "min": 5,
+     "cumMin": 27,
+     "to": "EDLM Marl-Loemühle"
+    }
+   ],
+   "freqs": [
+    {
+     "apt": "EDKL Leverkusen",
+     "cat": null,
+     "name": "Leverkusen Radio",
+     "freq": "122,430"
+    },
+    {
+     "apt": "EDLD Dinslaken",
+     "cat": null,
+     "name": "Dinslaken Radio",
+     "freq": "122,705"
+    },
+    {
+     "apt": "EDLM Marl-Loemühle",
+     "cat": null,
+     "name": "Marl Radio",
+     "freq": "134,610"
+    }
+   ],
+   "navaids": [],
+   "etd": "2026-12-23 09:00",
+   "ss": "15:25",
+   "totDist": 45,
+   "totMin": 22,
+   "mainLegs": 6,
+   "depElev": 157,
+   "dstElev": 213,
+   "altElev": 241,
+   "elevs": [
+    157,
+    213,
+    241
+   ],
+   "noWind": false
+  }
+ },
+ "briefing": {
+  "rem": {
+   "AK Leverkusen": "PR 15 LH, Abflug aus Gegenanflug",
+   "Echo (EDDL)": "Langenfeld Radio 133,165",
+   "Sonnborner Kreuz": "BAM 114,000",
+   "EON Tower": "NOTAM: Turm Wuppertal unbefeuert",
+   "Dreieck Bottrop": "Segelflug Dorsten-Am Kanal 118,690",
+   "EDLD Dinslaken": "Dinslaken Radio 122,705",
+   "alt:EDLM Marl-Loemuehle": "Marl Radio 134,610 · PR 1.300 ft MSL"
+  },
+  "day": {
+   "dep": {
+    "temp": "5",
+    "wind": "230/15",
+    "id": "15"
+   },
+   "dst": {
+    "temp": "5",
+    "wind": "230/15",
+    "id": "26"
+   },
+   "alt": {}
+  },
+  "ad": {
+   "EDKL": {
+    "rwy": "147/327",
+    "len": "925 x 30",
+    "str": "895/730",
+    "surf": "Gras"
+   },
+   "EDLD": {
+    "rwy": "082/262",
+    "len": "1500 x 30",
+    "str": "1400/1000",
+    "surf": "Asphalt",
+    "restr": "LDA 26: 1000 m (< 2000 kg) · PR 1.200 ft MSL"
+   },
+   "EDLM": {
+    "rwy": "07/25",
+    "len": "830 x 20",
+    "surf": "Asphalt",
+    "restr": "Winter 07:30-SS+30 (O/T PPR) · PR 1.300 ft MSL"
+   }
+  }
+ }
+}

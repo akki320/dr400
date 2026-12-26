@@ -31,7 +31,7 @@ header.top .wrap{display:flex;align-items:center;gap:16px;padding:12px 20px;flex
 .brand span{font-size:12px;color:var(--text2)}
 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
 .seg button{appearance:none;border:0;background:transparent;color:var(--text);font:inherit;font-size:13px;font-weight:500;
-  padding:6px 14px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  padding:6px 11px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 @media (prefers-color-scheme:dark){.seg button.on{background:#636366}}
 h1{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:28px 0 4px}
@@ -63,7 +63,12 @@ input[type=number],input[type=text],select{font:inherit;font-variant-numeric:tab
 select{width:auto;text-align:left;padding-right:28px;appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);
   background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
-input:focus,select:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
+textarea.f,input.w{font:inherit;color:var(--text);background:var(--fill);border:0;border-radius:8px;padding:7px 10px;width:100%;text-align:left;outline:none}
+.row input.w{flex:0 1 240px;min-width:0}
+textarea.f{line-height:1.5;resize:vertical;display:block}
+input::placeholder,textarea::placeholder{color:var(--text2);opacity:.75}
+.steps td,.steps th{padding:6px 10px;font-size:13px}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{opacity:0;width:0;height:0}
 .sw span{position:absolute;inset:0;background:var(--fill);border-radius:31px;transition:.2s;cursor:pointer}
@@ -116,10 +121,12 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
     <button data-p="wb" class="on">Masse &amp; Schwerpunkt</button>
     <button data-p="tl">Start &amp; Landung</button>
     <button data-p="fuel">Reise &amp; Kraftstoff</button>
+    <button data-p="brief">Briefing</button>
     <button data-p="lim">Limits</button>
     <button data-p="src">Quellen</button>
     <button data-p="ver">Versionen</button>
   </nav>
+  <button class="btn noprint" id="pdfBtn" type="button" title="Flugdurchführungsplan (PDF)">PDF-Export</button>
 </div></header>
 
 <div class="wrap">
@@ -150,7 +157,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
           <div class="row"><div class="lab">Reiseflughöhe<small id="rAltSrc"></small></div><input type="number" id="rAlt" value="4500" step="500"><span class="unit">ft</span></div>
           <div class="row"><div class="lab">Windquelle</div><select id="rWsrc"><option value="man">eigener Wind (unten)</option><option value="plog">PLOG, je Teilstrecke</option></select></div>
           <div class="row"><div class="lab">Wind in Reiseflughöhe<small id="rWindSrc">Richtung (woher) / Stärke</small></div><input type="number" id="rWdir" value="0" min="0" max="360" step="10" style="width:70px"><span class="unit">°</span><input type="number" id="rWspd" value="0" min="0" step="1" style="width:64px"><span class="unit">kt</span></div>
-          <div class="row"><div class="lab">Missweisung<small id="rVarSrc">+ Ost, − West</small></div><input type="number" id="rVar" value="3" step="1"><span class="unit">°</span></div>
+          <div class="row"><div class="lab">Missweisung<small id="rVarSrc">+ Ost, − West</small></div><input type="number" id="rVar" value="3.4" step="0.1"><span class="unit">°</span></div>
           <div class="row"><div class="lab">TAS-Quelle</div><select id="rTas"><option value="fhb">FHB 5.4 (Leistung aus Reise &amp; Kraftstoff)</option><option value="plog">TAS aus PLOG</option></select></div>
           <div class="row"><div class="lab">Route mit Dashboard koppeln<small>setzt Entfernung, Höhe, Wind, Flugplätze, Verbrauch</small></div><label class="sw"><input type="checkbox" id="rCouple" checked><span></span></label></div>
         </div>
@@ -195,7 +202,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
         <div class="row"><div class="lab">Tank vorne rechts<small>Arm 0,10 m · 40 L</small></div><input type="number" id="ffr" value="0" min="0" step="1"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Zusatztank eingebaut<small>50 L, Arm 1,61 m <span class="src">FHB 8.8</span> <span class="src as">Einbau prüfen</span></small></div><label class="sw"><input type="checkbox" id="auxOn" checked><span></span></label></div>
         <div class="row" id="auxRow"><div class="lab">Zusatztank<small>unter dem Gepäckraum</small></div><input type="number" id="fa" value="0" min="0" step="1"><span class="unit">L</span></div>
-        <div class="row"><div class="lab">Dichte AVGAS<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="rho" value="0.72" min="0.6" max="0.8" step="0.01"><span class="unit">kg/L</span></div>
+        <div class="row"><div class="lab">Dichte AVGAS<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="rho" value="0.75" min="0.6" max="0.8" step="0.01"><span class="unit">kg/L</span></div>
       </div>
       <h3>Verbrauch bis Landung</h3>
       <div class="list">
@@ -258,8 +265,10 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
     <div>
       <h3>Startstrecke <span class="src">FHB 5.2</span></h3>
       <div class="card" id="toCard"></div>
+      <div class="card tight" style="margin-top:8px"><table class="steps" id="toSteps"></table></div>
       <h3>Landestrecke <span class="src">FHB 5.5</span></h3>
       <div class="card" id="ldCard"></div>
+      <div class="card tight" style="margin-top:8px"><table class="steps" id="ldSteps"></table></div>
       <div class="msgs" id="tlMsgs"></div>
     </div>
   </div>
@@ -287,8 +296,9 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
       </div>
       <h3>Zuschläge</h3>
       <div class="list">
-        <div class="row"><div class="lab">Rollen / Anlassen<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="taxi" value="3" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">Rollen / Anlassen<small><span class="src as">Annahme, nicht im FHB</span></small></div><input type="number" id="taxi" value="5" min="0" step="1"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Steigflug-Zuschlag<small><span class="src as">FHB-Seite 5.3 fehlt im Scan</span></small></div><input type="number" id="climbAdd" value="3" min="0" step="1"><span class="unit">L</span></div>
+        <div class="row"><div class="lab">An- und Abflug<small>LBA-Formular: mindestens 10 min, Verbrauch wie Reiseflug</small></div><input type="number" id="apMin" value="10" min="0" step="1"><span class="unit">min</span></div>
         <div class="row"><div class="lab">Unvorhergesehenes<small>Prozent des Streckenkraftstoffs</small></div><input type="number" id="cont" value="5" min="0" step="1"><span class="unit">%</span></div>
         <div class="row"><div class="lab">Endreserve<small>Tag-VFR üblich 30 min <span class="src as">Part-NCO prüfen</span></small></div><input type="number" id="resMin" value="30" min="0" step="5"><span class="unit">min</span></div>
       </div>
@@ -305,6 +315,58 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
   <h3>Reiseleistungstabelle <span class="src">FHB 5.4</span></h3>
   <div class="card tight"><table id="cruiseTab"></table></div>
   <p class="note">„Korrigierte Geschwindigkeit“ des FHB wird hier als wahre Eigengeschwindigkeit (TAS) gelesen <span class="src as">Auslegung</span>. Reichweiten im FHB ohne Kraftstoffreserve. Die letzten 10 L des Haupttanks nur im Horizontalflug verwenden <span class="src">FHB 1.12</span>.</p>
+</section>
+
+<!-- ================= BRIEFING ================= -->
+<section class="page" id="p-brief">
+  <h1>Briefing &amp; Export</h1>
+  <p class="sub">Angaben für den LBA-Flugdurchführungsplan. Graue Vorschläge kommen aus Route, PLOG und Start &amp; Landung und werden ins PDF übernommen, solange das Feld leer ist.</p>
+  <div class="card noprint" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="btn" id="pdfBtn2" type="button">Flugdurchführungsplan (PDF)</button>
+    <button class="btn sec" id="planSave" type="button">Planung speichern</button>
+    <button class="btn sec" id="planLoad" type="button">Planung laden</button>
+    <input type="file" id="planFile" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="msgs" id="briefMsgs"></div>
+  <div class="grid g2">
+    <div>
+      <h3>Zeiten</h3>
+      <div class="list">
+        <div class="row"><div class="lab">Datum und ETD (UTC)<small>gleiches Feld wie unter Route</small></div><input type="text" id="bEtd" placeholder="2026-12-23 09:00" style="width:170px"><span class="unit">Z</span></div>
+        <div class="row"><div class="lab">Sonnenuntergang (UTC)</div><input type="text" id="bSS"><span class="unit">Z</span></div>
+      </div>
+      <h3>Frequenzen</h3>
+      <div class="list">
+        <div class="row"><div class="lab">INFO Startflugplatz</div><input type="text" id="bFreqDep" class="w" style="width:240px"></div>
+        <div class="row"><div class="lab">INFO Zielflugplatz</div><input type="text" id="bFreqDst" class="w" style="width:240px"></div>
+      </div>
+      <h3>Freigaben / Wetter / Info (4 Zeilen)</h3>
+      <div class="card"><textarea class="f" id="bInfo" rows="4" wrap="off"></textarea>
+        <button class="btn sec noprint" id="bInfoFill" type="button" style="margin-top:8px">Frequenzen aus PLOG einsetzen</button></div>
+    </div>
+    <div>
+      <h3>Flugsicherungs-Beratung (NOTAM)</h3>
+      <div class="list">
+        <div class="row"><div class="lab">PIB-Nummer</div><input type="text" id="bPib" placeholder="EDDZ…" style="width:190px"></div>
+        <div class="row"><div class="lab">Zeitstempel</div><input type="text" id="bPibTs" placeholder="23.12.2026, 07:05 UTC" style="width:190px"></div>
+        <div class="row"><div class="lab">Keine relevanten NOTAMs<small>erst nach eigener Prüfung einschalten</small></div><label class="sw"><input type="checkbox" id="bNoNotam"><span></span></label></div>
+      </div>
+      <div class="card" style="margin-top:8px" id="bNotamCard"><textarea class="f" id="bNotam" rows="6" wrap="off" placeholder="bis zu 6 Zeilen NOTAM-Text"></textarea></div>
+      <h3>Wetter-Beratung</h3>
+      <div class="list">
+        <div class="row"><div class="lab">GAFOR eingeholt</div><label class="sw"><input type="checkbox" id="bGafor"><span></span></label></div>
+        <div class="row"><div class="lab">Gültig bis (UTC)</div><input type="text" id="bWxUntil" placeholder="12:00"><span class="unit">Z</span></div>
+        <div class="row"><div class="lab">Quelle</div><input type="text" id="bWxHead" class="w" style="width:240px" placeholder="DWD GAFOR …"></div>
+      </div>
+      <div class="card" style="margin-top:8px"><textarea class="f" id="bWx" rows="6" wrap="off" placeholder="bis zu 6 Zeilen Wettertext"></textarea></div>
+    </div>
+  </div>
+  <h3>Flugplatzdaten aus der AIP</h3>
+  <div class="card tight" style="overflow-x:auto"><table id="adTab"></table></div>
+  <p class="note">Bahn, Länge, Strecke, Belag und Beschränkungen merkt sich das Dashboard je Flugplatz. Bitte vor jedem Flug mit der aktuellen AIP abgleichen. Temperatur und Wind gelten nur für diesen Flug.</p>
+  <h3>Navlog im PDF</h3>
+  <div class="card tight" style="overflow-x:auto"><table id="navTab"></table></div>
+  <p class="note">Platzrundenpunkte ohne Namen (bis 5 NM vom Platz) werden mit dem nächsten benannten Punkt zusammengefasst.</p>
 </section>
 
 <!-- ================= LIMITS ================= -->
@@ -355,7 +417,7 @@ footer{color:var(--text2);font-size:12px;margin-top:40px;text-align:center}
         <div class="msg warn"><div><b>Steigleistung fehlt.</b> Seite 5.3 (Steigleistungen) steht im Inhaltsverzeichnis, ist im Scan aber nicht enthalten. Steigraten und Steigkraftstoff können deshalb nicht berechnet werden.</div></div>
         <div class="msg warn"><div><b>Zusatztank.</b> Im FHB als Option beschrieben (8.8). In der Ausrüstungsliste 7.2 ist eine Tankanzeige „Tank hinten oben (optionaler Zusatztank)“ handschriftlich nachgetragen. Bitte am Flugzeug prüfen, ob er eingebaut ist.</div></div>
         <div class="msg warn"><div><b>Utility-Vordergrenze</b> aus der Grafik 2.3 abgelesen, nicht im Text angegeben.</div></div>
-        <div class="msg info"><div><b>Kraftstoffdichte 0,72 kg/L</b> ist eine übliche Annahme für AVGAS 100LL, das FHB nennt keine Dichte (das Beispiel in 4.1a rechnet direkt in kg).</div></div>
+        <div class="msg info"><div><b>Kraftstoffdichte 0,75 kg/L</b> ist eine Annahme zur sicheren Seite (AVGAS 100LL liegt meist um 0,72 kg/L), das FHB nennt keine Dichte (das Beispiel in 4.1a rechnet direkt in kg).</div></div>
         <div class="msg info"><div><b>Nicht ausfliegbarer Kraftstoff</b> ist im FHB nicht angegeben, ebenso wenig, ob er in der Leermasse enthalten ist.</div></div>
         <div class="msg info"><div><b>Rückenwind, Bahnneigung, nasse Bahn:</b> Das FHB enthält dafür keine Korrekturen. Das Dashboard rechnet Rückenwind nicht ein und warnt nur.</div></div>
         <div class="msg info"><div><b>Tabellen-Interpolation</b> ist linear in Druckhöhe, Temperatur und Masse. Unterhalb der kleinsten Tabellenmasse werden die Werte der kleinsten Masse verwendet (konservativ). Außerhalb des Bereichs warnt das Dashboard.</div></div>
@@ -444,7 +506,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
 /* ======================= MASSE & SCHWERPUNKT ======================= */
 let WB={};
 function calcWB(){
-  const rho=num('rho')||0.72, auxOn=$('auxOn').checked;
+  const rho=num('rho')||0.75, auxOn=$('auxOn').checked;
   $('auxRow').style.display=auxOn?'':'none';
   const L={rear:num('fr'),fl:num('ffl'),fr:num('ffr'),aux:auxOn?num('fa'):0};
   const st=[
@@ -474,7 +536,7 @@ function calcWB(){
   const lfuel=[[rem.rear*rho,AC.arms.fuelRear],[(rem.fl+rem.fr)*rho,AC.arms.fuelFront],[rem.aux*rho,AC.arms.aux]];
   const lm=zfm+lfuel.reduce((s,r)=>s+r[0],0), lmom=zmom+lfuel.reduce((s,r)=>s+r[0]*r[1],0), lcg=lmom/lm;
   const zcg=zmom/zfm;
-  WB={tom,tcg,lm,lcg,zfm,zcg,totL,L,rem,burnL};
+  WB={tom,tcg,tmom,lm,lcg,lmom,zfm,zcg,zmom,totL,L,rem,burnL,rho,rows:all};
 
   // Tabelle
   let h='<tr><th>Station</th><th>Masse kg</th><th>Arm m</th><th>Moment mkg</th></tr>';
@@ -503,6 +565,7 @@ function calcWB(){
   const uT=inU(tom,tcg)&&rearEmpty;
   msgs.push(uT?['info','Beladung erfüllt auch Kategorie U (≤ 950 kg, Rückbank leer). Erlaubt: Steilkurven, Lazy Eight, Chandelle, Überziehübungen (FHB 2.5a).']
               :['info','Kategorie N. Kunstflug und Trudeln verboten (FHB 2.4).']);
+  WB.msgs=msgs; WB.catU=uT;
   $('wbMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 
   const allOK=tomOK&&lmOK&&tcgOK&&lcgOK;
@@ -515,13 +578,16 @@ function calcWB(){
   drawCG();
 }
 
-function drawCG(){
+function drawCG(){ $('cgChart').innerHTML=cgSVG(false) }
+function cgSVG(detail){ // detail: Beschriftung mit Masse und Schwerpunkt (PDF)
   const W=560,H=380,pl=52,pr=16,pt=16,pb=40;
-  const x0=0.15,x1=0.62,y0=600,y1=1150;
+  let x0=0.15,x1=0.62,y0=600,y1=1150;
+  if(detail){ // PDF: Achsen erweitern, damit auch unzulässige Punkte an ihrer wahren Stelle liegen
+    const c=[WB.tcg,WB.lcg,WB.zcg], m=[WB.tom,WB.lm,WB.zfm]; x0=Math.min(x0,Math.floor((Math.min(...c)-.01)*20)/20); x1=Math.max(x1,Math.max(...c)+.03); y1=Math.max(y1,Math.ceil((Math.max(...m)+20)/50)*50)}
   const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr), Y=v=>H-pb-(v-y0)/(y1-y0)*(H-pt-pb);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schwerpunktdiagramm">`;
-  for(let m=600;m<=1150;m+=50){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--sep)" stroke-width="${m%100?0.5:1}"/>`; if(m%100===0) s+=`<text x="${pl-8}" y="${Y(m)+4}" text-anchor="end">${m}</text>`}
-  for(let c=0.15;c<=0.62+1e-9;c+=0.05){s+=`<line y1="${pt}" y2="${H-pb}" x1="${X(c)}" x2="${X(c)}" stroke="var(--sep)" stroke-width=".5"/><text x="${X(c)}" y="${H-pb+16}" text-anchor="middle">${c.toFixed(2).replace('.',',')}</text>`}
+  for(let m=600;m<=y1;m+=50){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--sep)" stroke-width="${m%100?0.5:1}"/>`; if(m%100===0) s+=`<text x="${pl-8}" y="${Y(m)+4}" text-anchor="end">${m}</text>`}
+  for(let c=x0;c<=x1+1e-9;c+=0.05){s+=`<line y1="${pt}" y2="${H-pb}" x1="${X(c)}" x2="${X(c)}" stroke="var(--sep)" stroke-width=".5"/><text x="${X(c)}" y="${H-pb+16}" text-anchor="middle">${c.toFixed(2).replace('.',',')}</text>`}
   s+=`<text x="${(W+pl)/2}" y="${H-4}" text-anchor="middle">Schwerpunkt [m hinter Bezugsebene]</text>`;
   s+=`<text transform="translate(12 ${(H-pb+pt)/2}) rotate(-90)" text-anchor="middle">Masse [kg]</text>`;
   const pN=[[0.205,600],[0.205,750],[0.428,1100],[0.564,1100],[0.564,600]];
@@ -530,12 +596,17 @@ function drawCG(){
   s+=poly(pN,'var(--blue)',14)+poly(pU,'var(--teal)',22);
   s+=`<line x1="${X(0.205)}" x2="${X(0.564)}" y1="${Y(1045)}" y2="${Y(1045)}" stroke="var(--orange)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${X(0.564)-4}" y="${Y(1045)-5}" text-anchor="end" style="fill:var(--orange)">MLM 1045</text>`;
   s+=`<text x="${X(0.564)-4}" y="${Y(1100)-5}" text-anchor="end">MTOM 1100</text>`;
-  s+=`<text x="${X(0.52)}" y="${Y(1020)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--blue)">N</text><text x="${X(0.52)}" y="${Y(800)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--teal)">U</text>`;
+  s+=`<text x="${X(0.52)}" y="${Y(1020)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--blue)">N</text><text x="${X(detail?0.545:0.52)}" y="${Y(detail?630:800)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--teal)">U</text>`;
   const clampX=v=>Math.max(x0,Math.min(x1,v)), clampY=v=>Math.max(y0,Math.min(y1,v));
   const pts=[[WB.zcg,WB.zfm,'var(--text2)','ZFM'],[WB.lcg,WB.lm,'var(--orange)','LDG'],[WB.tcg,WB.tom,'var(--blue)','T/O']];
   s+=`<polyline points="${pts.map(p=>X(clampX(p[0]))+','+Y(clampY(p[1]))).join(' ')}" fill="none" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
-  pts.forEach(p=>{s+=`<circle cx="${X(clampX(p[0]))}" cy="${Y(clampY(p[1]))}" r="6.5" fill="${p[2]}" stroke="var(--card)" stroke-width="2"/><text x="${X(clampX(p[0]))+10}" y="${Y(clampY(p[1]))+4}" style="font-weight:600;fill:${p[2]}">${p[3]}</text>`});
-  s+='</svg>'; $('cgChart').innerHTML=s;
+  if(detail){ // Beschriftung rechts neben den Punkten, mit Mindestabstand
+    const nm={'T/O':'Start','LDG':'Landung','ZFM':'ohne Kraftstoff'}, L=pts.map(p=>({x:X(clampX(p[0])),y:Y(clampY(p[1])),c:p[2],t:`${nm[p[3]]}: ${f(p[1],1)} kg · ${f(p[0],3)} m`})).sort((a,b)=>a.y-b.y);
+    let ly=-1e9; L.forEach(l=>{ly=Math.max(l.y+4,ly+15); l.ly=ly}); const over=Math.max(0,ly-(H-pb-4)); L.forEach(l=>l.ly-=over);
+    L.forEach(l=>{const left=l.x>W-190; s+=`<text x="${l.x+(left?-12:12)}" y="${l.ly}" text-anchor="${left?'end':'start'}" style="font-size:12px;font-weight:600;fill:${l.c};paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">${l.t}</text>`});
+    L.forEach(l=>{s+=`<circle cx="${l.x}" cy="${l.y}" r="6.5" fill="${l.c}" stroke="var(--card)" stroke-width="2"/>`});
+  } else pts.forEach(p=>{s+=`<circle cx="${X(clampX(p[0]))}" cy="${Y(clampY(p[1]))}" r="6.5" fill="${p[2]}" stroke="var(--card)" stroke-width="2"/><text x="${X(clampX(p[0]))+10}" y="${Y(clampY(p[1]))+4}" style="font-weight:600;fill:${p[2]}">${p[3]}</text>`});
+  return s+'</svg>';
 }
 
 /* ======================= START & LANDUNG ======================= */
@@ -566,6 +637,21 @@ function aptChecks(A,lbl,msgs){
   if(Math.abs(A.xw)>22) msgs.push(['bad',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt über der erprobten Grenze von 22 kt (FHB 5.1).`]);
   else if(Math.abs(A.xw)>15) msgs.push(['warn',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
 }
+let TLX={};
+/* Rechenschritte für Formular und Nachweis: [Bezeichnung, Rollstrecke, Strecke 15 m, Erklärung].
+   Gerundet wird die laufende Summe, damit die Zuschläge zusammen genau das Ergebnis ergeben. */
+function tlSteps(T,m,A,rough,wf,sf){
+  const at=(pa,t,c)=>[perf(T,m,pa,t,c+1),perf(T,m,pa,t,c)]; const isa=isaT(A.pa);
+  const base=at(0,15,0), alt=at(A.pa,isa,0), tmp=at(A.pa,A.oat,0), gr=rough?at(A.pa,A.oat,2):tmp;
+  const wnd=gr.map(v=>v*wf), end=wnd.map(v=>v*sf);
+  const seq=[base,alt,tmp,gr,wnd,end].map(p=>p.map(Math.round)); const d=(i,k)=>seq[i][k]-(i?seq[i-1][k]:0);
+  const o={}; ['base','alt','temp','grass','wind','surf'].forEach((k,i)=>o[k]=[d(i,0),d(i,1)]); o.total=seq[5]; o.exact=end; return o;
+}
+function stepTable(o,rough,A,wf,sf){
+  const s=v=>(v>0?'+':v<0?'−':'')+f(Math.abs(v)); const r=(l,v,x,c)=>`<tr${c?' class="tot hl"':''}><td>${l}<div class="note">${x}</div></td><td>${c||l==='Grundstrecke'?f(v[0]):s(v[0])}</td><td>${c||l==='Grundstrecke'?f(v[1]):s(v[1])}</td></tr>`;
+  return '<tr><th>Rechenweg</th><th>Rollstrecke m</th><th>über 15 m, m</th></tr>'+r('Grundstrecke',o.base,'0 ft, 15 °C, Tabelle für die Masse interpoliert')+r('Höhenzuschlag',o.alt,`Druckhöhe ${f(A.pa)} ft bei ISA-Temperatur ${f(A.isa,1)} °C`)
+    +r('Temperaturzuschlag',o.temp,`${f(A.oat,1)} °C statt ${f(A.isa,1)} °C`)+r('Grasbahn',o.grass,rough)+r('Wind',o.wind,`Faktor ${f(wf,2)}`)+(sf>1?r('Sicherheitszuschlag',o.surf,`${f((sf-1)*100)} %, eigene Vorgabe`):'')+r('Benötigte Strecke',o.total,'',1);
+}
 function calcTL(){
   const D=apt(''), Z=apt('d');
   const col=(A)=>`<div>Druckhöhe</div><div>${f(A.pa)} ft</div><div>Abweichung ISA</div><div>${A.oat-A.isa>=0?'+':''}${f(A.oat-A.isa,1)} °C</div><div>Dichtehöhe</div><div>${f(A.da)} ft</div><div>${A.hw>=0?'Gegenwind':'Rückenwind'}</div><div>${f(Math.abs(A.hw),1)} kt</div><div>Seitenwind ${A.xw>=0?'von rechts':'von links'}</div><div>${f(Math.abs(A.xw),1)} kt</div>`;
@@ -589,6 +675,12 @@ function calcTL(){
      <div class="note" style="margin-top:6px">${ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>`};
   $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton',num('avail'),wfD);
   $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst',num('dlda'),wfZ);
+  const tS=tlSteps(TO,Math.min(tom,1100),D,grass,wfD,sf), lS=tlSteps(LD,Math.min(lm,1045),Z,lc>0,wfZ,sf);
+  $('toSteps').innerHTML=stepTable(tS,grass?'Tabelle Gras statt Beton':'Beton / Asphalt',D,wfD,sf);
+  $('ldSteps').innerHTML=stepTable(lS,lc?'Tabelle Gras ohne Bremsen statt gebremst':'gebremst, kein Zuschlag im FHB',Z,wfZ,sf);
+  if(to15>num('avail')) msgs.push(['bad',`Startstrecke über 15 m (${f(to15)} m) länger als die verfügbare Strecke (${f(num('avail'))} m).`]);
+  if(ld15>num('dlda')) msgs.push(['bad',`Landestrecke aus 15 m (${f(ld15)} m) länger als die verfügbare Strecke (${f(num('dlda'))} m).`]);
+  TLX={D,Z,to:tS,ld:lS,wfD,wfZ,sf,grass,nobrk:lc>0,tom,lm,msgs};
   $('tlMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 }
 function buildPerfTables(){
@@ -612,13 +704,14 @@ function calcFuel(){
   if(alt<0) msgs.push(['warn','Höhe unter 0 ft: extrapoliert.']);
   const tasKmh=interp1(C.alts,C.tas,alt), rpm=interp1(C.alts,C.rpm,alt);
   const tasKt=kt(tasKmh), gs=tasKt-num('hw');
-  const dist=num('dist'), tH=gs>0?dist/gs:NaN;
-  const trip=C.lph*tH, cont=trip*num('cont')/100, res=C.lph*num('resMin')/60, taxi=num('taxi'), clb=num('climbAdd');
-  const altD=num('altDist'), altF=altD>0&&gs>0?C.lph*altD/gs:0;
-  const minReq=taxi+clb+trip+cont+altF+res;
+  const coupled=!!ROUTE&&$('rCouple').checked&&RT.tMin>0, r1=v=>Math.round(v*10)/10;
+  const dist=num('dist'), tH=coupled?RT.tMin/60:gs>0?dist/gs:NaN;
+  const trip=r1(C.lph*tH), cont=r1(trip*num('cont')/100), res=r1(C.lph*num('resMin')/60), taxi=r1(num('taxi')), clb=r1(num('climbAdd')), ap=r1(C.lph*num('apMin')/60);
+  const altD=num('altDist'), altH=coupled?RT.aMin/60:altD>0&&gs>0?altD/gs:0, altF=r1(C.lph*altH);
+  const minReq=r1(taxi+clb+trip+ap+cont+altF+res);
   const onboard=WB.totL||0, extra=onboard-minReq;
   const endur=onboard>0?(onboard-taxi)/C.lph:0;
-  FUEL={burn:Math.round(taxi+clb+trip),minReq,endur};
+  FUEL={burn:r1(taxi+clb+trip+ap),minReq,endur,lph:C.lph,pct:p,tMin:tH*60,altMin:altH*60,trip,cont,res,taxi,clb,ap,altF,onboard,extra:r1(extra),msgs};
   const hm=h=>isFinite(h)?`${Math.floor(h)} h ${String(Math.round((h%1)*60)).padStart(2,'0')} min`:'–';
   $('fuelStats').innerHTML=[
     ['TAS',f(tasKt),'kt',`${f(tasKmh)} km/h · ${f(rpm)} U/min`,''],
@@ -626,10 +719,10 @@ function calcFuel(){
     ['Mindestkraftstoff',f(minReq),'L',`an Bord ${f(onboard)} L`,extra>=0?'':'bad'],
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v" style="font-size:24px">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
   $('fuelKV').innerHTML=`<div>Rollen / Anlassen</div><div>${f(taxi,1)} L</div><div>Steigflug-Zuschlag</div><div>${f(clb,1)} L</div>
-    <div>Strecke (${f(C.lph)} L/h × ${hm(tH)})</div><div>${f(trip,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>${altD>0?`<div>Ausweichplatz (${f(altD)} NM)</div><div>${f(altF,1)} L</div>`:''}
+    <div>Strecke (${f(C.lph)} L/h × ${hm(tH)})</div><div>${f(trip,1)} L</div><div>An- und Abflug ${f(num('apMin'))} min</div><div>${f(ap,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>${altD>0?`<div>Ausweichplatz (${f(altD)} NM)</div><div>${f(altF,1)} L</div>`:''}
     <div>Endreserve ${f(num('resMin'))} min</div><div>${f(res,1)} L</div><div style="font-weight:600">Mindestens erforderlich</div><div style="font-weight:600">${f(minReq,1)} L</div>
     <div>An Bord (aus Masse &amp; Schwerpunkt)</div><div>${f(onboard,1)} L</div><div style="font-weight:600">Zusatzkraftstoff</div><div style="font-weight:600;color:${extra>=0?'var(--green)':'var(--red)'}">${extra>=0?'+':''}${f(extra,1)} L</div>
-    <div>Erwarteter Verbrauch bis Landung</div><div>${f(FUEL.burn)} L</div><div>Höchstflugdauer mit Bordkraftstoff</div><div>${hm(endur)}</div>`;
+    <div>Erwarteter Verbrauch bis Landung</div><div>${f(FUEL.burn,1)} L</div><div>Höchstflugdauer mit Bordkraftstoff</div><div>${hm(endur)}</div>`;
   $('fuelBar').style.width=Math.min(100,onboard?minReq/onboard*100:100)+'%';
   $('fuelBar').style.background=extra>=0?'var(--blue)':'var(--red)';
   $('fuelNote').textContent='Balken: Anteil des Mindestkraftstoffs am Kraftstoff an Bord.';
@@ -761,7 +854,7 @@ function parsePLOG(pages){ // pages: [{w,lines:[{it:[{s,x,w}]}]}] oder [{w:0,lin
   let lastLeg=-1, pend=[];
   all.forEach((t,i)=>{const k=t.match(legRe);
     if(k){const pre=t.slice(0,k.index).trim(); const name=[...pend,pre].join(' ').replace(/\s+/g,' ').trim();
-      P.legs.push({msa:k[1],level:k[2],tas:+k[3],tt:+k[4],wd:+k[5],ws:+k[6],mh:+k[7],gs:+k[8],dist:pdec(k[9]),cum:k[10]!=null?pdec(k[10]):null,min:tmin(k[11]),to:name});
+      P.legs.push({msa:k[1],level:k[2],tas:+k[3],tt:+k[4],wd:+k[5],ws:+k[6],mh:+k[7],gs:+k[8],dist:pdec(k[9]),cum:k[10]!=null?pdec(k[10]):null,min:tmin(k[11]),cumMin:tmin(k[12]),to:name});
       lastLeg=i; pend=[]; return}
     if(/^(MSA|SR |SS |Luftfahrzeug|LUFTFAHRZEUG)/.test(t)||/ft\s*\(\s*-?\d+\s*hPa\)/.test(t)||/^[NS]\d{6}\s+[EW]\d{7}$/.test(t)||/°t|°m/.test(t)) {pend=[];return}
     if(P.legs.length||/^[A-Z]{4}\s/.test(t)) pend.push(t);
@@ -843,7 +936,7 @@ function prefillFromRoute(newGpx,newPlog){
     if(lv.length){$('rAlt').value=Math.max(...lv);$('rAltSrc').textContent='höchste Höhe aus PLOG'}
     const noWind=P.legs.every(l=>l.ws===0); P.noWind=noWind;
     const L=main.reduce((a,l)=>l.dist>a.dist?l:a,main[0]);
-    if(!noWind){$('rWdir').value=L.wd;$('rWspd').value=L.ws;$('rWindSrc').textContent='aus PLOG (längste Teilstrecke)'; $('rWsrc').value=routeAlign()?'plog':'man'}
+    if(!noWind){$('rWdir').value=L.wd;$('rWspd').value=L.ws;$('rWindSrc').textContent='aus PLOG (längste Teilstrecke)'; $('rWsrc').value=routeAlign()||!w?'plog':'man'; $('rTas').value=$('rWsrc').value==='plog'?'plog':$('rTas').value}
     else {$('rWindSrc').textContent='PLOG: kein Wind gesetzt (000/00), bitte eintragen'; $('rWsrc').value='man'}
     const vs=P.legs.map(l=>{const wt=windTri(l.tt,l.tas,l.wd,l.ws); return ((l.tt+(wt.wca||0)-l.mh+540)%360)-180}).filter(isFinite).sort((a,b)=>a-b);
     if(vs.length){$('rVar').value=Math.round(vs[Math.floor(vs.length/2)]);$('rVarSrc').textContent='aus PLOG abgeleitet (Kurs °t / Steuerkurs °m), + Ost'}
@@ -856,7 +949,7 @@ const hm2=min=>isFinite(min)?`${Math.floor(min/60)}:${String(Math.round(min%60))
 const COUPLED=['dist','calt','hw','elev','delev','burn','altDist'];
 let RT={};
 function calcRoute(){
-  const has=!!ROUTE; $('routeBody').style.display=has?'':'none';
+  const has=!!ROUTE; $('routeBody').style.display=has?'':'none'; RT={};
   $('depName').textContent=''; $('dstName').textContent='';
   COUPLED.forEach(i=>{$(i).readOnly=false;$(i).classList.remove('cpl')});
   if(!has){ if(!IMPLOG.length) impMsg([['info','Noch keine Route geladen. In SkyDemon: Route → Exportieren → GPX; PLOG über Drucken → Als PDF sichern.']]); return }
@@ -865,6 +958,7 @@ function calcRoute(){
   const usePlogTas=$('rTas').value==='plog'&&P&&P.legs.length;
   const msgs=[...IMPLOG];
   const di=W?destIdx():(P?P.mainLegs:0); const plogWind=$('rWsrc').value==='plog'&&P&&(routeAlign()||!W);
+  const exact=plogWind&&usePlogTas; // Wind und TAS aus dem PLOG: dann gelten dessen Kurse, GS und Zeiten unverändert
   let legs=[];
   if(W){ for(let i=1;i<W.length;i++){const r=gcLeg(W[i-1],W[i]); legs.push({from:W[i-1],to:W[i],dist:r.dist,tc:r.tc,pl:routeAlign()?P.legs[i-1]:null,alt:i>di})} }
   else if(P) legs=P.legs.map((l,i)=>({from:{name:i?P.legs[i-1].to:'Start'},to:{name:l.to||''},dist:l.dist,tc:l.tt,pl:l,alt:i>=P.mainLegs}));
@@ -873,13 +967,15 @@ function calcRoute(){
     const lalt=L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt;
     const tas=usePlogTas&&L.pl?L.pl.tas:kt(interp1(C.alts,C.tas,lalt));
     const lwd=plogWind&&L.pl?L.pl.wd:wd, lws=plogWind&&L.pl?L.pl.ws:ws;
-    const w=windTri(L.tc,tas,lwd,lws); const th=L.tc+w.wca, mh=th-vr, min=L.dist/w.gs*60;
+    if(exact&&L.pl) L.tc=L.pl.tt;
+    const w=windTri(L.tc,tas,lwd,lws); const th=L.tc+w.wca; let mh=th-vr, min=L.dist/w.gs*60, gs=w.gs;
+    if(exact&&L.pl){const pv=i?P.legs[i-1].cumMin:0; mh=L.pl.mh; gs=L.pl.gs; min=L.pl.cumMin!=null&&pv!=null?L.pl.cumMin-pv:L.pl.min}
     if(L.alt){aMin+=min;aTot+=L.dist;aFuel+=lph*min/60} else {tMin+=min;tot+=L.dist;fuel+=lph*min/60}
     const t=L.alt?tMin+aMin:tMin;
-    return {...L,tas,lalt,wd:lwd,ws:lws,wca:w.wca,th,mh,gs:w.gs,min,eta:etd!=null?etd+t*60000:null}});
+    return {...L,tas,lalt,wd:lwd,ws:lws,wca:w.wca,th,mh,gs,min,eta:etd!=null?etd+t*60000:null}});
   const mainRows=rows.filter(r=>!r.alt);
   const effHw=tMin>0?mainRows.reduce((s,r)=>s+r.tas*r.min,0)/tMin-tot/(tMin/60):0;
-  RT={tot,tMin,fuel,effHw,etd,eta:etd!=null?etd+tMin*60000:null,aTot,aMin,aFuel};
+  RT={rows,exact,di,tot,tMin,fuel,effHw,etd,eta:etd!=null?etd+tMin*60000:null,aTot,aMin,aFuel};
   const dep=W?W[0]:null, dst=W?W[di]:null, altAp=W&&di<W.length-1?W[W.length-1]:null;
   const depEl=P&&P.depElev!=null?P.depElev:dep&&dep.eleFt, dstEl=P&&P.dstElev!=null?P.dstElev:dst&&dst.eleFt;
   if(altAp) msgs.push(['info',`Ausweichplatz erkannt: ${[altAp.icao,altAp.name].filter(Boolean).join(' ')} (${f(aTot)} NM nach dem Ziel). Ziel für Strecke, Zeit, Landung und Sonnenuntergang ist ${[dst.icao,dst.name].filter(Boolean).join(' ')}.`]);
@@ -896,9 +992,10 @@ function calcRoute(){
   // Statistiken
   const etaTxt=RT.eta!=null?hhmm(RT.eta)+' Z':'–';
   let dayMsg=null;
-  if(RT.eta!=null&&P&&P.ss){const [h,mi]=P.ss.split(':').map(Number); const d=new Date(RT.eta); const ssT=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,mi); const diff=(ssT-RT.eta)/60000;
-    dayMsg=diff>=0?['ok',`Ankunft ${f(diff)} min vor Sonnenuntergang am Ziel (SS ${P.ss} Z, ECT ${P.ect} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]:['bad',`Ankunft nach Sonnenuntergang am Ziel (SS ${P.ss} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]}
-  if(dayMsg) msgs.push(dayMsg);
+  const ssv=hhmmOf($('bSS').value)||(P&&P.ss?P.ss:null);
+  if(RT.eta!=null&&ssv){const [h,mi]=ssv.split(':').map(Number); const d=new Date(RT.eta); const ssT=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,mi); const diff=(ssT-RT.eta)/60000;
+    dayMsg=diff>=0?['ok',`Ankunft ${f(diff)} min vor Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]:['bad',`Ankunft nach Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]}
+  if(dayMsg) msgs.push(dayMsg); RT.dayMsg=dayMsg;
   $('routeStats').innerHTML=[
     ['Strecke',f(tot),'NM',`${f(tot*1.852)} km · ${mainRows.length} Teilstrecke${mainRows.length==1?'':'n'}${aTot?` · + ${f(aTot)} NM Ausweich`:''}`,''],
     ['Flugzeit',hm2(tMin),'h',`GS Ø ${f(tMin?tot/(tMin/60):0)} kt · Wind ${plogWind?'aus PLOG':p3(wd)+'/'+String(ws).padStart(2,'0')}`,''],
@@ -973,6 +1070,128 @@ function drawRoute(W,di){ if(W&&di==null) di=W.length-1;
   try{ROUTE=JSON.parse(localStorage.getItem('efmd_route')||'null')}catch(e){ROUTE=null}
 })();
 
+/* ======================= BRIEFING & NAVLOG ======================= */
+let BR={rem:{},ad:{},day:{}}; // rem: Bemerkung je Kontrollpunkt, ad: AIP-Daten je Flugplatz, day: Temperatur/Wind je Flug
+try{BR={...BR,...JSON.parse(localStorage.getItem('efmd_brief')||'{}')}}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hhmmOf=s=>{const m=String(s||'').trim().match(/^(\d{1,2}):?(\d{2})$/); return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:null};
+const linesOf=(id,n)=>$(id).value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).slice(0,n);
+const isCoord=s=>!s||/^[NS]\d{4,6}\s*[EW]\d{5,7}$/.test(s)||/^Platzrunde/i.test(s);
+const shortAp=s=>String(s||'').split('/')[0].trim();
+const nmFmt=x=>f(x,x<9.95?1:0);
+/* Navlog für das Formular. Platzrunden-Regel: Punkte ohne Namen bis 5 NM vom Platz gehen im nächsten
+   benannten Abschnitt auf. Beim Abflug gelten Kurs, Wind und GS des letzten, beim Anflug des ersten Teilstücks. */
+function navlog(){
+  if(!ROUTE||!RT.rows||!RT.rows.length) return null;
+  const W=ROUTE.wps, main=RT.rows.filter(r=>!r.alt), altR=RT.rows.filter(r=>r.alt); if(!main.length) return null;
+  const apName=(w,pl)=>w&&w.icao?(w.icao+' '+shortAp(w.name)).trim():shortAp(pl&&pl.to||w&&w.name);
+  const nm=r=>{const a=r.pl&&r.pl.to; return a&&!isCoord(a)?a:(r.to&&r.to.name)||''};
+  const total=main.reduce((a,r)=>a+r.dist,0), n=main.length; let run=0, tCum=0;
+  const pts=main.map((r,i)=>{run+=r.dist; const last=i===n-1; const name=last?apName(r.to,r.pl):nm(r); const c0=tCum; tCum+=r.min;
+    return {r,i,name,run,near:!last&&isCoord(name)&&(run<=5?'dep':total-run<=5?'arr':false),t0:Math.round(c0),t1:Math.round(tCum)}});
+  let a=0; while(a<n-1&&pts[a].near==='dep') a++;
+  let z=n-1; while(z>a&&pts[z-1].near==='arr') z--;
+  const groups=[]; pts.forEach((p,i)=>{ if(i<=a){(groups[0]=groups[0]||{p:[],k:'dep'}).p.push(p)} else if(i>=z){const g=groups[groups.length-1]; if(i>z&&g.k==='arr') g.p.push(p); else groups.push({p:[p],k:'arr'})} else groups.push({p:[p]}) });
+  const vr=num('rVar'), P=ROUTE.plog, dOf=r=>RT.exact&&r.pl?r.pl.dist:r.dist;
+  const mk=(r,o)=>{const tc=Math.round(norm360(r.tc))%360, mc=Math.round(norm360(tc-vr))%360, mh=Math.round(norm360(r.mh))%360;
+    const m=r.pl&&isFinite(lvlFt(r.pl.msa))?lvlFt(r.pl.msa):null;
+    return {...o,msa:m,lvl:r.lalt,tas:Math.round(r.tas),wind:p3(r.wd)+'/'+String(Math.round(r.ws)).padStart(2,'0'),tc,mc,mh,wca:((mh-mc+540)%360)-180,vari:((tc-mc+540)%360)-180,gs:Math.round(r.gs)}};
+  const totNm=RT.exact&&P.totDist!=null?P.totDist:Math.round(total), totMin=pts[n-1].t1;
+  const secs=groups.map(g=>{const l=g.p[g.p.length-1], first=g.p[0], src=g.k==='dep'?l.r:first.r;
+    const cum=RT.exact&&l.r.pl.cum!=null?l.r.pl.cum:l.run;
+    const o=mk(src,{name:l.name||(l.r.to&&l.r.to.lat!=null?`${l.r.to.lat.toFixed(3)} ${l.r.to.lon.toFixed(3)}`:'Wegpunkt'),dist:g.p.reduce((s,p)=>s+dOf(p.r),0),cum,min:RT.exact&&g.p.every(p=>p.r.pl)?g.p.reduce((s,p)=>s+p.r.pl.min,0):l.t1-first.t0,rest:totMin-l.t1});
+    o.key=o.name; o.rem=BR.rem[o.key]||''; return o});
+  const w0=W?W[0]:null, dep=w0?apName(w0):(BR.depName||'');
+  let alt=null; if(altR.length){const l=altR[altR.length-1], L=altR.reduce((x,r)=>r.dist>x.dist?r:x,altR[0]); const full=apName(l.to,l.pl), m=full.match(/^([A-Z]{4})\s+(.*)$/);
+    alt=mk(L,{name:full,icao:m?m[1]:'',short:m?m[2]:full,dist:altR.reduce((s,r)=>s+dOf(r),0),min:RT.exact&&altR.every(r=>r.pl)?altR.reduce((s,r)=>s+r.pl.min,0):Math.round(tCum+altR.reduce((s,r)=>s+r.min,0))-totMin}); alt.key='alt:'+full; alt.rem=BR.rem[alt.key]||''}
+  return {dep,dst:secs[secs.length-1].name,alt,secs,totNm,totMin};
+}
+function plogFreq(icao){const P=ROUTE&&ROUTE.plog; if(!P||!icao) return ''; const x=P.freqs.find(q=>q.apt&&q.apt.startsWith(icao)&&!q.cat); return x?`${x.name} ${x.freq}`:''}
+const icaoOf=s=>(String(s||'').match(/^[A-Z]{4}\b/)||[''])[0];
+const AD_COLS=[['rwy','Bahnrichtung mw',90],['id','Piste',56],['len','Bahnlänge m',100],['str','TORA/LDA m',100],['elev','Höhe ft',64],['temp','Temp °C',60],['wind','Wind °/kt',80],['surf','Belag',90],['cond','Oberfläche',110],['restr','Beschränkungen',260]];
+const AD_DAY=['temp','wind','id','cond'];
+function adData(N){ // je Flugplatz: eigene Eingabe, sonst Vorschlag aus dem Dashboard
+  const P=ROUTE&&ROUTE.plog, wsp=(d,s)=>num(s)>0?p3(num(d))+'/'+String(num(s)).padStart(2,'0'):'';
+  return [['dep',N&&N.dep||'',{str:`${num('avail')}/–`,elev:String(num('elev')),temp:String(num('oat')),wind:wsp('wdir','wspd'),surf:$('surfTO').value==='grass'?'Gras':''}],
+    ['dst',N&&N.dst||'',{str:`–/${num('dlda')}`,elev:String(num('delev')),temp:String(num('doat')),wind:wsp('dwdir','dwspd'),surf:$('brk').value==='nobrk'?'Gras':''}],
+    ['alt',N&&N.alt?N.alt.name:'',{elev:P&&P.altElev!=null&&N&&N.alt?String(P.altElev):''}]].map(([role,name,auto])=>{
+      const key=icaoOf(name)||role, own={...(BR.ad[key]||{}),...(BR.day[role]||{})}; const v={}; AD_COLS.forEach(c=>v[c[0]]=own[c[0]]||auto[c[0]]||''); return {role,name,key,auto,own,v}});
+}
+function briefData(){
+  const N=navlog(), P=ROUTE&&ROUTE.plog, etd=parseEtd($('rEtd').value);
+  return {N,etd,ad:adData(N),ss:hhmmOf($('bSS').value)||(P&&P.ss)||'',freqDep:$('bFreqDep').value.trim()||plogFreq(icaoOf(N&&N.dep)),freqDst:$('bFreqDst').value.trim()||plogFreq(icaoOf(N&&N.dst)),info:linesOf('bInfo',4),notam:notamLines()};
+}
+function notamLines(){
+  const pib=$('bPib').value.trim(), ts=$('bPibTs').value.trim();
+  if($('bNoNotam').checked) return pib?[`VFR eBulletin PIB ${pib}${ts?` (${ts})`:''} geprüft – keine relevanten NOTAMs für den Flug vorhanden.`]:[];
+  const l=linesOf('bNotam',6); if(pib&&l.length&&l.length<6) l.unshift(`VFR eBulletin PIB ${pib}${ts?` (${ts})`:''}`); return l;
+}
+/* Warnungen, die auch rot ins PDF kommen */
+function badList(){const t=[...(WB.msgs||[]),...(TLX.msgs||[]),...(FUEL.msgs||[])].filter(m=>m[0]==='bad').map(m=>m[1]); if(RT.dayMsg&&RT.dayMsg[0]==='bad') t.push(RT.dayMsg[1]); return t}
+function drawBrief(){
+  const B=briefData(), N=B.N, P=ROUTE&&ROUTE.plog, act=document.activeElement;
+  if(act!==$('bEtd')) $('bEtd').value=$('rEtd').value;
+  $('bSS').placeholder=P&&P.ss?P.ss:'15:25';
+  $('bFreqDep').placeholder=plogFreq(icaoOf(N&&N.dep))||'z. B. Info 123,450'; $('bFreqDst').placeholder=plogFreq(icaoOf(N&&N.dst))||'z. B. Info 123,450';
+  $('bNotamCard').style.display=$('bNoNotam').checked?'none':'';
+  // Tabellen nur neu bauen, wenn gerade nicht darin getippt wird
+  if(!(act&&act.closest&&act.closest('#adTab'))) $('adTab').innerHTML='<tr><th>Flugplatz</th>'+AD_COLS.map(c=>`<th style="text-align:left">${c[1]}</th>`).join('')+'</tr>'+B.ad.map(a=>`<tr><td><b>${esc(a.name)||'–'}</b><div class="note">${{dep:'Start',dst:'Ziel',alt:'Ausweich'}[a.role]}</div></td>`+AD_COLS.map(c=>`<td style="padding:6px 4px"><input type="text" class="w" aria-label="${c[1]} ${esc(a.name)}" style="width:${c[2]}px" data-ad="${a.role}" data-k="${c[0]}" value="${esc(a.own[c[0]])}" placeholder="${esc(a.auto[c[0]]||'')}"></td>`).join('')+'</tr>').join('');
+  if(!(act&&act.closest&&act.closest('#navTab'))) $('navTab').innerHTML=N?'<tr><th>Kontrollpunkt</th><th>MSA</th><th>Höhe</th><th>TAS</th><th>Wind</th><th>rwK</th><th>mwK</th><th>mwSK</th><th>GS</th><th>NM</th><th>Zeit</th><th>Rest</th><th style="text-align:left">Bemerkung</th></tr>'
+    +[...N.secs,...(N.alt?[N.alt]:[])].map(s=>`<tr${s===N.alt?' style="color:var(--text2)"':''}><td>${s===N.alt?'Ausweich: ':''}${esc(s.name)}</td><td>${s.msa!=null?f(s.msa):'–'}</td><td>${f(s.lvl)}</td><td>${f(s.tas)}</td><td>${s.wind}</td><td>${p3(s.tc)}</td><td>${p3(s.mc)}</td><td><b>${p3(s.mh)}</b></td><td>${f(s.gs)}</td><td>${nmFmt(s.dist)}</td><td>${s.min}</td><td>${s.rest!=null?`<b>${s.rest}</b>`:''}</td><td style="padding:6px 8px"><input type="text" class="w" aria-label="Bemerkung ${esc(s.name)}" style="width:260px" data-rem="${esc(s.key)}" value="${esc(s.rem)}"></td></tr>`).join('')
+    :'<tr><td class="note">Erst unter „Route“ eine GPX- oder PLOG-Datei laden.</td></tr>';
+  const m=badList().map(t=>['bad',t]);
+  if(!N) m.push(['warn','Keine Route geladen: Navlog, Strecke und Zeiten bleiben im PDF leer.']);
+  if(N&&N.secs.length>12) m.push(['bad',`Das Formular hat Platz für 12 Abschnitte, die Route hat ${N.secs.length}. Die übrigen fehlen im PDF.`]);
+  if(N&&B.etd==null) m.push(['warn','Datum und ETD fehlen (Format 2026-12-23 09:00).']);
+  if($('bSS').value.trim()&&!hhmmOf($('bSS').value)) m.push(['warn','Sonnenuntergang bitte als HH:MM eintragen.']);
+  if($('bWxUntil').value.trim()&&!hhmmOf($('bWxUntil').value)) m.push(['warn','„Gültig bis“ bitte als HH:MM eintragen.']);
+  if($('bNoNotam').checked&&!$('bPib').value.trim()) m.push(['warn','PIB-Nummer fehlt: Der NOTAM-Abschnitt bleibt im PDF leer.']);
+  [['bInfo',4,'Freigaben/Info'],['bNotam',6,'NOTAM'],['bWx',6,'Wetter']].forEach(([i,n,l])=>{if($(i).value.split(/\r?\n/).filter(x=>x.trim()).length>n) m.push(['warn',`${l}: Nur die ersten ${n} Zeilen passen ins Formular.`])});
+  const D=B.ad[0]; if(D.own.surf&&/gras/i.test(D.own.surf)!==($('surfTO').value==='grass')) m.push(['warn',`Belag am Startplatz (${esc(D.own.surf)}) passt nicht zur Auswahl unter Start & Landung.`]);
+  BRMSG.forEach(x=>m.unshift(x));
+  $('briefMsgs').innerHTML=m.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join('');
+  localStorage.setItem('efmd_brief',JSON.stringify(BR));
+}
+let BRMSG=[];
+function infoFromPlog(){
+  const B=briefData(), P=ROUTE&&ROUTE.plog, N=B.N; if(!P||!N){BRMSG=[['warn','Dafür wird ein PLOG gebraucht.']];drawBrief();return}
+  const ap=[N.dep,N.dst,N.alt&&N.alt.name].map(icaoOf).filter(Boolean), g={};
+  P.freqs.forEach(x=>{ if(!x.cat&&ap.some(a=>x.apt&&x.apt.startsWith(a))) return; const n=x.name==='Segelflug'&&x.cat?`${x.name} ${x.cat}`:x.name; (g[n]=g[n]||[]).push(x.freq)});
+  const it=Object.entries(g).map(([n,q])=>`${n} ${[...new Set(q)].join(' / ')}`), h=Math.ceil(it.length/2), out=[it.slice(0,h).join('  ·  '),it.slice(h).join('  ·  ')].filter(Boolean);
+  const low=N.secs.filter(s=>s.msa!=null&&s.lvl<s.msa); if(low.length){const lv=low.map(s=>s.lvl), a=Math.min(...lv), b=Math.max(...lv); out.push(`Achtung: geplante Höhen ${a===b?f(a):f(a)+'-'+f(b)} ft liegen unter der MSA (bis ${f(Math.max(...low.map(s=>s.msa)))} ft)`)}
+  const old=linesOf('bInfo',9).filter(l=>!out.includes(l)); $('bInfo').value=[...out,...old].join('\n'); all();
+}
+/* Planung als Datei */
+function download(data,name,type){const u=URL.createObjectURL(new Blob([data],{type})); const a=document.createElement('a'); a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function flightId(){const N=navlog(), etd=parseEtd($('rEtd').value); const d=etd!=null?new Date(etd).toISOString():''; const c=s=>(icaoOf(s)||String(s||'').replace(/[^\wÄÖÜäöüß-]+/g,'_')||'XXXX');
+  return {route:N?`${c(N.dep)}-${c(N.dst)}`:'ohne Route',date:d.slice(0,10)||'ohne Datum',time:d?d.slice(11,16).replace(':','')+'Z':''}}
+function planObject(){all(); const inputs={}; IDS.forEach(i=>{const e=$(i); inputs[i]=e.type==='checkbox'?e.checked:e.value});
+  const ad={}; adData(navlog()).forEach(a=>{if(BR.ad[a.key]) ad[a.key]=BR.ad[a.key]});
+  return {typ:'D-EFMD Flugplanung',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),inputs,route:ROUTE,briefing:{rem:BR.rem,day:BR.day,ad}}}
+function applyPlan(o){
+  if(!o||o.typ!=='D-EFMD Flugplanung'||!o.inputs) throw new Error('Das ist keine Planungsdatei aus diesem Dashboard.');
+  if(!(o.format<=1)) throw new Error(`Die Datei stammt aus einer neueren Dashboard-Version (${esc(o.version)}).`);
+  if(o.route&&!Array.isArray(o.route.wps)&&!o.route.plog) throw new Error('Die Route in der Datei ist beschädigt.');
+  IDS.forEach(i=>{if(i in o.inputs){const e=$(i); if(e.type==='checkbox') e.checked=!!o.inputs[i]; else e.value=o.inputs[i]}});
+  ROUTE=o.route||null; IMPLOG=[]; if(ROUTE) localStorage.setItem('efmd_route',JSON.stringify(ROUTE)); else localStorage.removeItem('efmd_route');
+  const b=o.briefing||{}; BR={rem:b.rem||{},day:b.day||{},ad:{...BR.ad,...(b.ad||{})}};
+  BRMSG=[['ok',`Planung geladen (gespeichert ${esc(String(o.gespeichert||'').slice(0,16).replace('T',' '))} Z mit v${esc(o.version)}).`]];
+  if(o.version!==VERSIONS[0].v) BRMSG.push(['warn',`Die Datei wurde mit v${esc(o.version)} gespeichert, das Dashboard ist v${VERSIONS[0].v}. Bitte die Ergebnisse prüfen.`]);
+  all();
+}
+(()=>{
+  $('bEtd').addEventListener('input',()=>{$('rEtd').value=$('bEtd').value;all()});
+  $('bInfoFill').onclick=infoFromPlog;
+  $('adTab').addEventListener('input',e=>{const d=e.target.dataset; if(!d.ad) return; const a=adData(navlog()).find(x=>x.role===d.ad), v=e.target.value.trim();
+    const t=AD_DAY.includes(d.k)?(BR.day[d.ad]=BR.day[d.ad]||{}):(BR.ad[a.key]=BR.ad[a.key]||{}); if(v) t[d.k]=v; else delete t[d.k]; drawBrief()});
+  $('navTab').addEventListener('input',e=>{const k=e.target.dataset.rem; if(k==null) return; const v=e.target.value; if(v.trim()) BR.rem[k]=v; else delete BR.rem[k]; drawBrief()});
+  $('planSave').onclick=()=>{const o=planObject(), i=flightId(); download(JSON.stringify(o,null,1),['Planung',i.route,i.date,i.time].filter(Boolean).join(' ')+'.json','application/json')};
+  $('planLoad').onclick=()=>$('planFile').click();
+  $('planFile').onchange=async()=>{const fl=$('planFile').files[0]; $('planFile').value=''; if(!fl) return; try{applyPlan(JSON.parse(await fl.text()))}catch(e){BRMSG=[['bad',e instanceof SyntaxError?'Die Datei ist kein gültiges JSON.':e.message]];drawBrief()}};
+  const pdf=async()=>{try{await exportPDF()}catch(e){console.error(e);BRMSG=[['bad','PDF konnte nicht erzeugt werden: '+esc(e.message)]];drawBrief();document.querySelector('#nav button[data-p="brief"]').click()}};
+  $('pdfBtn').onclick=pdf; $('pdfBtn2').onclick=pdf;
+})();
+
 /* ======================= VERSIONSHISTORIE ======================= */
 const DATA_STAND=[
   ['Leermasse / Schwerpunkt','635,85 kg · 0,316 m · 201,053 mkg','Rüstbericht Porta Air Service, Auftrag 41961, 20.10.2021; Eintrag FHB S. 4.1 vom 10.09.2026'],
@@ -980,6 +1199,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'1.3.0',d:'26.12.2026',items:['Export des ausgefüllten LBA-Flugdurchführungsplans als PDF mit bearbeitbaren Feldern, dazu Schwerpunktseite im Dashboard-Layout und Nachweis des Rechenwegs. Läuft vollständig im Browser, auch offline.','Neuer Bereich „Briefing“: Zeiten, Frequenzen, NOTAM, Wetter, Flugplatzdaten (je Platz gemerkt) und Bemerkungen je Abschnitt; Navlog mit zusammengefasster Platzrunde.','Planung als Datei speichern und laden.','Start & Landung zeigt den Rechenweg mit Höhen-, Temperatur-, Gras- und Windanteil.','Kraftstoff: neuer Posten An- und Abflug (10 min), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet. Vorgaben geändert: Rollen/Anlassen 5 l statt 3 l, Dichte 0,75 statt 0,72 kg/l.','Bei Wind und TAS aus dem PLOG gelten dessen Steuerkurse, Geschwindigkeiten und Zeiten unverändert.']},
   {v:'1.2.0',d:'26.12.2026',items:['PLOG-Import erkennt jetzt auch das neue SkyDemon-Layout (Querformat, Kopfwerte unter den Beschriftungen, kumulierte Distanzen und Zeiten, Wegpunktnamen in der Tabellenzeile).','Ausweichplatz wird erkannt (aus der PLOG-Summenzeile oder dem Routennamen) und getrennt gerechnet: Strecke, Zeit, ETA, Landung und Sonnenuntergangsprüfung beziehen sich auf das Ziel; der Ausweichkraftstoff fließt in den Mindestkraftstoff.','Wind, Höhe und TAS je Teilstrecke aus dem PLOG (Windquelle wählbar), Missweisung als Median über alle Teilstrecken.','Frequenzliste: Spalten werden automatisch erkannt (2 oder 4 Spalten), NDB-Frequenzen, mehrzeilige Bezeichnungen.']},
   {v:'1.1.0',d:'10.12.2026',items:['Neuer Bereich „Route“: Import von SkyDemon-GPX (Route, Wegpunkte, Höhe) und PLOG-PDF (Zeiten, Kraftstoff, Wind, Frequenzen, Funkfeuer).','Navigationsplan mit eigenem Wind: Kurs, Luvwinkel, Steuerkurs, Grundgeschwindigkeit, Zeiten, ETA, Kraftstoff je Teilstrecke; Abgleich mit dem PLOG; Tag-VFR-Prüfung gegen Sonnenuntergang.','Route koppelt Entfernung, Höhe, Windkomponente, Verbrauch (Landemasse) und Platzhöhen ins Dashboard.','Start & Landung: getrennte Eingaben für Abflug- und Zielflugplatz.']},
   {v:'1.0.0',d:'05.12.2026',items:['Erste Version: Masse & Schwerpunkt mit Ladediagramm (N/U), Start- und Landestrecken, Reiseleistung und Kraftstoffplanung, Geschwindigkeiten und Limits, Quellenseite.','Datenbasis: Rüstbericht 20.10.2021 und Flughandbuch DR 400/180 (Scan).']},
@@ -992,16 +1212,22 @@ function buildVersions(){
 }
 
 /* ======================= Persistenz & Init ======================= */
-const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist'];
+const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist','apMin','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
 function save(){const o={};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
-function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
-function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();save()}
+function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
+  if('rho' in o&&!('apMin' in o)){if(+o.rho===0.72)o.rho='0.75';if(+o.taxi===3)o.taxi='5'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
+  IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
+function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();drawBrief();save()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
-$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');location.reload()};
+$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');location.reload()};
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 const t=localStorage.getItem('efmd_tab'); if(t){const b=document.querySelector(`#nav button[data-p="${t}"]`); b&&b.click();}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="assets/lba-formular.js"></script>
+<script src="pdf-export.js"></script>
 </body>
 </html>

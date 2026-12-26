@@ -1,0 +1,9 @@
+// Offline-Betrieb: Netz zuerst, sonst die zuletzt geladene Fassung
+const CACHE='efmd-v1.3.0', CORE=['./','index.html','pdf-export.js','vendor/pdf-lib.min.js','assets/lba-formular.js'];
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('efmd-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const u=e.request.url; if(e.request.method!=='GET'||!(u.startsWith(self.registration.scope)||u.startsWith(PDFJS))) return;
+  e.respondWith(fetch(e.request).then(r=>{if(r.ok||r.type==='opaque'){const k=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(e.request,k)))} return r}).catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||Response.error())));
+});

@@ -5,6 +5,20 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [1.3.0] – 2026-12-26
+### Neu
+- Export des LBA-Flugdurchführungsplans VFR als PDF (pdf-lib, lokal in `vendor/`): Seiten 1 und 2 mit bearbeitbaren Feldern, Seite 3 Schwerpunktdiagramm im Dashboard-Layout, Seite 4 Nachweis des Rechenwegs
+- Bereich „Briefing“: Zeiten, Frequenzen, Freigaben/Info, NOTAM, Wetter, Flugplatzdaten (je Platz gemerkt), Bemerkungen je Abschnitt
+- Navlog für das Formular: Platzrundenpunkte ohne Namen (bis 5 NM vom Platz) werden mit dem nächsten benannten Punkt zusammengefasst
+- Planung als JSON-Datei speichern und laden
+- Rechenweg der Start- und Landestrecke mit Einzelzuschlägen, deren Summe genau dem Ergebnis entspricht
+- Warnungen (Masse, Schwerpunkt, Gepäck, Strecken, Kraftstoff, Sonnenuntergang) erscheinen rot im PDF
+- Offline-Betrieb über Service Worker (`sw.js`), Einzeldatei über `tools/build-standalone.py`
+### Geändert
+- Kraftstoff: Posten An- und Abflug (10 min), Flugzeit aus dem Navlog, Einzelposten auf 0,1 l gerundet
+- Vorgaben: Rollen/Anlassen 5 l (bisher 3 l), Dichte AVGAS 0,75 kg/l (bisher 0,72), Missweisung 3,4° E
+- Bei Wind und TAS aus dem PLOG gelten dessen Kurse, Geschwindigkeiten und Zeiten unverändert
+
 ## [1.2.0] – 2026-12-26
 ### Behoben
 - SkyDemon-PLOG im neuen Querformat-Layout wurde nicht erkannt („keine PLOG-Tabelle erkannt“)
