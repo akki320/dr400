@@ -40,7 +40,7 @@ function state(s){
   if(s==='route'){
     if(!ROUTE) S.miss.push('Noch keine Route geladen');
     else{
-      if(RT.etd==null) S.miss.push('Abflugzeit fehlt');
+      if(RT.etd==null) {const [d,t]=etdParts(); S.miss.push(d?'Abflugzeit fehlt':t?'Abflugdatum fehlt':'Abflugdatum und Abflugzeit fehlen')};
       S.bad.push(...[...$('impMsgs').querySelectorAll('.msg.bad')].map(e=>e.textContent));
       if(ROUTE.ret&&ROUTE.ret.abgeleitet&&!(ROUTE.ret.alt.icao||'').trim()) S.hint.push('Ausweichplatz fehlt');
       S.hint.push(...[...$('impMsgs').querySelectorAll('.msg.warn')].map(e=>e.textContent).slice(0,1));

@@ -58,13 +58,16 @@ h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;
 .row .lab{flex:1;min-width:0}
 .row .lab small{display:block;color:var(--text2);font-size:12px}
 .row .unit{color:var(--text2);font-size:13px;min-width:22px}
-input[type=number],input[type=text],select{font:inherit;font-variant-numeric:tabular-nums;color:var(--text);background:var(--fill);
+input[type=number],input[type=text],input[type=date],input[type=time],select{font:inherit;font-variant-numeric:tabular-nums;color:var(--text);background:var(--fill);
   border:0;border-radius:8px;padding:7px 10px;width:96px;text-align:right;outline:none}
 select{width:auto;text-align:left;padding-right:28px;appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--text2) 50%),linear-gradient(135deg,var(--text2) 50%,transparent 50%);
   background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 textarea.f,input.w{font:inherit;color:var(--text);background:var(--fill);border:0;border-radius:8px;padding:7px 10px;width:100%;text-align:left;outline:none}
 .row input.w{flex:0 1 240px;min-width:0}
+/* Datum und Uhrzeit: iOS zeigt leere Felder ohne jeden Text, deshalb dort eigener Platzhalter */
+.dt{position:relative;display:inline-flex}.dt input{width:auto;min-width:150px;min-height:38px;margin:0}.dt input[type=time]{min-width:96px}.dt ::-webkit-date-and-time-value{text-align:right;margin:0}
+@supports (-webkit-touch-callout:none){.dt input{-webkit-appearance:none;appearance:none}.dt.empty input::-webkit-date-and-time-value{visibility:hidden}.dt.empty::after{content:attr(data-ph);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--blue);pointer-events:none}}
 textarea.f{line-height:1.5;resize:vertical;display:block}
 input::placeholder,textarea::placeholder{color:var(--text2);opacity:.75}
 .steps td,.steps th{padding:6px 10px;font-size:13px}
@@ -173,7 +176,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   #nav .t{display:block;grid-column:1/-1;font-size:14px;font-weight:500}
   .g2{grid-template-columns:minmax(0,1fr)}.grid.g2{gap:0 16px}.kpi{grid-template-columns:1fr 1fr;gap:16px 0}.kpi .stat:nth-child(odd){border-left:0}
   .foot .m{font-size:12px}.foot .btn{padding:11px 15px}#legTab:not(.full) :is(th,td):nth-child(2),#legTab:not(.full) :is(th,td):nth-child(8){display:none}th,td{padding:9px 8px}
-  #rEtd{width:176px!important}#bPibTs,#bPib{width:216px!important}
+  #bPibTs,#bPib{width:216px!important}
   .row input.w{flex:1 1 55%}.brand span{font-size:12px}header .btn{padding:8px 12px}input,select,textarea{font-size:16px!important}
 }
 @media print{.foot{display:none!important}}
@@ -244,8 +247,10 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
     <div class="grid g2">
       <div><h3>Karte</h3><div class="card chart" id="routeMap"></div></div>
       <div><h3>Planung</h3>
+        <input type="hidden" id="rEtd" value="">
         <div class="list">
-          <div class="row"><div class="lab">Abflug<small>Datum und Uhrzeit in UTC</small></div><input type="text" id="rEtd" value="" placeholder="2026-12-11 10:00" aria-label="Abflug in UTC" style="width:170px"><span class="unit">Z</span></div>
+          <div class="row"><div class="lab">Abflugdatum</div><span class="dt" data-ph="Datum wählen"><input type="date" id="rEtdD" max="2099-12-31" aria-label="Abflugdatum"></span><span class="unit"></span></div>
+          <div class="row"><div class="lab">Abflugzeit in UTC<small id="rEtdLoc" aria-live="polite"></small></div><span class="dt" data-ph="wählen"><input type="time" id="rEtdT" aria-label="Abflugzeit in UTC" aria-describedby="rEtdLoc"></span><span class="unit">Z</span></div>
           <div class="row"><div class="lab">Reiseflughöhe<small id="rAltSrc"></small></div><input type="number" id="rAlt" value="4500" step="500" aria-label="Reiseflughöhe"><span class="unit">ft</span></div>
           <div class="row"><div class="lab">Höhenwind</div><select id="rWsrc" aria-label="Windquelle"><option value="man">von Hand</option><option value="plog">aus PLOG</option></select></div>
           <div class="row" id="rWindRow"><div class="lab">Richtung und Stärke<small id="rWindSrc">Richtung (woher) / Stärke</small></div><input type="number" id="rWdir" value="0" min="0" max="360" step="10" style="width:70px" aria-label="Windrichtung"><span class="unit">°</span><input type="number" id="rWspd" value="0" min="0" step="1" style="width:64px" aria-label="Windstärke"><span class="unit">kt</span></div>
@@ -1190,6 +1195,14 @@ function prefillFromRoute(newGpx,newPlog){
   }
 }
 function parseEtd(s){const m=String(s).match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})/); return m?Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]):null}
+/* Abflug: gespeichert wird weiter ein Text „JJJJ-MM-TT HH:MM“ in UTC (rEtd), rEtdD und rEtdT sind nur die Eingabe dazu */
+function etdParts(){const s=$('rEtd').value, d=s.match(/\d{4}-\d{2}-\d{2}/), t=s.match(/(?:^|\s)(\d{1,2}):(\d{2})/); return [d?d[0]:'',t?t[1].padStart(2,'0')+':'+t[2]:'']}
+function localTime(t){const o={timeZone:'Europe/Berlin'}, p=new Intl.DateTimeFormat('de-DE',{...o,hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).formatToParts(t), g=k=>p.find(x=>x.type===k).value, day=new Intl.DateTimeFormat('de-DE',{...o,day:'2-digit',month:'2-digit'}).format(t);
+  return `${g('hour')}:${g('minute')} Uhr ${g('timeZoneName')}`+(day.slice(0,2)!==String(new Date(t).getUTCDate()).padStart(2,'0')?` am ${day}`:'')}
+function drawEtd(){const v=etdParts(), etd=parseEtd($('rEtd').value);
+  ['rEtdD','rEtdT'].forEach((i,k)=>{const e=$(i); if(e.value!==v[k]) e.value=v[k]; e.parentNode.classList.toggle('empty',!e.value)});
+  $('rEtdLoc').textContent=etd!=null?`= ${localTime(etd)}`:''}
+['rEtdD','rEtdT'].forEach(i=>['input','change'].forEach(t=>$(i).addEventListener(t,()=>{$('rEtd').value=[$('rEtdD').value,$('rEtdT').value].filter(Boolean).join(' '); all()})));
 const hhmm=t=>{const d=new Date(t);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 const hm2=min=>isFinite(min)?`${Math.floor(min/60)}:${String(Math.round(min%60)).padStart(2,'0')}`:'–';
 const COUPLED=['dist','calt','hw','elev','delev','burn','altDist'];
@@ -1406,7 +1419,7 @@ function drawBrief(){
   const m=badList().map(t=>['bad',t]);
   if(!N) m.push(['warn','Keine Route geladen: Navlog, Strecke und Zeiten bleiben im PDF leer.']);
   if(N&&N.secs.length>12) m.push(['bad',`Das Formular hat Platz für 12 Abschnitte, die Route hat ${N.secs.length}. Die übrigen fehlen im PDF.`]);
-  if(N&&B.etd==null) m.push(['warn','Datum und ETD fehlen (Format 2026-12-23 09:00).']);
+  if(N&&B.etd==null) m.push(['warn','Abflugdatum oder Abflugzeit fehlt (Schritt „Route“).']);
   if($('bSS').value.trim()&&!hhmmOf($('bSS').value)) m.push(['warn','Sonnenuntergang bitte als HH:MM eintragen.']);
   if($('bWxUntil').value.trim()&&!hhmmOf($('bWxUntil').value)) m.push(['warn','„Gültig bis“ bitte als HH:MM eintragen.']);
   if($('bNoNotam').checked&&!$('bPib').value.trim()) m.push(['warn','PIB-Nummer fehlt: Der Satz „keine relevanten NOTAMs“ kommt nur mit PIB-Nummer ins PDF.']);
@@ -1580,6 +1593,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.3.0',d:'27.12.2026',items:['Route: Abflugdatum und Abflugzeit werden getrennt ausgewählt, am iPhone und iPad mit Kalender und Uhrzeit-Rad. Die Eingabe bleibt in UTC, die Ortszeit steht darunter.']},
   {v:'2.2.1',d:'27.12.2026',items:['Start & Landung zeigt oben den AIRAC-Zyklus der DFS-Daten und bis wann er gilt.']},
   {v:'2.2.0',d:'27.12.2026',items:['Start & Landung: amtliche Platz- und Bahndaten der DFS sind eingebaut (Stand 24.12.2026). Die Bahn wird angetippt; Richtung, TORA oder LDA und Belag trägt das Dashboard ein. Neuere Dateien lassen sich laden.','Je Flugplatz auch für den Ausweichplatz: alle Bahnen, Telefonnummern, Beschränkungen und Hinweise zur Betriebszeit. Fehlende Platzhöhen kommen ebenfalls aus den DFS-Daten.','Hinweis, wenn eine eingetragene Strecke länger ist als in den DFS-Daten, eigene Angaben abweichen oder der Datenstand am Flugtag abgelaufen ist.']},
   {v:'2.1.0',d:'27.12.2026',items:['Route: SkyDemon-Flugpläne (.flightplan) lassen sich direkt laden, mit Strecke, Höhen und Ausweichplatz. Flugplätze werden über ihre Lage erkannt; Namen der übrigen Wegpunkte kommen aus GPX oder PLOG.','Beladung und Tankinhalte aus dem SkyDemon-Flugplan lassen sich mit einem Knopfdruck übernehmen.','Fehlt die Platzhöhe, bleibt das Feld leer und „Start & Landung“ weist darauf hin, statt mit der Höhe des vorigen Platzes zu rechnen.']},
@@ -1609,7 +1623,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
   if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
   if('taxi' in o&&o._vorgaben!=='1.3.1'){if(+o.taxi===5)o.taxi='3';if(+o.climbAdd===3)o.climbAdd='7'} // Vorgaben bis v1.3.0 einmalig ersetzen
   IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
-function all(){calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();if(window.drawReturn)drawReturn();drawMetar('');drawMetar('d');drawBrief();save();drawPlans()}
+function all(){drawEtd();calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();if(window.drawReturn)drawReturn();drawMetar('');drawMetar('d');drawBrief();save();drawPlans()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};

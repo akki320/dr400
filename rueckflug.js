@@ -141,7 +141,7 @@ window.drawReturn=()=>{
   if(typeof ap==='string') m.push(msg('warn',esc(ap))); else if(q.abgeleitet&&!ap) m.push(msg('warn','Noch kein Ausweichflugplatz eingegeben. Ausweichkraftstoff ist nicht eingerechnet.'));
   else if(ap) m.push(msg('ok',`Ausweich ${esc(label(ap))}: ${f(RT.aTot)} NM ab ${esc(label(z))}, Kurs ${p3(RT.rows[RT.rows.length-1].tc)}° rechtweisend.${unk||(q.hin.route.wps||[]).some(w=>w.icao===ap.icao)?'':' Lage aus OurAirports, nicht amtlich.'}`));
   if(q.burn>sumL(q.tanks)) m.push(msg('bad','Der Verbrauch auf dem Hinflug ist größer als der Tankinhalt.'));
-  if(etd==null) m.push(msg('warn','Abflugzeit des Rückflugs fehlt. Bitte unten bei „Abflug (UTC)“ eintragen.'));
+  if(etd==null) m.push(msg('warn','Abflugzeit des Rückflugs fehlt. Bitte unten bei „Abflugzeit in UTC“ eintragen.'));
   else if(q.etaHin!=null&&etd<q.etaHin) m.push(msg('bad',`Der Rückflug beginnt vor der Ankunft des Hinflugs (${hhmm(q.etaHin)} Z).`));
   if(o.length) m.push(`<div class="msg warn" style="flex-wrap:wrap"><div style="flex:1 1 240px"><b>Noch zu prüfen:</b> ${o.map(esc).join('; ')}.<div class="note">Wind an den Plätzen ist auf 0 gesetzt. Temperatur, QNH, Bahnrichtung und Höhenwind stammen noch vom Hinflug. Ein Punkt verschwindet, sobald du den Wert änderst oder ein METAR übernimmst. Bis dahin steht der Hinweis auch rot im PDF.</div></div><button class="btn sec" type="button" data-act="checked">Alles geprüft</button></div>`);
   if(hp&&hp.abgeleitet&&RT.rows.some(r=>r.lalt>=5000)) m.push(msg('info','Halbkreisflughöhen prüfen: Die Höhen stammen vom Hinflug, der Kurs ist jetzt entgegengesetzt.'));

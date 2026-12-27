@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.3.0] – 2026-12-27
+### Geändert
+- Route: Abflugdatum und Abflugzeit werden getrennt ausgewählt (Auswahl des Geräts statt Textfeld). Eingabe weiter in UTC, Ortszeit (MEZ/MESZ) steht darunter. Gespeicherte Pläne und Planungsdateien bleiben unverändert lesbar
+
 ## [2.2.1] – 2026-12-27
 ### Neu
 - Start & Landung zeigt oben den AIRAC-Zyklus der DFS-Daten und bis wann er gilt
