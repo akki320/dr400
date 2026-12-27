@@ -94,8 +94,15 @@ window.drawFlow=()=>{
   const N=navlog(), p=page(), etd=parseEtd($('rEtd').value), ST=STEPS.map(s=>state(s[0])), nOpen=ST.filter(s=>!s.done).length, coupled=!!ROUTE&&$('rCouple').checked;
   if(PAGES.some(x=>x[0]===p)) last=p;
   const ap=s=>icaoOf(s)||shortAp(s);
-  set('hdRoute',N?`${esc(ap(N.dep))} → ${esc(ap(N.dst))}`:'Neuer Flug');
-  set('hdSub',etd!=null?`${new Date(etd).toISOString().slice(0,10).split('-').reverse().join('.')} · ${hhmm(etd)} Z`:'D-EFMD');
+  const home=p==='home'; $('homeBtn').toggleAttribute('aria-current',home);
+  set('hdRoute',home?'D-EFMD':N?`${esc(ap(N.dep))} → ${esc(ap(N.dst))}`:'Neuer Flug');
+  set('hdSub',home?'Robin DR 400/180':etd!=null?`${new Date(etd).toISOString().slice(0,10).split('-').reverse().join('.')} · ${hhmm(etd)} Z`:'D-EFMD');
+  // Startseite: angefangene Planung beim ersten offenen Schritt fortsetzen
+  const nx=PAGES[ST.findIndex(s=>!s.done)]||PAGES[5], run=!!N||!!openPlan()||unsaved(), nP=plans().length;
+  $('homeNow').className=run?'run':'';
+  set('homeNow',run?`<div class="lab"><b>${N?`${esc(ap(N.dep))} → ${esc(ap(N.dst))}`:'Angefangene Planung'}</b><small>${[etd!=null&&`${new Date(etd).toISOString().slice(0,10).split('-').reverse().join('.')}, ${hhmm(etd)} Z`,nOpen?`${5-nOpen} von 5 Schritten geprüft`:'alle Schritte geprüft'].filter(Boolean).join(' · ')}</small></div><button class="btn sec" type="button" data-new>Neuer Flug</button><button class="btn" type="button" data-go="${nx[0]}">Weiter mit ${esc(nx[1])}</button>`
+    :`<button class="btn" type="button" data-go="route">Flug planen</button>${nP?'<button class="btn sec" type="button" data-go="plans">Gespeicherten Plan öffnen</button>':''}`);
+  set('homePlans',nP?`${nP} gespeichert ›`:'›');
   // Schrittleiste
   const i=PAGES.findIndex(x=>x[0]===p);
   $('nav').hidden=i<0;
@@ -145,7 +152,7 @@ window.drawFlow=()=>{
   set('pdfNote',nOpen?`${nOpen===1?'1 Schritt':nOpen+' Schritte'} noch nicht geprüft`:'LBA-Formular mit Schwerpunkt und Nachweis');
   const o=openPlan(), saved=o&&o.same&&!o.dirty; set('saveNote',saved?`<span class="t-ok">Gespeichert als „${esc(planShort(o.p))}“</span>`:o&&!o.same?'neuer Flug, der geöffnete Plan bleibt erhalten':o?`Änderungen an „${esc(planShort(o.p))}“`:'noch nicht gespeichert'); $('finSave').disabled=saved; $('finSave').style.opacity=saved?.45:'';
   // Fußzeile
-  const F=$('foot'), k=STEPS.findIndex(x=>x[0]===p), B=$('stepBack'), X=$('stepNext'), M=$('stepMsg'); F.hidden=p==='fin';
+  const F=$('foot'), k=STEPS.findIndex(x=>x[0]===p), B=$('stepBack'), X=$('stepNext'), M=$('stepMsg'); F.hidden=p==='fin'||home;
   if(k>=0){const S=ST[k]; B.textContent=k?'Zurück':'Pläne'; B.dataset.go=k?STEPS[k-1][0]:'plans';
     X.hidden=false; X.textContent=S.bad.length?'Weiter':'Geprüft, weiter';
     const t=S.bad[0]||S.hint[0]||S.ok; M.textContent=t.length>90?t.slice(0,88).replace(/\s+\S*$/,'')+' …':t; M.className='m '+(S.bad.length?(S.cls==='bad'?'t-bad':'t-warn'):S.hint.length?'t-warn':'t-ok')}
@@ -160,6 +167,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lookMenu').hidd
 document.addEventListener('click',e=>{
   look(false); const b=e.target.closest('button'); if(!b) return;
   if(b.dataset.go) go(b.dataset.go);
+  if(b.dataset.new!=null) $('newFlight').click();
   if(b.dataset.rwy){const x=$(b.dataset.rwy); x.value=b.dataset.v; x.dispatchEvent(new Event('input',{bubbles:true}))}
   if(b.dataset.met!=null){metOpen[b.dataset.met]=true; drawFlow(); $(b.dataset.met+'met').focus()}
   if(b.dataset.metar){metOpen={'':false,d:false}; drawFlow()}
@@ -178,5 +186,8 @@ window.newFlight=()=>{IDS.forEach(i=>{if(KEEP.includes(i)) return; const e=$(i);
 $('newFlight').onclick=()=>{if(unsaved()&&!confirm('Die aktuelle Planung hat ungespeicherte Änderungen. Trotzdem einen neuen Flug beginnen?')) return; newFlight(); go('route')};
 
 all();
-const t=localStorage.getItem('efmd_tab'); go(t&&$('p-'+t)?t:'route');
+// Startseite bei jedem neuen Besuch; beim Neuladen (auch wenn iOS den Tab verworfen hat) bleibt die Seite stehen
+const t=localStorage.getItem('efmd_tab'); if(PAGES.some(x=>x[0]===t)) last=t;
+let fresh=true; try{fresh=!sessionStorage.getItem('efmd_open'); sessionStorage.setItem('efmd_open','1')}catch(e){}
+go(!fresh&&t&&$('p-'+t)?t:'home');
 })();

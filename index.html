@@ -179,11 +179,28 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   #bPibTs,#bPib{width:216px!important}
   .row input.w{flex:1 1 55%}.brand span{font-size:12px}header .btn{padding:8px 12px}input,select,textarea{font-size:16px!important}
 }
+/* Startseite */
+#homeBtn{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;margin-right:2px}#homeBtn svg{width:19px;height:19px}
+#p-home h1{font-size:46px;letter-spacing:-.035em;line-height:1.05;margin:44px 0 12px;max-width:15em;text-wrap:balance}#p-home .lead{font-size:18px;color:var(--text2);max-width:34em;margin:0 0 26px;text-wrap:pretty}
+#homeNow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:44px}#homeNow .btn{font-size:16px;padding:11px 20px}#homeNow.run{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px}
+#homeNow .lab{flex:1 1 260px;min-width:0}#homeNow b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}#homeNow small{font-size:14px;color:var(--text2)}
+#p-home h2{margin:0 0 14px}.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px}
+.feats button{appearance:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;align-items:flex-start}
+.feats svg{width:132px;height:70px;margin-bottom:16px;fill:none;stroke:var(--text2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.feats .a{stroke:var(--blue);stroke-width:3}.feats .d{fill:var(--blue);stroke:none}.feats .s{fill:var(--fill);stroke:none}
+.feats b{font-size:17px;font-weight:600;letter-spacing:-.015em}.feats i{font-style:normal;font-variant-numeric:tabular-nums;color:var(--text2);margin-right:7px}.feats span span{display:block;font-size:14px;color:var(--text2);margin-top:4px}
+#homeMore button.row{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer}
+@media (hover:hover){.feats button:hover,#homeMore button.row:hover{background:color-mix(in srgb,var(--blue) 7%,var(--card))}}
+@media (max-width:960px){.feats{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  #homeBtn{width:34px;height:34px;padding:0!important}#p-home h1{font-size:34px;margin-top:26px}#p-home .lead{font-size:16px;margin-bottom:20px}#homeNow{margin-bottom:32px}
+  .feats{grid-template-columns:1fr;gap:10px}.feats button{flex-direction:row;align-items:center;gap:16px;padding:14px 16px}.feats svg{flex:none;width:76px;height:41px;margin:0;stroke-width:2.6}.feats .a{stroke-width:4}
+}
 @media print{.foot{display:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
+  <button class="btn sec noprint" type="button" id="homeBtn" data-go="home" aria-label="Startseite"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 10 3l7.5 6.5M4.7 8v8.5h10.6V8M8.3 16.5v-4.7h3.4v4.7"/></svg></button>
   <div class="brand"><b id="hdRoute">Neuer Flug</b><span id="hdSub"></span></div>
   <button class="btn sec noprint" type="button" data-go="plans">Pläne</button>
   <button class="btn sec noprint" type="button" id="lookBtn" aria-haspopup="true" aria-expanded="false">Nachschlagen</button>
@@ -198,6 +215,29 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div></header>
 
 <div class="wrap" id="pages">
+
+<!-- ================= STARTSEITE ================= -->
+<section class="page noprint" id="p-home">
+  <h1>Flugvorbereitung für die D-EFMD</h1>
+  <p class="lead">Vom SkyDemon-Flugplan zum fertigen Flugdurchführungsplan, gerechnet mit den Handbuchwerten der Robin DR 400/180.</p>
+  <div id="homeNow"></div>
+  <h2>In sechs Schritten zum Flug</h2>
+  <div class="feats">
+    <button type="button" data-go="route"><svg viewBox="7 0 120 64" aria-hidden="true"><path d="M12 52 44 22 78 38 108 12" stroke-dasharray="1 6"/><path class="a" d="M12 52 44 22 78 38"/><circle class="d" cx="12" cy="52" r="5"/><circle class="d" cx="44" cy="22" r="4"/><circle class="d" cx="78" cy="38" r="4"/><circle cx="108" cy="12" r="5"/></svg><span><b><i>1</i>Route</b><span>Flugplan aus SkyDemon laden. Kurse, Zeiten und Ankunft werden mit eigenem Wind gerechnet.</span></span></button>
+    <button type="button" data-go="wx"><svg viewBox="10 0 120 64" aria-hidden="true"><path d="M24 50h46a13 13 0 0 0 2-25.800A19 19 0 0 0 36 21a15 15 0 0 0-12 29z"/><path class="a" d="M94 40h20M92 50h13M90 30h24"/></svg><span><b><i>2</i>Wetter &amp; NOTAM</b><span>METAR einfügen und Wind, Temperatur und QNH übernehmen. GAFOR und NOTAM festhalten.</span></span></button>
+    <button type="button" data-go="fuel"><svg viewBox="10 0 120 64" aria-hidden="true"><rect class="s" x="10" y="22" width="100" height="22" rx="7"/><rect class="d" x="10" y="22" width="74" height="22" rx="7"/><path d="M58 12v42"/></svg><span><b><i>3</i>Kraftstoff</b><span>Bedarf mit Ausweichplatz und Reserve gegen den Tankinhalt prüfen.</span></span></button>
+    <button type="button" data-go="wb"><svg viewBox="13 0 120 64" aria-hidden="true"><path class="s" d="M14 58V42L71 8h35v50z"/><path d="M14 58V42L71 8h35v50"/><path class="a" d="M80 22 73 38"/><circle class="d" cx="80" cy="22" r="5"/><circle class="d" cx="73" cy="38" r="4"/></svg><span><b><i>4</i>Beladung</b><span>Masse und Schwerpunkt für Start und Landung im Ladediagramm.</span></span></button>
+    <button type="button" data-go="tl"><svg viewBox="7 0 120 64" aria-hidden="true"><rect class="s" x="8" y="24" width="104" height="24" rx="3"/><path d="M8 24h104M8 48h104"/><path d="M46 36h10M66 36h10M86 36h10"/><path d="M15 30v12M20 30v12M25 30v12"/><path class="a" d="M10 12h58M61 6l7 6-7 6"/></svg><span><b><i>5</i>Start &amp; Landung</b><span>Benötigte Strecken mit der verfügbaren Bahn vergleichen. Bahndaten der DFS sind eingebaut.</span></span></button>
+    <button type="button" data-go="fin"><svg viewBox="37 0 120 64" aria-hidden="true"><path d="M38 6h32l14 14v38H38z"/><path d="M70 6v14h14"/><path d="M47 28h20M47 37h14"/><path class="a" d="m62 46 6 6 12-14"/></svg><span><b><i>6</i>Abschluss</b><span>LBA-Flugdurchführungsplan als PDF erstellen, Plan speichern und Rückflug erzeugen.</span></span></button>
+  </div>
+  <h2>Jederzeit zur Hand</h2>
+  <div class="list" id="homeMore">
+    <button type="button" class="row" data-go="plans"><span class="lab">Pläne<small>Gespeicherte Flüge öffnen, sichern und übertragen</small></span><span class="val" id="homePlans"></span></button>
+    <button type="button" class="row" data-go="lim"><span class="lab">Geschwindigkeiten &amp; Limits<small>Betriebsgrenzen, Verfahren und Triebwerk</small></span><span class="val">›</span></button>
+    <button type="button" class="row" data-go="tab"><span class="lab">Handbuch-Tabellen<small>Leistungswerte zum Nachlesen</small></span><span class="val">›</span></button>
+  </div>
+  <p class="note" style="margin:18px 4px 0">Planungshilfe. Maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.</p>
+</section>
 
 <!-- ================= PLÄNE ================= -->
 <section class="page" id="p-plans">
@@ -1593,6 +1633,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.4.0',d:'27.12.2026',items:['Neue Startseite mit den Kernfunktionen. Sie erscheint beim Öffnen und führt eine angefangene Planung beim ersten noch nicht geprüften Schritt weiter. Beim Neuladen bleibt die geöffnete Seite stehen.','Das Haus oben links führt jederzeit zur Startseite.']},
   {v:'2.3.0',d:'27.12.2026',items:['Route: Abflugdatum und Abflugzeit werden getrennt ausgewählt, am iPhone und iPad mit Kalender und Uhrzeit-Rad. Die Eingabe bleibt in UTC, die Ortszeit steht darunter.']},
   {v:'2.2.1',d:'27.12.2026',items:['Start & Landung zeigt oben den AIRAC-Zyklus der DFS-Daten und bis wann er gilt.']},
   {v:'2.2.0',d:'27.12.2026',items:['Start & Landung: amtliche Platz- und Bahndaten der DFS sind eingebaut (Stand 24.12.2026). Die Bahn wird angetippt; Richtung, TORA oder LDA und Belag trägt das Dashboard ein. Neuere Dateien lassen sich laden.','Je Flugplatz auch für den Ausweichplatz: alle Bahnen, Telefonnummern, Beschränkungen und Hinweise zur Betriebszeit. Fehlende Platzhöhen kommen ebenfalls aus den DFS-Daten.','Hinweis, wenn eine eingetragene Strecke länger ist als in den DFS-Daten, eigene Angaben abweichen oder der Datenstand am Flugtag abgelaufen ist.']},
