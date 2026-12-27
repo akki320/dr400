@@ -60,7 +60,7 @@ function state(s){
     S.hint=(FUEL.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]); S.sum=`${f(FUEL.onboard,1)} L an Bord · ${f(FUEL.minReq,1)} L nötig`; S.ok=`Kraftstoff reicht, ${f(FUEL.extra,1)} L mehr als nötig`}
   if(s==='wb'){S.bad=bads(WB.msgs).filter(t=>!/tank|Tanks|Verbrauch/i.test(t)); S.hint=(WB.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]);
     S.sum=`${f(WB.tom,1)} kg beim Start · Schwerpunkt ${f(WB.tcg,3)} m`; S.ok='Masse und Schwerpunkt im Bereich'}
-  if(s==='tl'){S.bad=bads(TLX.msgs); S.hint=(TLX.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]);
+  if(s==='tl'){S.bad=bads(TLX.msgs); [['elev','Abflug'],['delev','Ziel']].forEach(([i,n])=>{if(!$(i).value.trim()) S.miss.push(`Platzhöhe ${n} fehlt`)}); S.hint=(TLX.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]);
     S.sum=`Start ${f(TLX.to.exact[1])} von ${f(num('avail'))} m · Landung ${f(TLX.ld.exact[1])} von ${f(num('dlda'))} m`; S.ok='Beide Bahnen lang genug'}
   const o=ROUTE&&ROUTE.ret?ROUTE.ret.open.filter(i=>(RETOPEN[s]||[]).includes(i)):[]; if(o.length) S.hint.unshift(`Noch vom Hinflug: ${o.map(i=>RETNAME[i]).join(', ')}`);
   S.bad=S.bad.map(plain); const stop=S.bad.length>0; S.bad.push(...S.miss); S.hint=S.hint.map(plain);
@@ -79,6 +79,13 @@ function quiet(id){ // Bestätigungen und Infos zusammengeklappt ans Seitenende,
   if(l.length){const d=document.createElement('details'); d.className='more'; d.open=!!box._open; d.innerHTML=`<summary>${l.length===1?'1 Hinweis':l.length+' Hinweise'}</summary>`; d.append(...l); d.addEventListener('toggle',()=>{box._open=d.open}); end.append(d)}
   box.hidden=!box.children.length; box.insertAdjacentHTML('beforeend','<i data-q hidden></i>');
 }
+/* Beladung aus dem SkyDemon-Flugplan: nur anbieten, solange sie von den Eingaben abweicht */
+const LOAD=[['pil','Pilot','kg'],['cop','vorn rechts','kg'],['rl','hinten links','kg'],['rr','hinten rechts','kg'],['bag','Gepäck','kg'],['fr','Haupttank','L'],['ffl','vorne links','L'],['ffr','vorne rechts','L'],['fa','Zusatztank','L']];
+const loadItems=()=>{const l=ROUTE&&ROUTE.load; return l?LOAD.filter(([i])=>l[i]!=null&&(i!=='fa'||$('auxOn').checked)):[]};
+function drawLoad(){const it=loadItems(), l=ROUTE&&ROUTE.load; $('loadRow').hidden=!it.some(([i])=>num(i)!==l[i]);
+  $('loadRow').style.display=$('loadRow').hidden?'none':'';
+  set('loadInfo',it.filter(([i])=>l[i]>0).map(([i,n,u])=>`${n} ${f(l[i],l[i]%1?1:0)} ${u}`).join(' · '))}
+$('loadBtn').onclick=()=>{loadItems().forEach(([i])=>{$(i).value=ROUTE.load[i]}); all()};
 const r=(l,s,v,c='')=>`<div class="row"><div class="lab">${l}${s?`<small>${s}</small>`:''}</div>${v?`<span class="${c||'val'}">${v}</span>`:''}</div>`;
 const big=(l,v,u,sm)=>`<div><div class="note">${l}</div><div class="big"${sm?' style="font-size:27px"':''}>${v}<small> ${u}</small></div></div>`;
 window.drawFlow=()=>{
@@ -95,7 +102,8 @@ window.drawFlow=()=>{
   set('nav',PAGES.map((x,k)=>{const S=k<5?ST[k]:{cls:''}; return `<button type="button" data-go="${x[0]}" class="${S.cls}${k===i?' on':''}"${k===i?' aria-current="step"':''} aria-label="Schritt ${k+1}: ${esc(x[1])}${S.cls==='ok'?', geprüft':S.cls==='bad'?', Warnung':''}">${k===i&&S.cls!=='bad'?`<span class="no">${k+1}</span>`:mark(S,k)}${esc(x[1])}</button>`}).join('')+`<span class="t">Schritt ${i+1} von 6</span>`);
   // 1 Route
   $('p-route').classList.toggle('has',!!ROUTE);
-  if(ROUTE) set('impInfo',`${esc(ROUTE.name||'Route')}<small>${ROUTE.ret&&ROUTE.ret.abgeleitet?'aus dem Hinflug abgeleitet':[ROUTE.wps&&'GPX',ROUTE.plog&&'PLOG'].filter(Boolean).join(' und ')+' geladen'}</small>`);
+  if(ROUTE) set('impInfo',`${esc(ROUTE.name||'Route')}<small>${ROUTE.ret&&ROUTE.ret.abgeleitet?'aus dem Hinflug abgeleitet':[ROUTE.wps&&(ROUTE.src||'GPX'),ROUTE.plog&&'PLOG'].filter(Boolean).join(' und ')+' geladen'}</small>`);
+  drawLoad();
   $('rWindRow').hidden=$('rWsrc').value==='plog'; $('rWindRow').style.display=$('rWindRow').hidden?'none':'';
   set('sumFreq',N?[N.dep,N.dst].map(a=>{const m=plogFreq(icaoOf(a)).match(/[\d.,]+$/); return m?`${icaoOf(a)} ${m[0]}`:''}).filter(Boolean).join(' · '):'');
   set('sumPlog',ROUTE&&ROUTE.plog&&!ROUTE.plog.abgeleitet?'':'kein eigener PLOG');

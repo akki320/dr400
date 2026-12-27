@@ -9,6 +9,7 @@ const saveRoute=()=>localStorage.setItem('efmd_route',JSON.stringify(ROUTE));
 const label=w=>[w.icao,shortAp(w.name)].filter(Boolean).join(' ')||'Flugplatz';
 let AP=null;
 function airports(){ if(!AP){AP={}; (window.FLUGPLAETZE||'').split('\n').forEach(l=>{const p=l.split(';'); if(p.length>3) AP[p[0]]={icao:p[0],lat:+p[1],lon:+p[2],name:p[3]}})} return AP }
+window.retAirports=airports;
 
 /* ---------- Sonnenuntergang (NOAA-Näherung, Sonnenoberrand am Horizont) ---------- */
 function sunset(lat,lon,y,m,d){
@@ -72,12 +73,12 @@ function reverseRoute(){
   ['bSS','bInfo','bPib','bPibTs','bNotam','bWxUntil','bWxHead','bWx'].forEach(i=>$(i).value=''); $('bNoNotam').checked=false; $('bGafor').checked=false;
   const cond=r=>{const c=(BR.day[r]||{}).cond; return c?{cond:c}:{}}; BR={...BR,rem:{},day:{dep:cond('dst'),dst:cond('dep')}};
   const ret={abgeleitet:true,hin,etaHin,tanks:{...WB.L},burn:r1(WB.burnL),burnPlan:r1(WB.burnL),refuel:0,from:$('burnFrom').value,open:Object.keys(OPEN),alt:{}};
-  ROUTE={...ROUTE,name:`${wps[0].name||wps[0].icao} - ${dst.name||dst.icao}`,wps,plog,di:wps.length-1,ret};
+  ROUTE={...ROUTE,load:null,name:`${wps[0].name||wps[0].icao} - ${dst.name||dst.icao}`,wps,plog,di:wps.length-1,ret};
   IMPLOG=[]; BRMSG=[]; writeFuel(); saveRoute(); BOX=''; if(window.flowReset) flowReset(); all(); if(window.go) go('route');
 }
 /* Neuer Import über einem Rückflug (aus applyImport) */
 window.retImport=(R,gpx,plog)=>{
-  if(gpx){ delete R.di; if(R.plog&&R.plog.abgeleitet) R.plog=null;
+  if(gpx){ if(gpx.di==null) delete R.di; if(R.plog&&R.plog.abgeleitet) R.plog=null;
     const o=ROUTE&&ROUTE.wps, ap=w=>w.icao||w.name; if(R.ret&&!(o&&ap(o[0])===ap(gpx.wps[0]))) delete R.ret } // anderer Abflugplatz: neuer Flug
   if(!R.ret) return; R.ret={...R.ret,abgeleitet:false};
   if(plog&&!gpx&&R.di!=null&&plog.legs.length===R.di&&R.wps.length>R.di+1) R.wps=R.wps.slice(0,R.di+1); // PLOG ohne Ausweichstrecke
@@ -116,7 +117,7 @@ const msg=(c,t)=>`<div class="msg ${c}"><div>${t}</div></div>`;
 window.drawReturn=()=>{
   const q=ROUTE&&ROUTE.ret, box=$('retBox'); $('retFuelNote').textContent=q?(retFuelText()?`Rückflug: ${retFuelText()}`:'Rückflug: Tanks von Hand geändert, der Restkraftstoff vom Hinflug gilt nicht mehr.'):'';
   if(!ROUTE) {BOX='';return}
-  if(!q){ const ok=!!ROUTE.wps, h=`<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Rückflug</b><div class="note">${ok?'Dreht die Route um und zieht den geplanten Verbrauch vom Tankinhalt ab. Der Hinflug bleibt gespeichert.':'Dafür wird die GPX-Datei der Route gebraucht.'}</div></div><button class="btn" type="button" data-act="rev"${ok?'':' disabled style="opacity:.4"'}>Rückflug erzeugen</button></div>`;
+  if(!q){ const ok=!!ROUTE.wps, h=`<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b>Rückflug</b><div class="note">${ok?'Dreht die Route um und zieht den geplanten Verbrauch vom Tankinhalt ab. Der Hinflug bleibt gespeichert.':'Dafür wird der Flugplan oder die GPX-Datei der Route gebraucht.'}</div></div><button class="btn" type="button" data-act="rev"${ok?'':' disabled style="opacity:.4"'}>Rückflug erzeugen</button></div>`;
     if(BOX!==h) box.innerHTML=BOX=h; return }
   const W=ROUTE.wps, di=destIdx(), z=W[di], a=q.alt, ap=q.abgeleitet?altPoint():null, unk=a.icao&&/^[A-Z]{4}$/i.test(a.icao.trim())&&!airports()[a.icao.trim().toUpperCase()]&&!(q.hin.route.wps||[]).some(w=>w.icao===a.icao.trim().toUpperCase());
   const base=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">Rückflug ${esc(label(W[0]))} → ${esc(label(z))}</h2><button class="btn sec" type="button" data-act="hin">Zurück zum Hinflug</button><button class="btn sec" type="button" data-act="rev">Nochmals umdrehen</button></div>

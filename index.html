@@ -221,14 +221,15 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <h1>Route</h1>
   <div id="impBox">
     <div class="card" id="drop">
-      <div style="font-size:17px;font-weight:600">GPX und PLOG hierher ziehen</div>
-      <div class="note" style="margin:4px 0 14px">In SkyDemon: Route exportieren als GPX, PLOG als PDF sichern</div>
+      <div style="font-size:17px;font-weight:600">Flugplan und PLOG hierher ziehen</div>
+      <div class="note" style="margin:4px 0 14px">Aus SkyDemon: Flugplan (.flightplan) oder Route als GPX, dazu der PLOG als PDF</div>
       <button class="btn" id="pick" type="button">Dateien auswählen</button>
-      <input type="file" id="files" accept=".gpx,.pdf,application/pdf,application/gpx+xml" multiple style="display:none">
+      <input type="file" id="files" multiple style="display:none">
     </div>
     <h3 id="impHead">Flugplan-Dateien</h3>
     <div class="list">
       <div class="row" id="impRow"><div class="lab" id="impInfo"></div><button class="btn sec" id="swapFiles" type="button">Ersetzen</button><button class="btn sec" id="clearRoute" type="button">Entfernen</button></div>
+      <div class="row" id="loadRow" hidden><div class="lab">Beladung und Tanks aus SkyDemon<small id="loadInfo"></small></div><button class="btn sec" id="loadBtn" type="button">Übernehmen</button></div>
       <details class="fold"><summary><span class="lab">PLOG-Text einfügen</span><span class="val">falls das PDF nicht geht</span></summary><div class="in">
         <textarea id="plogText" class="f" rows="6" aria-label="PLOG-Text"></textarea>
         <button class="btn sec" id="plogTextBtn" type="button" style="margin-top:8px">Text auswerten</button></div></details>
@@ -940,7 +941,7 @@ function buildLimits(){
 
 
 /* ======================= ROUTE / SKYDEMON-IMPORT ======================= */
-let ROUTE=null; // {name,wps:[{name,icao,lat,lon,eleFt}],level,plog,files:[]}
+let ROUTE=null; // {name,wps:[{name,icao,lat,lon,eleFt}],di,src,load,plog}: di = Index des Ziels, load = Beladung aus dem SkyDemon-Flugplan
 const NM_R=3440.065, D2R=Math.PI/180;
 const norm360=a=>((a%360)+360)%360;
 const p3=a=>String(Math.round(norm360(a))%360).padStart(3,'0');
@@ -970,7 +971,51 @@ function parseGPX(txt){
     return {lat:+p.getAttribute('lat'),lon:+p.getAttribute('lon'),name:txtOf(p,'name'),icao:(txtOf(p,'sym').match(/^[A-Z]{4}$/)||[''])[0],
       eleFt:isFinite(ele)?ele*3.28084:null, level:lv?{type:lv.getAttribute('type'),value:lv.getAttribute('value')}:null}});
   const rn=x.getElementsByTagName('rte')[0]; const name=rn?txtOf(rn,'name'):'';
-  return {name:name||wps[0].name+' – '+wps[wps.length-1].name,wps,kind,creator:x.documentElement.getAttribute('creator')||''};
+  return {src:'GPX',name:name||wps[0].name+' – '+wps[wps.length-1].name,wps,kind,creator:x.documentElement.getAttribute('creator')||''};
+}
+
+/* SkyDemon-Flugplan (.flightplan): Route nur mit Koordinaten und Höhen, ohne Namen und Platzhöhen, dazu Ausweichplatz und Beladung.
+   Flugplätze werden über ihre Lage aus assets/flugplaetze.js benannt. */
+const isFlightplan=txt=>/<DivelementsFlightPlanner[\s>]/.test(txt.slice(0,2000));
+function skdCoord(s){ // N510055.45 E0070022.25 (Grad, Minuten, Sekunden)
+  const m=String(s||'').trim().match(/^([NS])(\d{2})(\d{2})(\d{2}(?:\.\d+)?)\s*([EW])(\d{3})(\d{2})(\d{2}(?:\.\d+)?)$/); if(!m) return null;
+  const g=(d,mi,se)=>+d+mi/60+se/3600; return {lat:g(m[2],m[3],m[4])*(m[1]==='S'?-1:1),lon:g(m[6],m[7],m[8])*(m[5]==='W'?-1:1)};
+}
+function skdLevel(s){s=String(s||'').trim(); let m; if(m=s.match(/^FL?\s*(\d+)$/i)) return {type:'F',value:m[1]}; return /^\d+(\.\d+)?$/.test(s)?{type:'A',value:s}:null}
+function nearestAirport(p){ let b=null; for(const a of Object.values(retAirports())){if(Math.abs(a.lat-p.lat)>.03) continue; const d=gcLeg(p,a).dist; if(d<1.5&&(!b||d<b.d)) b={a,d}} return b&&b.a }
+function parseFlightplan(txt){
+  const x=new DOMParser().parseFromString(txt,'application/xml');
+  if(x.querySelector('parsererror')) throw new Error('Flugplan-Datei ist kein gültiges XML.');
+  const rt=x.getElementsByTagName('PrimaryRoute')[0]; if(!rt) throw new Error('Im SkyDemon-Flugplan wurde keine Route gefunden.');
+  const pt=(c,type,lv,end)=>{const q=skdCoord(c); if(!q) throw new Error(`Koordinate „${esc(c)}“ im SkyDemon-Flugplan nicht lesbar.`);
+    const a=end||type==='Aerodrome'?nearestAirport(q):null; return {...q,name:a?a.name:'',icao:a&&/^[A-Z]{4}$/.test(a.icao)?a.icao:'',eleFt:null,level:skdLevel(lv)}};
+  const kids=[...rt.children].filter(e=>e.hasAttribute('To')), legs=kids.filter(e=>e.tagName!=='Alternate'), alts=kids.filter(e=>e.tagName==='Alternate');
+  if(!legs.length) throw new Error('Der SkyDemon-Flugplan enthält keine Teilstrecke.');
+  const at=(e,n)=>e.getAttribute(n), wps=[pt(at(rt,'Start'),at(rt,'StartType'),at(rt,'Level'),true),...legs.map((e,i)=>pt(at(e,'To'),at(e,'ToType'),at(e,'Level'),i===legs.length-1))];
+  const di=wps.length-1; if(alts.length) wps.push(pt(at(alts[0],'To'),at(alts[0],'ToType'),at(alts[0],'Level'),true));
+  const ap=(w,t)=>w.name||w.icao||t;
+  return {src:'SkyDemon-Flugplan',name:ap(wps[0],'Start')+' - '+ap(wps[di],'Ziel'),wps,di,kind:'SkyDemon-Flugplan',creator:'',load:skdLoad(x),alts:alts.length};
+}
+/* Beladung: Zuordnung über die Hebelarme des Profils (mm), damit umbenannte Posten passen. Nur für D-EFMD in Litern und Kilogramm. */
+function skdLoad(x){
+  const ac=x.getElementsByTagName('Aircraft')[0], wb=x.getElementsByTagName('WeightBalance')[0]; if(!ac||!wb) return null;
+  const A=n=>ac.getAttribute(n)||'';
+  if(A('Registration').replace(/\W/g,'').toUpperCase()!=='DEFMD'||A('FuelMeasurementType')!=='Volume'||A('FuelMeasurementVolumeType')!=='Litres'||A('FuelMeasurementMassType')!=='Kilograms') return null;
+  const free={410:['pil','cop'],1190:['rl','rr'],1900:['bag'],f1120:['fr'],f100:['ffl','ffr'],f1610:['fa']}, id={};
+  [...ac.querySelectorAll('LoadingPoints > *')].forEach(e=>{const k=(e.tagName==='FuelLoadingPoint'?'f':'')+Math.round(+e.getAttribute('LeverArm')); const i=(free[k]||[]).shift(); if(i) id[e.getAttribute('Name')]=i});
+  const o={}; for(const e of wb.getElementsByTagName('LoadingPoint')){const v=+e.getAttribute('Weight'), i=id[e.getAttribute('Name')]; if(!isFinite(v)||(!i&&v)) return null; if(i) o[i]=Math.round(v*10)/10} // unbekannter Posten: lieber nichts anbieten
+  return Object.keys(o).length?o:null;
+}
+const samePt=(a,b)=>gcLeg(a,b).dist<.1;
+/* Namen und Platzhöhen ergänzen, die im Flugplan fehlen: GPX, bisherige Route, eigene Flugplatzdaten */
+function enrichPlan(fp,gpx){
+  const known=[...(gpx?gpx.wps:[]),...(ROUTE&&ROUTE.wps||[])], o=ROUTE&&ROUTE.wps, od=o?[[o[0],'elev'],[o[destIdx()],'delev']]:[];
+  fp.wps=fp.wps.map(w=>{const same=known.filter(k=>samePt(k,w)), n=same.find(k=>k.name), h=same.find(k=>k.eleFt!=null), ic=w.icao||(same.find(k=>k.icao)||{}).icao||'';
+    const own=ic&&BR.ad[ic]?parseFloat(BR.ad[ic].elev):NaN, typed=ic?od.find(([p,id])=>p&&p.icao===ic&&$(id).value.trim()):null;
+    return {...w,icao:ic,name:n?n.name:w.name,eleFt:h?h.eleFt:isFinite(own)?own:typed?num(typed[1]):null}});
+  if(gpx){ if(!samePt(gpx.wps[0],fp.wps[0])||!gpx.wps.some(k=>samePt(k,fp.wps[fp.di]))) IMPLOG.push(['warn','GPX und SkyDemon-Flugplan zeigen verschiedene Strecken. Verwendet wird der SkyDemon-Flugplan.']);
+    else {fp.name=gpx.name; if(fp.wps.length===fp.di+1&&gpx.wps.length===fp.di+2) fp.wps.push(gpx.wps[fp.di+1])} } // Ausweichplatz nur in der GPX
+  return fp;
 }
 
 let pdfjsP=null;
@@ -1079,33 +1124,41 @@ function parsePlogText(txt){return parsePLOG([{w:0,lines:txt.split(/\r?\n/).map(
 function impMsg(list){$('impMsgs').innerHTML=list.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('')}
 let IMPLOG=[];
 async function importFiles(fl){
-  IMPLOG=[]; let gpx=null, plog=null, fname=[];
+  IMPLOG=[]; let gpx=null, fp=null, plog=null;
   for(const file of fl){
     try{
-      if(/\.gpx$/i.test(file.name)||/xml|gpx/.test(file.type)){gpx=parseGPX(await file.text()); fname.push(file.name);
+      const pdf=/\.pdf$/i.test(file.name)||file.type==='application/pdf', txt=pdf?'':await file.text();
+      if(isFlightplan(txt)){fp=parseFlightplan(txt);
+        IMPLOG.push(['ok',`SkyDemon-Flugplan „${esc(fp.name)}“ gelesen: ${fp.di+1} Punkte${fp.alts?' und Ausweichplatz':''}.`]); if(fp.alts>1) IMPLOG.push(['info',`Der Flugplan enthält ${fp.alts} Ausweichplätze, übernommen wird der erste.`])}
+      else if(/\.gpx$/i.test(file.name)||!pdf&&/xml|gpx/.test(file.type)){gpx=parseGPX(txt);
         IMPLOG.push(['ok',`Route „${gpx.name}“ gelesen: ${gpx.wps.length} Punkte (${gpx.kind}${gpx.creator?', '+gpx.creator:''}).`])}
-      else if(/\.pdf$/i.test(file.name)||file.type==='application/pdf'){plog=parsePLOG(await pdfPages(await file.arrayBuffer())); fname.push(file.name);
+      else if(pdf){plog=parsePLOG(await pdfPages(await file.arrayBuffer()));
         IMPLOG.push(plog.legs.length?['ok',`PLOG gelesen: ${plog.legs.length} Teilstrecke(n), ${plog.freqs.length} Frequenzen, ${plog.navaids.length} Funkfeuer.`]:['warn','PDF gelesen, aber keine PLOG-Tabelle erkannt. Ist es ein SkyDemon-PLOG?'])}
-      else IMPLOG.push(['warn',`${file.name}: Dateityp nicht erkannt (erwartet .gpx oder .pdf).`]);
+      else IMPLOG.push(['warn',`${file.name}: Dateityp nicht erkannt (erwartet .flightplan, .gpx oder .pdf).`]);
     }catch(e){IMPLOG.push(['bad',`${file.name}: ${e.message}`])}
   }
-  applyImport(gpx,plog);
+  // GPX nachgereicht: ergänzt den schon geladenen Flugplan derselben Strecke
+  if(gpx&&!fp&&ROUTE&&ROUTE.src==='SkyDemon-Flugplan'&&!(ROUTE.ret&&ROUTE.ret.abgeleitet)&&gpx.wps.length>ROUTE.di&&ROUTE.wps.slice(0,ROUTE.di+1).every((w,i)=>samePt(w,gpx.wps[i]))){
+    const {name,wps,di,src,kind,creator,load}=ROUTE; fp={name,wps:[...wps],di,src,kind,creator,load}}
+  if(fp){fp=enrichPlan(fp,gpx); delete fp.alts;
+    if(!gpx&&!plog&&(fp.wps.slice(0,fp.di+1).some(w=>!w.name&&!w.icao)||fp.wps[0].eleFt==null||fp.wps[fp.di].eleFt==null)) IMPLOG.push(['info','SkyDemon speichert im Flugplan keine Wegpunktnamen und Platzhöhen. Beides kommt dazu, sobald du auch die GPX-Datei oder den PLOG lädst.'])}
+  applyImport(fp||gpx,plog);
 }
 function applyImport(gpx,plog){
   if(!gpx&&!plog){impMsg(IMPLOG);return}
-  const R=ROUTE&&!gpx?ROUTE:(ROUTE&&gpx?{...ROUTE,...gpx,plog:ROUTE.plog}:{...gpx});
+  const R=ROUTE&&!gpx?ROUTE:(ROUTE&&gpx?{...ROUTE,load:null,...gpx,plog:ROUTE.plog}:{...gpx});
   if(gpx&&ROUTE&&ROUTE.plog&&!plog) IMPLOG.push(['info','Vorhandener PLOG bleibt verknüpft. Passt er nicht zur neuen Route, beide Dateien neu laden.']);
   if(plog) R.plog=plog;
   if(window.retImport) retImport(R,gpx,plog);
-  if(!R.wps){IMPLOG.push(['warn','PLOG ohne Route: Für Kurse und Karte bitte zusätzlich die GPX-Datei laden.']); R.wps=null}
+  if(!R.wps){IMPLOG.push(['warn','PLOG ohne Route: Für Kurse und Karte bitte zusätzlich den SkyDemon-Flugplan oder die GPX-Datei laden.']); R.wps=null}
   ROUTE=R; prefillFromRoute(!!gpx,!!plog); localStorage.setItem('efmd_route',JSON.stringify(ROUTE)); all();
 }
 const ssAuto=()=>(ROUTE&&ROUTE.plog&&ROUTE.plog.ss)||(window.retSunset?retSunset():''); // Sonnenuntergang am Ziel: PLOG, beim Rückflug berechnet
-function routeAlign(){const P=ROUTE&&ROUTE.plog, W=ROUTE&&ROUTE.wps; return !!(P&&W&&P.legs.length===W.length-1)}
-function destIdx(){ // Index des Zielflugplatzes in der GPX; Punkte danach = Ausweichplatz
+function routeAlign(){const P=ROUTE&&ROUTE.plog, W=ROUTE&&ROUTE.wps; return !!(P&&W&&(P.legs.length===W.length-1||ROUTE.src==='SkyDemon-Flugplan'&&P.legs.length===ROUTE.di))} // PLOG ohne Ausweichstrecke passt auch
+function destIdx(){ // Index des Zielflugplatzes in der Route; Punkte danach = Ausweichplatz
   const P=ROUTE.plog, W=ROUTE.wps; if(!W) return null;
   if(routeAlign()&&P.mainLegs<P.legs.length) return P.mainLegs;
-  if(ROUTE.di!=null) return ROUTE.di; // umgedrehte Route: Ziel ist bekannt
+  if(ROUTE.di!=null) return ROUTE.di; // Flugplan oder umgedrehte Route: Ziel ist bekannt
   const nm=(ROUTE.name||'').split(/\s+-\s+/).pop().trim().toLowerCase();
   if(nm){for(let i=1;i<W.length-1;i++){if((W[i].name||'').toLowerCase()===nm) return i}}
   return W.length-1;
@@ -1113,7 +1166,8 @@ function destIdx(){ // Index des Zielflugplatzes in der GPX; Punkte danach = Aus
 function prefillFromRoute(newGpx,newPlog){
   const P=ROUTE.plog, w=ROUTE.wps;
   if(w&&newGpx){const lv=w.map(p=>p.level?lvlFt(p.level.type==='F'?'FL'+p.level.value:p.level.value):null).filter(x=>isFinite(x)&&x!=null);
-    if(lv.length){$('rAlt').value=Math.max(...lv); $('rAltSrc').textContent='höchste Höhe aus GPX (skd:level)'}}
+    if(lv.length){$('rAlt').value=Math.max(...lv); $('rAltSrc').textContent=ROUTE.src==='SkyDemon-Flugplan'?'höchste Höhe aus dem Flugplan':'höchste Höhe aus GPX (skd:level)'}
+    if($('rCouple').checked) [[w[0],'elev',P&&P.depElev],[w[destIdx()],'delev',P&&P.dstElev]].forEach(([p,id,h])=>{if(p.eleFt==null&&h==null) $(id).value=''})} // Höhe des vorigen Platzes nicht stehen lassen
   if(P&&newPlog&&P.legs.length){
     const main=P.legs.slice(0,P.mainLegs); const lv=main.map(l=>lvlFt(l.level)).filter(isFinite);
     if(lv.length){$('rAlt').value=Math.max(...lv);$('rAltSrc').textContent='höchste Höhe aus PLOG'}
@@ -1135,7 +1189,7 @@ function calcRoute(){
   const has=!!ROUTE; $('routeBody').style.display=has?'':'none'; RT={};
   $('depName').textContent=''; $('dstName').textContent='';
   COUPLED.forEach(i=>{$(i).readOnly=false;$(i).classList.remove('cpl')});
-  if(!has){ if(!IMPLOG.length) impMsg([['info','Noch keine Route geladen. In SkyDemon: Route → Exportieren → GPX; PLOG über Drucken → Als PDF sichern.']]); return }
+  if(!has){ if(!IMPLOG.length) impMsg([['info','Noch keine Route geladen. Aus SkyDemon passen der gespeicherte Flugplan (.flightplan) oder die Route als GPX; PLOG über Drucken → Als PDF sichern.']]); return }
   const P=ROUTE.plog, W=ROUTE.wps, alt=num('rAlt'), wd=num('rWdir'), ws=num('rWspd'), vr=num('rVar');
   const C=CRUISE[$('pwr').value]; const fhbTas=kt(interp1(C.alts,C.tas,alt)); const lph=C.lph;
   const usePlogTas=$('rTas').value==='plog'&&P&&P.legs.length;
@@ -1163,14 +1217,14 @@ function calcRoute(){
   const dep=W?W[0]:null, dst=W?W[di]:null, altAp=W&&di<W.length-1?W[W.length-1]:null;
   const depEl=P&&P.depElev!=null?P.depElev:dep&&dep.eleFt, dstEl=P&&P.dstElev!=null?P.dstElev:dst&&dst.eleFt;
   if(altAp) msgs.push(['info',`Ausweichplatz erkannt: ${[altAp.icao,altAp.name].filter(Boolean).join(' ')} (${f(aTot)} NM nach dem Ziel). Ziel für Strecke, Zeit, Landung und Sonnenuntergang ist ${[dst.icao,dst.name].filter(Boolean).join(' ')}.`]);
-  if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und GPX (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
+  if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und Route (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
   if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG ist kein Wind gesetzt (000/00). Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
   if(rows.some(r=>!isFinite(r.gs)||r.gs<=0)) msgs.push(['bad','Wind stärker als TAS: Winddreieck nicht lösbar.']);
   // Kopplung
   if($('rCouple').checked){
     $('dist').value=Math.round(tot); $('calt').value=Math.round(alt/100)*100; $('hw').value=Math.round(effHw); $('altDist').value=Math.round(aTot);
     if(depEl!=null&&isFinite(depEl)) $('elev').value=Math.round(depEl); if(dstEl!=null&&isFinite(dstEl)) $('delev').value=Math.round(dstEl);
-    COUPLED.forEach(i=>{$(i).readOnly=true;$(i).classList.add('cpl')});
+    COUPLED.filter(i=>!(i==='elev'&&depEl==null||i==='delev'&&dstEl==null)).forEach(i=>{$(i).readOnly=true;$(i).classList.add('cpl')}); // unbekannte Platzhöhe bleibt von Hand eingebbar
     if(dep) $('depName').textContent='· '+[dep.icao,dep.name].filter(Boolean).join(' '); if(dst) $('dstName').textContent='· '+[dst.icao,dst.name].filter(Boolean).join(' ')+(altAp?` · Ausweichplatz ${altAp.icao||altAp.name}`:'');
   }
   // Statistiken
@@ -1188,7 +1242,7 @@ function calcRoute(){
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
   // Tabelle
   let h='<tr><th>Teilstrecke</th><th>Höhe</th><th>TAS</th><th>KüG rw</th><th>Wind</th><th>WCA</th><th>MH</th><th>GS</th><th>NM</th><th>min</th><th>ETA</th><th>L</th></tr>';
-  const nm=(p,pl)=>p.icao?`<b>${p.icao}</b> <span class="note">${p.name||''}</span>`:(p.name||(pl&&pl.to)||'Wegpunkt');
+  const nm=(p,pl)=>p.icao?`<b>${p.icao}</b> <span class="note">${p.name||''}</span>`:(p.name||(pl&&pl.to)||(W&&W.indexOf(p)>0?'Wegpunkt '+W.indexOf(p):'Wegpunkt'));
   const row=(r,i)=>`<tr${r.alt?' style="color:var(--text2)"':''}><td>${nm(r.from,i>0?rows[i-1].pl:null)} → ${nm(r.to,r.pl)}</td><td>${f(r.lalt)}</td><td>${f(r.tas)}</td><td>${p3(r.tc)}°</td><td>${p3(r.wd)}/${String(r.ws).padStart(2,'0')}</td><td>${Math.round(r.wca)>0?'+':''}${f(Math.round(r.wca)||0)}°</td><td><b>${p3(r.mh)}°</b></td><td>${f(r.gs)}</td><td>${f(r.dist,1)}</td><td>${f(r.min)}</td><td>${r.eta!=null?hhmm(r.eta):'–'}</td><td>${f(lph*r.min/60,1)}</td></tr>`;
   rows.forEach((r,i)=>{if(!r.alt) h+=row(r,i)});
   h+=`<tr class="tot"><td>Summe bis Ziel</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${f(tot,1)}</td><td>${hm2(tMin)}</td><td>${RT.eta!=null?hhmm(RT.eta):'–'}</td><td>${f(fuel,1)}</td></tr>`;
@@ -1207,7 +1261,7 @@ function calcRoute(){
     c+=cmp('Kraftstoff an Bord',P.fob!=null?f(P.fob,1)+' L':'–',f(WB.totL||0,1)+' L');
     c+=cmp('Höchstflugdauer',P.endurMin!=null?hm2(P.endurMin)+' h':'–',FUEL.endur!=null?hm2(FUEL.endur*60)+' h':'–');
     c+=cmp('Abflug / Ankunft',`${P.etd?P.etd.slice(11)+' Z':'–'} / ${P.eta?P.eta.slice(11)+' Z':'–'}`,`${RT.etd!=null?hhmm(RT.etd)+' Z':'–'} / ${etaTxt}`);
-    c+=cmp('Platzhöhe Abflug / Ziel',`${P.depElev??'–'} / ${P.dstElev??'–'} ft`,`${dep&&dep.eleFt!=null?f(dep.eleFt):'–'} / ${dst&&dst.eleFt!=null?f(dst.eleFt):'–'} ft (GPX)`);
+    c+=cmp('Platzhöhe Abflug / Ziel',`${P.depElev??'–'} / ${P.dstElev??'–'} ft`,`${dep&&dep.eleFt!=null?f(dep.eleFt):'–'} / ${dst&&dst.eleFt!=null?f(dst.eleFt):'–'} ft (${ROUTE.src||'GPX'})`);
     if(P.mainLegs<P.legs.length) c+=cmp('Ausweichstrecke',f(P.legs.slice(P.mainLegs).reduce((a,l)=>a+l.dist,0),1)+' NM',f(aTot,1)+' NM');
     $('plogCmp').innerHTML=c;
     if(P.fob!=null&&Math.abs(P.fob-(WB.totL||0))>2) msgs.push(['warn',`Kraftstoffvorrat im PLOG (${f(P.fob,1)} L) weicht von den Tanks im Schritt Kraftstoff (${f(WB.totL||0,1)} L) ab. Bitte die Tanks dort anpassen.`]);
@@ -1223,7 +1277,7 @@ function calcRoute(){
   drawRoute(W,di);
 }
 function drawRoute(W,di){ if(W&&di==null) di=W.length-1;
-  if(!W){$('routeMap').innerHTML='<p class="note">Karte braucht die GPX-Datei.</p>';return}
+  if(!W){$('routeMap').innerHTML='<p class="note">Karte braucht den Flugplan oder die GPX-Datei.</p>';return}
   const Wd=560,Hd=300,pad=36; const lat0=W.reduce((s,p)=>s+p.lat,0)/W.length, k=Math.cos(lat0*D2R);
   const xs=W.map(p=>p.lon*k), ys=W.map(p=>p.lat); const mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
   const sc=Math.min((Wd-2*pad)/Math.max(mxx-mnx,1e-3),(Hd-2*pad)/Math.max(mxy-mny,1e-3));
@@ -1298,8 +1352,8 @@ const AD_COLS=[['rwy','Bahnrichtung mw',90],['id','Piste',56],['len','Bahnlänge
 const AD_DAY=['temp','wind','id','cond'];
 function adData(N){ // je Flugplatz: eigene Eingabe, sonst Vorschlag aus dem Dashboard
   const P=ROUTE&&ROUTE.plog, wsp=(d,s)=>metarWind(d[0]==='d'?'d':'')?windStr(metarWind(d[0]==='d'?'d':'')):num(s)>0?p3(num(d))+'/'+String(num(s)).padStart(2,'0'):'';
-  return [['dep',N&&N.dep||'',{str:$('avail').value.trim()?`${num('avail')}/–`:'',elev:String(num('elev')),temp:String(num('oat')),wind:wsp('wdir','wspd'),surf:$('surfTO').value==='grass'?'Gras':''}],
-    ['dst',N&&N.dst||'',{str:$('dlda').value.trim()?`–/${num('dlda')}`:'',elev:String(num('delev')),temp:String(num('doat')),wind:wsp('dwdir','dwspd'),surf:$('brk').value==='nobrk'?'Gras':''}],
+  return [['dep',N&&N.dep||'',{str:$('avail').value.trim()?`${num('avail')}/–`:'',elev:$('elev').value.trim(),temp:String(num('oat')),wind:wsp('wdir','wspd'),surf:$('surfTO').value==='grass'?'Gras':''}],
+    ['dst',N&&N.dst||'',{str:$('dlda').value.trim()?`–/${num('dlda')}`:'',elev:$('delev').value.trim(),temp:String(num('doat')),wind:wsp('dwdir','dwspd'),surf:$('brk').value==='nobrk'?'Gras':''}],
     ['alt',N&&N.alt?N.alt.name:'',{elev:P&&P.altElev!=null&&N&&N.alt?String(P.altElev):''}]].map(([role,name,auto])=>{
       const key=icaoOf(name)||role, own={...(BR.ad[key]||{}),...(BR.day[role]||{})}; const v={}; AD_COLS.forEach(c=>v[c[0]]=own[c[0]]||auto[c[0]]||''); return {role,name,key,auto,own,v}});
 }
@@ -1326,7 +1380,7 @@ function bindLines(box,id){
     const lost=all6.length-max; $(id).value=all6.slice(0,max).join('\n'); BRMSG=lost>0?[['warn',`${lost} Zeile(n) haben nicht mehr ins Formular gepasst und fehlen. Bitte kürzen.`]]:[]; e.target.blur(); all()});
 }
 /* Warnungen, die auch rot ins PDF kommen */
-function badList(){const t=[...(WB.msgs||[]),...(TLX.msgs||[]),...(FUEL.msgs||[])].filter(m=>m[0]==='bad').map(m=>m[1]); if(RT.dayMsg&&RT.dayMsg[0]==='bad') t.push(RT.dayMsg[1]); if(window.retBad) t.push(...retBad()); return t}
+function badList(){const t=[...(WB.msgs||[]),...(TLX.msgs||[]),...(FUEL.msgs||[])].filter(m=>m[0]==='bad').map(m=>m[1]); if(RT.dayMsg&&RT.dayMsg[0]==='bad') t.push(RT.dayMsg[1]); [['elev','Abflug'],['delev','Ziel']].forEach(([i,n])=>{if(!$(i).value.trim()) t.push(`Platzhöhe ${n} fehlt, Strecken sind mit 0 ft gerechnet.`)}); if(window.retBad) t.push(...retBad()); return t}
 function drawBrief(){
   const B=briefData(), N=B.N, P=ROUTE&&ROUTE.plog, act=document.activeElement;
   if(act!==$('bEtd')) $('bEtd').value=$('rEtd').value;
@@ -1337,7 +1391,7 @@ function drawBrief(){
   if(!(act&&act.closest&&act.closest('#adTab'))) $('adTab').innerHTML='<tr><th>Flugplatz</th>'+AD_COLS.map(c=>`<th style="text-align:left">${c[1]}</th>`).join('')+'</tr>'+B.ad.map(a=>`<tr><td><b>${esc(a.name)||'–'}</b><div class="note">${{dep:'Start',dst:'Ziel',alt:'Ausweich'}[a.role]}</div></td>`+AD_COLS.map(c=>`<td style="padding:6px 4px"><input type="text" class="w" aria-label="${c[1]} ${esc(a.name)}" style="width:${c[2]}px" data-ad="${a.role}" data-k="${c[0]}" value="${esc(a.own[c[0]])}" placeholder="${esc(a.auto[c[0]]||'')}"></td>`).join('')+'</tr>').join('');
   if(!(act&&act.closest&&act.closest('#navTab'))) $('navTab').innerHTML=N?'<tr><th>Kontrollpunkt</th><th>MSA</th><th>Höhe</th><th>TAS</th><th>Wind</th><th>rwK</th><th>mwK</th><th>mwSK</th><th>GS</th><th>NM</th><th>Zeit</th><th>Rest</th><th style="text-align:left">Bemerkung</th></tr>'
     +[...N.secs,...(N.alt?[N.alt]:[])].map(s=>`<tr${s===N.alt?' style="color:var(--text2)"':''}><td>${s===N.alt?'Ausweich: ':''}${esc(s.name)}</td><td>${s.msa!=null?f(s.msa):'–'}</td><td>${f(s.lvl)}</td><td>${f(s.tas)}</td><td>${s.wind}</td><td>${p3(s.tc)}</td><td>${p3(s.mc)}</td><td><b>${p3(s.mh)}</b></td><td>${f(s.gs)}</td><td>${nmFmt(s.dist)}</td><td>${s.min}</td><td>${s.rest!=null?`<b>${s.rest}</b>`:''}</td><td style="padding:6px 8px"><input type="text" class="w" aria-label="Bemerkung ${esc(s.name)}" style="width:260px" data-rem="${esc(s.key)}" value="${esc(s.rem)}"></td></tr>`).join('')
-    :'<tr><td class="note">Erst unter „Route“ eine GPX- oder PLOG-Datei laden.</td></tr>';
+    :'<tr><td class="note">Erst unter „Route“ einen Flugplan, eine GPX- oder eine PLOG-Datei laden.</td></tr>';
   const m=badList().map(t=>['bad',t]);
   if(!N) m.push(['warn','Keine Route geladen: Navlog, Strecke und Zeiten bleiben im PDF leer.']);
   if(N&&N.secs.length>12) m.push(['bad',`Das Formular hat Platz für 12 Abschnitte, die Route hat ${N.secs.length}. Die übrigen fehlen im PDF.`]);
@@ -1514,6 +1568,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.1.0',d:'27.12.2026',items:['Route: SkyDemon-Flugpläne (.flightplan) lassen sich direkt laden, mit Strecke, Höhen und Ausweichplatz. Flugplätze werden über ihre Lage erkannt; Namen der übrigen Wegpunkte kommen aus GPX oder PLOG.','Beladung und Tankinhalte aus dem SkyDemon-Flugplan lassen sich mit einem Knopfdruck übernehmen.','Fehlt die Platzhöhe, bleibt das Feld leer und „Start & Landung“ weist darauf hin, statt mit der Höhe des vorigen Platzes zu rechnen.']},
   {v:'2.0.1',d:'26.12.2026',items:['Seite „Pläne“: „Zurück zum Flug“ führt wieder zum zuletzt geöffneten Schritt.']},
   {v:'2.0.0',d:'26.12.2026',items:['Neuer Aufbau in Schritten: Route, Wetter & NOTAM, Kraftstoff, Beladung, Start & Landung, Abschluss. Ein Schritt gilt erst nach „Geprüft“ als erledigt und wird wieder offen, wenn sich seine Werte ändern.','Limits, Handbuch-Tabellen, Vorgaben, Quellen und Versionen stehen unter „Nachschlagen“. Die Berechnungen sind unverändert.']},
   {v:'1.7.0',d:'26.12.2026',items:['Bereich „Pläne“ übersichtlicher: aktuelle Planung als eine Zeile mit Status, seltene Aktionen im Menü „•••“, kürzere Hinweise.','Löschen lässt sich zehn Sekunden lang rückgängig machen, statt vorher nachzufragen. Gleichnamige Pläne zeigen zusätzlich die Speicherzeit.']},

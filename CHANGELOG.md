@@ -5,6 +5,14 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.1.0] – 2026-12-27
+### Neu
+- Route: Import von SkyDemon-Flugplänen (`.flightplan`) mit Strecke, Höhen und Ausweichplatz. Flugplätze werden über ihre Lage erkannt; Namen der übrigen Wegpunkte und Platzhöhen kommen aus GPX oder PLOG, auch nachträglich
+- Beladung und Tankinhalte aus dem Flugplan per „Übernehmen“ (nur Profil DEFMD in Litern und Kilogramm)
+### Geändert
+- Fehlt die Platzhöhe, bleibt das Feld leer und eingebbar, und „Start & Landung“ gilt nicht als geprüft; bisher blieb die Höhe des vorigen Platzes stehen
+- Wegpunkte ohne Namen sind im Navigationsplan nummeriert
+
 ## [2.0.1] – 2026-12-26
 ### Behoben
 - Pläne: „Zurück zum Flug“ in der Fußzeile führt zum zuletzt geöffneten Schritt; bisher fehlte dort ein Weg zurück
