@@ -12,9 +12,11 @@ PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurc
 
 DFS-Platzdaten: In „Start & Landung“ die Bahn antippen (`platzdaten.js`). Der eingebaute Stand gilt 28 Tage; danach die neuen AIXM-Dateien „AirportHeliport“ und „Runway“ dort laden oder mit `tools/build-dfs.js` neu einbauen. Daten in `assets/dfs-platzdaten.js`: © DFS Deutsche Flugsicherung GmbH, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), umgewandelt und gekürzt, nur nicht kommerzielle Nutzung.
 
-Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öffnen. Die Liste liegt nur im jeweiligen Browser; zum Übertragen und Sichern als Datei speichern und auf dem anderen Gerät laden.
+Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öffnen. Ohne Anmeldung liegt die Liste nur im jeweiligen Browser; zum Übertragen als Datei speichern und auf dem anderen Gerät laden.
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Konto: Nach der Anmeldung (Firebase, E-Mail und Passwort) werden gespeicherte Pläne mit dem eigenen Konto abgeglichen. Einrichtung: Web-Konfiguration in `firebase/config.js`, Zugriffsregeln aus `firebase/firestore.rules` mit eigener Nutzer-UID in der Firebase-Konsole eintragen. Steht dort `null`, ist die Anmeldung ausgeblendet. `vendor/firebase.min.js` baut `sh tools/build-firebase.sh`.
+
+Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

@@ -182,6 +182,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 /* Startseite */
 #homeBtn{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;margin-right:2px}#homeBtn svg{width:19px;height:19px}
 #p-home h1{font-size:46px;letter-spacing:-.035em;line-height:1.05;margin:44px 0 12px;max-width:15em;text-wrap:balance}#p-home .lead{font-size:18px;color:var(--text2);max-width:34em;margin:0 0 26px;text-wrap:pretty}
+.konto{max-width:420px;margin:0 auto}.konto label{display:block;font-size:13px;color:var(--text2);margin:14px 4px 6px}.konto input.w{padding:12px 14px;border-radius:12px;font-size:16px}.konto form .btn{display:block;width:100%;margin-top:20px;padding:12px;font-size:16px}.konto .link{margin:8px 0;padding:8px 4px}.konto .list{margin-top:20px}[data-konto][hidden]{display:none!important}
 #homeNow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:44px}#homeNow .btn{font-size:16px;padding:11px 20px}#homeNow.run{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px}
 #homeNow .lab{flex:1 1 260px;min-width:0}#homeNow b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}#homeNow small{font-size:14px;color:var(--text2)}
 #p-home h2{margin:0 0 14px}.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:36px}
@@ -233,6 +234,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <h2>Jederzeit zur Hand</h2>
   <div class="list" id="homeMore">
     <button type="button" class="row" data-go="plans"><span class="lab">Pläne<small>Gespeicherte Flüge öffnen, sichern und übertragen</small></span><span class="val" id="homePlans"></span></button>
+    <button type="button" class="row" data-go="konto" data-konto hidden><span class="lab">Konto<small>Pläne dauerhaft speichern und auf allen Geräten öffnen</small></span><span class="val" id="homeKonto"></span></button>
     <button type="button" class="row" data-go="lim"><span class="lab">Geschwindigkeiten &amp; Limits<small>Betriebsgrenzen, Verfahren und Triebwerk</small></span><span class="val">›</span></button>
     <button type="button" class="row" data-go="tab"><span class="lab">Handbuch-Tabellen<small>Leistungswerte zum Nachlesen</small></span><span class="val">›</span></button>
   </div>
@@ -243,12 +245,16 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <section class="page" id="p-plans">
   <div class="hrow"><h1>Pläne</h1><button class="btn noprint" type="button" id="newFlight">Neuer Flug</button></div>
   <div class="msgs" id="planMsgs" role="status" style="margin:12px 0 0"></div>
+  <div class="list" data-konto hidden style="margin-top:16px"><div class="row" id="syncRow" role="status"></div></div>
   <h3>Aktuelle Planung</h3>
   <div class="list" id="planCur"></div>
   <h3>Gespeicherte Pläne</h3>
   <div class="list" id="planList"></div>
   <div class="planfoot noprint">
-    <details class="note"><summary>Nur in diesem Browser gespeichert. Safari löscht nach 7 Tagen ohne Besuch. <i>Mehr</i></summary>
+    <details class="note" id="planCloud" hidden><summary>In deinem Konto und auf diesem Gerät gespeichert. <i>Mehr</i></summary>
+      <p>Gespeicherte Pläne werden mit deinem Konto abgeglichen, sobald Netz da ist. Ohne Netz bleiben sie auf dem Gerät nutzbar.</p>
+      <p>Hast du denselben Plan auf zwei Geräten geändert, bleiben beide Fassungen in der Liste. Eingaben, die du nicht gespeichert hast, bleiben auf dem Gerät.</p></details>
+    <details class="note" id="planLocal"><summary>Nur in diesem Browser gespeichert. Safari löscht nach 7 Tagen ohne Besuch. <i>Mehr</i></summary>
       <p>Safari löscht gespeicherte Daten, wenn die Seite sieben Tage lang nicht benutzt wurde, obwohl Safari in Gebrauch war. Wichtige Pläne deshalb auch als Datei sichern.</p>
       <p>Auf ein anderes Gerät übertragen: „Alle sichern“, die Datei per AirDrop oder iCloud Drive hinüberbringen und dort mit „Datei laden“ öffnen. Die Listen werden nicht automatisch abgeglichen.</p></details>
     <div style="display:flex;gap:8px">
@@ -258,6 +264,29 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
     </div>
   </div>
   <div id="planMenu" class="noprint" hidden></div>
+</section>
+
+<!-- ================= KONTO ================= -->
+<section class="page noprint" id="p-konto">
+  <div class="konto">
+  <h1>Konto</h1>
+  <form id="kontoForm">
+    <div id="kontoIn">
+      <p class="lead">Melde dich an, damit deine Pläne dauerhaft gespeichert sind und auf jedem Gerät bereitliegen.</p>
+      <label for="kontoUser">E-Mail</label><input class="w" id="kontoUser" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="kontoPass">Passwort</label><input class="w" id="kontoPass" name="password" type="password" autocomplete="current-password">
+      <button class="btn" id="kontoGo" type="submit">Anmelden</button>
+      <button class="link" id="kontoReset" type="button">Passwort vergessen</button>
+      <p class="note">Ohne Anmeldung funktioniert alles wie bisher, die Pläne liegen dann nur in diesem Browser.</p>
+    </div>
+  </form>
+  <div id="kontoOn" hidden>
+    <div class="list"><div class="row"><div class="lab"><b id="kontoMail"></b><small id="kontoSync"></small></div><button class="btn sec" id="kontoNow" type="button">Abgleichen</button></div></div>
+    <button class="link" id="kontoOut" type="button">Abmelden</button>
+    <p class="note">Nach dem Abmelden bleiben die Pläne auf diesem Gerät. Änderungen kommen dann nicht mehr ins Konto.</p>
+  </div>
+  <div class="msgs" id="kontoMsgs" role="status"></div>
+  </div>
 </section>
 
 <!-- ================= 1 ROUTE ================= -->
@@ -1520,7 +1549,7 @@ function applyPlan(o){
 /* efmd_plans: [{id,name,label,route,date,saved,plan}], plan = planData(); efmd_cur: {id,sig} des geöffneten Plans */
 let PLMSG=[], plRaw=null, plList=[];
 function plans(){const r=localStorage.getItem('efmd_plans')||'[]'; if(r!==plRaw){plRaw=r; try{const l=JSON.parse(r); plList=Array.isArray(l)?l:[]}catch(e){plList=[]}} return plList}
-function putPlans(l){try{localStorage.setItem('efmd_plans',JSON.stringify(l)); return true}catch(e){plRaw=null; PLMSG=[['bad','Der Browser hat keinen Speicherplatz mehr frei. Es wurde nichts gespeichert. Bitte Pläne als Datei sichern und alte Pläne löschen.']]; return false}}
+function putPlans(l){try{localStorage.setItem('efmd_plans',JSON.stringify(l)); if(window.planSync) planSync.soon(); return true}catch(e){plRaw=null; PLMSG=[['bad','Der Browser hat keinen Speicherplatz mehr frei. Es wurde nichts gespeichert. Bitte Pläne als Datei sichern und alte Pläne löschen.']]; return false}}
 function cur(){try{return JSON.parse(localStorage.getItem('efmd_cur')||'null')}catch(e){return null}}
 function setCur(id){if(id) localStorage.setItem('efmd_cur',JSON.stringify({id,sig:planSig()})); else localStorage.removeItem('efmd_cur')}
 function planSig(o=planData()){const t=JSON.stringify([o.inputs,o.route,o.briefing]); let h=5381; for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return t.length+'-'+h}
@@ -1566,8 +1595,9 @@ function toast(text,label,fn){const t=$('planToast'); clearTimeout(toastT); t.in
   t.querySelector('button').onclick=()=>{t.hidden=true; clearTimeout(toastT); fn()}; toastT=setTimeout(()=>{t.hidden=true},10000)}
 function deletePlan(p){
   const c=cur(), was=c&&c.id===p.id?c:null; if(!putPlans(plans().filter(x=>x.id!==p.id))){drawPlans();return}
+  if(window.planSync) planSync.deleted(p.id);
   if(was) setCur(null); drawPlans();
-  toast(`„${planShort(p)}“ gelöscht`,'Rückgängig',()=>{if(!plans().some(x=>x.id===p.id)&&putPlans([...plans(),p])&&was&&!cur()) localStorage.setItem('efmd_cur',JSON.stringify(was)); drawPlans()});
+  toast(`„${planShort(p)}“ gelöscht`,'Rückgängig',()=>{if(!plans().some(x=>x.id===p.id)&&putPlans([...plans(),p])){if(window.planSync) planSync.restored(p.id); if(was&&!cur()) localStorage.setItem('efmd_cur',JSON.stringify(was))} drawPlans()});
 }
 function savePlan(asNew,name=''){
   const plan=planObject(), i=flightId(), o=openPlan(), old=!asNew&&o&&o.same?o.p:null;
@@ -1638,6 +1668,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.5.0',d:'27.12.2026',items:['Neue Anmeldeseite „Konto“: Gespeicherte Pläne liegen nach der Anmeldung dauerhaft im eigenen Konto und werden zwischen den Geräten abgeglichen. Ohne Netz und ohne Anmeldung läuft das Dashboard wie bisher.','Auf zwei Geräten geändert: Beide Fassungen bleiben erhalten.']},
   {v:'2.4.1',d:'27.12.2026',items:['PLOG-Import erkennt jetzt auch PLOGs ohne Spalte „TAS“. SkyDemon lässt sie weg, wenn die Eigengeschwindigkeit auf allen Teilstrecken gleich ist, und nennt sie nur einmal unter der Tabelle.']},
   {v:'2.4.0',d:'27.12.2026',items:['Neue Startseite mit den Kernfunktionen. Sie erscheint beim Öffnen und führt eine angefangene Planung beim ersten noch nicht geprüften Schritt weiter. Beim Neuladen bleibt die geöffnete Seite stehen.','Das Haus oben links führt jederzeit zur Startseite.']},
   {v:'2.3.0',d:'27.12.2026',items:['Route: Abflugdatum und Abflugzeit werden getrennt ausgewählt, am iPhone und iPad mit Kalender und Uhrzeit-Rad. Die Eingabe bleibt in UTC, die Ortszeit steht darunter.']},
@@ -1686,5 +1717,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="assets/dfs-platzdaten.js"></script>
 <script src="platzdaten.js"></script>
 <script src="ablauf.js"></script>
+<script src="abgleich.js"></script>
+<script src="vendor/firebase.min.js"></script>
+<script src="firebase/config.js"></script>
+<script src="konto.js"></script>
 </body>
 </html>
