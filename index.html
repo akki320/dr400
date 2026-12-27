@@ -159,7 +159,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 .msgs:empty{display:none}.quiet{margin:0 0 16px}.rest{order:10;margin-top:16px}.rest:empty{display:none}.more>summary{cursor:pointer;color:var(--text2);font-size:13px;padding:4px}.more[open]>summary{margin-bottom:6px}.more .msg+.msg{margin-top:8px}
 #legTab:not(.full) :is(th,td):nth-child(3),#legTab:not(.full) :is(th,td):nth-child(4),#legTab:not(.full) :is(th,td):nth-child(5),#legTab:not(.full) :is(th,td):nth-child(6),#legTab:not(.full) :is(th,td):nth-child(12){display:none}
 #legTab td:not(:first-child){white-space:nowrap}
-.dfs[hidden]{display:none}.dfs summary small{display:block;color:var(--text2);font-size:12px}#dfsLow:not(:empty){border-top:.5px solid var(--sep);margin-left:16px}#dfsLow .row{padding-left:0}.dfs h4{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--text2)}.dfs p{margin:4px 0;overflow-wrap:anywhere}.dfs a,#dfsInfo a{color:var(--blue)}#dfsMsgs:not(:empty){padding:0 16px 14px}#dfsTop[hidden]{display:none}
+.airac{margin:-6px 0 14px;font-size:14px;font-weight:500}.airac[hidden],.dfs[hidden]{display:none}.dfs summary small{display:block;color:var(--text2);font-size:12px}#dfsLow:not(:empty){border-top:.5px solid var(--sep);margin-left:16px}#dfsLow .row{padding-left:0}.dfs h4{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--text2)}.dfs p{margin:4px 0;overflow-wrap:anywhere}.dfs a,#dfsInfo a{color:var(--blue)}#dfsMsgs:not(:empty){padding:0 16px 14px}#dfsTop[hidden]{display:none}
 .chips{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:10px;vertical-align:middle}.chips:empty{display:none}.chips button{appearance:none;border:0;background:var(--fill);color:var(--blue);font:inherit;font-size:13px;border-radius:99px;padding:6px 11px;cursor:pointer}.chips button.on{background:var(--blue);color:#fff}
 #depName,#dstName{font-weight:500}
 #finList button.row{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer;padding:14px 16px}#finList b{font-weight:600}#finList .no{width:28px;height:28px}
@@ -397,6 +397,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <!-- ================= 5 START & LANDUNG ================= -->
 <section class="page" id="p-tl">
   <h1>Start &amp; Landung</h1>
+  <p class="airac" id="dfsAirac" hidden></p>
   <div class="msgs quiet" id="tlMsgs"></div>
   <div class="list" id="dfsTop" style="margin-bottom:16px"><div id="dfsBox"><div class="row"><div class="lab">DFS-Platzdaten<small id="dfsInfo"></small></div><button class="btn sec noprint" type="button" id="dfsBtn">Dateien wählen</button><input type="file" id="dfsFiles" multiple hidden></div><div id="dfsMsgs"></div></div></div>
   <div class="grid g2">
@@ -1573,12 +1574,13 @@ function loadOne(o){
 
 /* ======================= VERSIONSHISTORIE ======================= */
 const DATA_STAND=[
-  ['Platz- und Bahndaten','eingebaut: 24.12.2026','DFS Deutsche Flugsicherung GmbH, AirportHeliport und Runway, CC BY-NC 4.0, umgewandelt und gekürzt'],
+  ['Platz- und Bahndaten','eingebaut: AIRAC 2613 vom 24.12.2026','DFS Deutsche Flugsicherung GmbH, AirportHeliport und Runway, CC BY-NC 4.0, umgewandelt und gekürzt'],
   ['Leermasse / Schwerpunkt','635,85 kg · 0,316 m · 201,053 mkg','Rüstbericht Porta Air Service, Auftrag 41961, 20.10.2021; Eintrag FHB S. 4.1 vom 10.09.2026'],
   ['Basis-Wägung','638,9 kg','Wägebericht vom 24.04.2020'],
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.2.1',d:'27.12.2026',items:['Start & Landung zeigt oben den AIRAC-Zyklus der DFS-Daten und bis wann er gilt.']},
   {v:'2.2.0',d:'27.12.2026',items:['Start & Landung: amtliche Platz- und Bahndaten der DFS sind eingebaut (Stand 24.12.2026). Die Bahn wird angetippt; Richtung, TORA oder LDA und Belag trägt das Dashboard ein. Neuere Dateien lassen sich laden.','Je Flugplatz auch für den Ausweichplatz: alle Bahnen, Telefonnummern, Beschränkungen und Hinweise zur Betriebszeit. Fehlende Platzhöhen kommen ebenfalls aus den DFS-Daten.','Hinweis, wenn eine eingetragene Strecke länger ist als in den DFS-Daten, eigene Angaben abweichen oder der Datenstand am Flugtag abgelaufen ist.']},
   {v:'2.1.0',d:'27.12.2026',items:['Route: SkyDemon-Flugpläne (.flightplan) lassen sich direkt laden, mit Strecke, Höhen und Ausweichplatz. Flugplätze werden über ihre Lage erkannt; Namen der übrigen Wegpunkte kommen aus GPX oder PLOG.','Beladung und Tankinhalte aus dem SkyDemon-Flugplan lassen sich mit einem Knopfdruck übernehmen.','Fehlt die Platzhöhe, bleibt das Feld leer und „Start & Landung“ weist darauf hin, statt mit der Höhe des vorigen Platzes zu rechnen.']},
   {v:'2.0.1',d:'26.12.2026',items:['Seite „Pläne“: „Zurück zum Flug“ führt wieder zum zuletzt geöffneten Schritt.']},

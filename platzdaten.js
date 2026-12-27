@@ -94,6 +94,8 @@ Object.entries(ROLES).forEach(([role,o])=>$(o.rwy).addEventListener('input',()=>
 
 /* ---------- Prüfungen (Start & Landung) ---------- */
 const dt=t=>new Date(t).toISOString().slice(0,10).split('-').reverse().join('.');
+/* AIRAC-Nummer JJNN: der wievielte 28-Tage-Zyklus des Jahres an diesem Tag beginnt */
+const airac=t=>{const y=new Date(t).getUTCFullYear(); return String(y%100).padStart(2,'0')+String(Math.floor((t-Date.UTC(y,0,1))/CYCLE)+1).padStart(2,'0')};
 const stand=()=>{const s=[D.a,D.r].filter(Boolean).map(x=>x.st); return s.length?Math.min(...s):null};
 window.dfsChecks=msgs=>{
   let used=false;
@@ -108,7 +110,7 @@ window.dfsChecks=msgs=>{
     if(odd.length) msgs.push(['warn',`${o.lbl}: In deinen Flugplatzdaten steht für ${ic} „${esc(own)}“ m, die DFS-Daten nennen für Bahn ${esc(c.d)} ${c.T??'–'}/${c.L??'–'} m (TORA/LDA). Bitte auf der Sichtflugkarte prüfen.`]);
   });
   const s=stand(), t=parseEtd($('rEtd').value)??Date.now();
-  if(used&&t>=s+CYCLE) msgs.push(['warn',`DFS-Daten vom ${dt(s)} sind am Flugtag nicht mehr aktuell. Seit ${dt(s+CYCLE)} gilt ein neuer Stand.`]);
+  if(used&&t>=s+CYCLE) msgs.push(['warn',`DFS-Daten vom ${dt(s)} (AIRAC ${airac(s)}) sind am Flugtag nicht mehr aktuell. Ab ${dt(s+CYCLE)} gilt AIRAC ${airac(s+CYCLE)}.`]);
   else if(used&&t<Math.max(...[D.a,D.r].filter(Boolean).map(x=>x.st))) msgs.push(['info',`Die DFS-Daten gelten erst ab ${dt(s)}, also nach dem Flugtag.`]);
 };
 
@@ -126,7 +128,7 @@ function info(ic){
     :`<p class="note">${D.r?'Für diesen Platz stehen keine Bahnen in den DFS-Daten.':'Die Runway-Datei fehlt noch.'}</p>`)
     +(A.ph.length?`<h4>Telefon</h4>${A.ph.map(([n,l])=>`<p>${n[0]==='+'?`<a href="tel:${esc(tel(n))}">${esc(n)}</a>`:esc(n)}${l?` <span class="note">${esc(l)}</span>`:''}</p>`).join('')}`:'')
     +p('Nutzung und Beschränkungen',A.us)+p('Hinweise zur Betriebszeit',A.tm)
-    +`<p class="note">Originaltext der DFS, Stand ${dt(stand())}. Kurzfristige Änderungen stehen im NOTAM, Verfahren und Karten in der AIP.</p>`;
+    +`<p class="note">Originaltext der DFS, AIRAC ${airac(stand())} vom ${dt(stand())}. Kurzfristige Änderungen stehen im NOTAM, Verfahren und Karten in der AIP.</p>`;
 }
 function draw(){
   ['dep','dst','alt'].forEach(r=>{const ic=icao(r), A=place(ic), b=$('dfs-'+r); b.hidden=!A; if(!A) return;
@@ -134,8 +136,10 @@ function draw(){
   const s=stand(), etd=parseEtd($('rEtd').value)??Date.now(), full=!!(D.a&&D.r), old=s!=null&&etd>=s+CYCLE, mixed=full&&D.a.st!==D.r.st;
   const m=[...MSG]; if(mixed) m.push(['warn',`Die beiden Dateien haben verschiedene Stände (Plätze ${dt(D.a.st)}, Bahnen ${dt(D.r.st)}).`]);
   const slot=$(full&&!old&&!m.length&&!reading?'dfsLow':'dfsTop'); if($('dfsBox').parentNode!==slot) slot.append($('dfsBox')); $('dfsTop').hidden=slot.id!=='dfsTop';
+  const bad=old||mixed||s!=null&&etd<s; $('dfsAirac').hidden=s==null; $('dfsAirac').className='airac '+(bad?'t-warn':'t-ok');
+  put('dfsAirac',s==null?'':`DFS-Daten: AIRAC ${mixed?airac(D.a.st)+' / '+airac(D.r.st):airac(s)}${old?' · abgelaufen':mixed?' · verschiedene Stände':etd<s?` · gilt ab ${dt(s)}`:` · gültig bis ${dt(s+CYCLE-864e5)}`}`);
   put('dfsInfo',reading?'Wird gelesen …':s==null?'Dateien „AirportHeliport“ und „Runway“ (XML) laden. Sie bleiben auf diesem Gerät.':
-    `Stand ${dt(s)}, gültig bis ${dt(s+CYCLE-864e5)}${old?'. Neue Dateien „AirportHeliport“ und „Runway“ laden':''}${full?'':D.a?' · Runway-Datei fehlt noch':' · AirportHeliport-Datei fehlt noch'}<br>Quelle: DFS Deutsche Flugsicherung GmbH, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>, umgewandelt und gekürzt`);
+    `AIRAC ${airac(s)}, Stand ${dt(s)}, gültig bis ${dt(s+CYCLE-864e5)}${old?'. Neue Dateien „AirportHeliport“ und „Runway“ laden':''}${full?'':D.a?' · Runway-Datei fehlt noch':' · AirportHeliport-Datei fehlt noch'}<br>Quelle: DFS Deutsche Flugsicherung GmbH, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>, umgewandelt und gekürzt`);
   $('dfsBtn').textContent=s==null?'Dateien wählen':full?'Aktualisieren':'Datei wählen'; $('dfsBtn').disabled=reading;
   put('dfsMsgs',m.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join(''));
 }

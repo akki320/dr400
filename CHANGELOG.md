@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.2.1] – 2026-12-27
+### Neu
+- Start & Landung zeigt oben den AIRAC-Zyklus der DFS-Daten und bis wann er gilt
+
 ## [2.2.0] – 2026-12-27
 ### Neu
 - Start & Landung: amtliche Platz- und Bahndaten der DFS eingebaut (`assets/dfs-platzdaten.js`, Stand 24.12.2026, CC BY-NC 4.0); neuere AIXM-Dateien „AirportHeliport“ und „Runway“ lassen sich im Browser laden (`platzdaten.js`)
