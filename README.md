@@ -8,9 +8,11 @@ Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route�
 
 PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
 
+DFS-Platzdaten: In „Start & Landung“ die Bahn antippen (`platzdaten.js`). Der eingebaute Stand gilt 28 Tage; danach die neuen AIXM-Dateien „AirportHeliport“ und „Runway“ dort laden oder mit `tools/build-dfs.js` neu einbauen. Daten in `assets/dfs-platzdaten.js`: © DFS Deutsche Flugsicherung GmbH, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), umgewandelt und gekürzt, nur nicht kommerzielle Nutzung.
+
 Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öffnen. Die Liste liegt nur im jeweiligen Browser; zum Übertragen und Sichern als Datei speichern und auf dem anderen Gerät laden.
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `ablauf.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

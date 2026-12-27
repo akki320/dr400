@@ -7,5 +7,5 @@ html = (root / 'index.html').read_text(encoding='utf-8')
 def inline(m):
     js = (root / m.group(1)).read_text(encoding='utf-8').replace('</script', '<\\/script')
     return '<script>\n' + js + '\n</script>'
-html = re.sub(r'<script src="((?:vendor|assets)/[^"]+|(?:pdf-export|rueckflug|ablauf)\.js)"></script>', inline, html)
+html = re.sub(r'<script src="((?:vendor|assets)/[^"]+|(?:pdf-export|rueckflug|platzdaten|ablauf)\.js)"></script>', inline, html)
 pathlib.Path(sys.argv[1]).write_text(html, encoding='utf-8')

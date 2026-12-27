@@ -132,9 +132,10 @@ window.drawFlow=()=>{
   // 5 Start & Landung
   const ad=adData(N); $('depName').textContent=N?'in '+ap(N.dep):''; $('dstName').textContent=N?'in '+ap(N.dst):'';
   ['','d'].forEach((k,n)=>{const A=k?TLX.Z:TLX.D, rw=String(ad[n].v.rwy||'').match(/\b\d{3}\b/g)||[];
-    set(k+'rwyChips',rw.map(x=>`<button type="button" data-rwy="${k}rwy" data-v="${+x}" class="${+x===num(k+'rwy')?'on':''}">${x}°</button>`).join(''));
+    set(k+'rwyChips',window.dfsChips&&dfsChips(k)||rw.map(x=>`<button type="button" data-rwy="${k}rwy" data-v="${+x}" class="${+x===num(k+'rwy')?'on':''}">${x}°</button>`).join(''));
     set(k?'wxDst':'wxDep',`${f(num(k+'oat'))} °C · ${f(num(k+'qnh')).replace('.','')} hPa`);
     set(k?'wxDstS':'wxDepS',`${A.hw>=-.5?'Gegenwind':'Rückenwind'} ${f(Math.abs(A.hw))} kt · Seitenwind ${f(Math.abs(A.xw))} kt`)});
+  if(window.dfsDraw) dfsDraw();
   set('sumAd',ad.filter(a=>a.name).map(a=>ap(a.name)).join(', ')); quiet('tlMsgs');
   // Abschluss
   const warn=ST.some(s=>s.cls==='bad');

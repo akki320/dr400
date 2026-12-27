@@ -159,7 +159,8 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 .msgs:empty{display:none}.quiet{margin:0 0 16px}.rest{order:10;margin-top:16px}.rest:empty{display:none}.more>summary{cursor:pointer;color:var(--text2);font-size:13px;padding:4px}.more[open]>summary{margin-bottom:6px}.more .msg+.msg{margin-top:8px}
 #legTab:not(.full) :is(th,td):nth-child(3),#legTab:not(.full) :is(th,td):nth-child(4),#legTab:not(.full) :is(th,td):nth-child(5),#legTab:not(.full) :is(th,td):nth-child(6),#legTab:not(.full) :is(th,td):nth-child(12){display:none}
 #legTab td:not(:first-child){white-space:nowrap}
-.chips{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}.chips:empty{display:none}.chips button{appearance:none;border:0;background:var(--fill);color:var(--blue);font:inherit;font-size:13px;border-radius:99px;padding:6px 11px;cursor:pointer}.chips button.on{background:var(--blue);color:#fff}
+.dfs[hidden]{display:none}.dfs summary small{display:block;color:var(--text2);font-size:12px}#dfsLow:not(:empty){border-top:.5px solid var(--sep);margin-left:16px}#dfsLow .row{padding-left:0}.dfs h4{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--text2)}.dfs p{margin:4px 0;overflow-wrap:anywhere}.dfs a,#dfsInfo a{color:var(--blue)}#dfsMsgs:not(:empty){padding:0 16px 14px}#dfsTop[hidden]{display:none}
+.chips{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:10px;vertical-align:middle}.chips:empty{display:none}.chips button{appearance:none;border:0;background:var(--fill);color:var(--blue);font:inherit;font-size:13px;border-radius:99px;padding:6px 11px;cursor:pointer}.chips button.on{background:var(--blue);color:#fff}
 #depName,#dstName{font-weight:500}
 #finList button.row{appearance:none;border:0;background:none;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer;padding:14px 16px}#finList b{font-weight:600}#finList .no{width:28px;height:28px}
 #retFin h2{font-size:20px}.msg:has([data-act="checked"]){display:none}
@@ -397,6 +398,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <section class="page" id="p-tl">
   <h1>Start &amp; Landung</h1>
   <div class="msgs quiet" id="tlMsgs"></div>
+  <div class="list" id="dfsTop" style="margin-bottom:16px"><div id="dfsBox"><div class="row"><div class="lab">DFS-Platzdaten<small id="dfsInfo"></small></div><button class="btn sec noprint" type="button" id="dfsBtn">Dateien wählen</button><input type="file" id="dfsFiles" multiple hidden></div><div id="dfsMsgs"></div></div></div>
   <div class="grid g2">
     <div>
       <h3>Start <span id="depName"></span></h3>
@@ -407,6 +409,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="row"><div class="lab">Belag</div><select id="surfTO" aria-label="Bahnbelag"><option value="hard">Beton / Asphalt</option><option value="grass">Gras</option></select></div>
         <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="elev" value="500" step="10" aria-label="Platzhöhe Abflug"><span class="unit">ft</span></div>
         <div class="row"><div class="lab">Wetter aus Schritt 2<small id="wxDepS"></small></div><span class="val" id="wxDep"></span></div>
+        <details class="fold dfs" id="dfs-dep" hidden><summary><span class="lab" id="dfsN-dep"></span></summary><div class="in" id="dfsI-dep"></div></details>
         <details class="fold"><summary><span class="lab">Rechenweg</span></summary><div class="in"><table class="steps" id="toSteps"></table></div></details>
       </div>
     </div>
@@ -419,14 +422,17 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="row"><div class="lab">Bremsen</div><select id="brk" aria-label="Bremsen"><option value="brk">mäßig, Beton oder Gras</option><option value="nobrk">ohne, Gras</option></select></div>
         <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="delev" value="500" step="10" aria-label="Platzhöhe Ziel"><span class="unit">ft</span></div>
         <div class="row"><div class="lab">Wetter aus Schritt 2<small id="wxDstS"></small></div><span class="val" id="wxDst"></span></div>
+        <details class="fold dfs" id="dfs-dst" hidden><summary><span class="lab" id="dfsN-dst"></span></summary><div class="in" id="dfsI-dst"></div></details>
         <details class="fold"><summary><span class="lab">Rechenweg</span></summary><div class="in"><table class="steps" id="ldSteps"></table></div></details>
       </div>
     </div>
   </div>
   <div class="list" style="margin-top:16px">
+    <details class="fold dfs" id="dfs-alt" hidden><summary><span class="lab" id="dfsN-alt"></span></summary><div class="in" id="dfsI-alt"></div></details>
     <details class="fold"><summary><span class="lab">Flugplatzdaten aus der AIP</span><span class="val" id="sumAd"></span></summary><div class="in"><div style="overflow-x:auto"><table id="adTab"></table></div>
       <p class="note">Bahn, Länge, Strecke, Belag und Beschränkungen merkt sich das Dashboard je Flugplatz und schreibt sie ins PDF. Bitte vor jedem Flug mit der aktuellen AIP abgleichen. Temperatur und Wind gelten nur für diesen Flug.</p></div></details>
     <details class="fold"><summary><span class="lab">Druckhöhe, Dichtehöhe, Windanteile</span></summary><div class="in"><div class="kv" id="atmo"></div></div></details>
+    <div id="dfsLow"></div>
   </div>
 </section>
 
@@ -860,6 +866,7 @@ function calcTL(){
   else if(to15>num('avail')) msgs.push(['bad',`Startstrecke über 15 m (${f(to15)} m) länger als die verfügbare Strecke (${f(num('avail'))} m).`]);
   if(leer('dlda')) msgs.push(['bad','Verfügbare Landestrecke (LDA) fehlt.']);
   else if(ld15>num('dlda')) msgs.push(['bad',`Landestrecke aus 15 m (${f(ld15)} m) länger als die verfügbare Strecke (${f(num('dlda'))} m).`]);
+  if(window.dfsChecks) dfsChecks(msgs);
   TLX={D,Z,to:tS,ld:lS,wfD,wfZ,sf,grass,nobrk:lc>0,tom,lm,msgs};
   $('tlMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 }
@@ -1128,6 +1135,7 @@ async function importFiles(fl){
   for(const file of fl){
     try{
       const pdf=/\.pdf$/i.test(file.name)||file.type==='application/pdf', txt=pdf?'':await file.text();
+      if(window.isAixm&&isAixm(txt)){const m=await dfsImport([{name:file.name,text:async()=>txt}]); IMPLOG.push(...(m.length?m:[['ok',`DFS-Platzdaten gelesen: ${esc(file.name)}. Sie stehen im Schritt „Start & Landung“.`]])); continue}
       if(isFlightplan(txt)){fp=parseFlightplan(txt);
         IMPLOG.push(['ok',`SkyDemon-Flugplan „${esc(fp.name)}“ gelesen: ${fp.di+1} Punkte${fp.alts?' und Ausweichplatz':''}.`]); if(fp.alts>1) IMPLOG.push(['info',`Der Flugplan enthält ${fp.alts} Ausweichplätze, übernommen wird der erste.`])}
       else if(/\.gpx$/i.test(file.name)||!pdf&&/xml|gpx/.test(file.type)){gpx=parseGPX(txt);
@@ -1141,7 +1149,7 @@ async function importFiles(fl){
   if(gpx&&!fp&&ROUTE&&ROUTE.src==='SkyDemon-Flugplan'&&!(ROUTE.ret&&ROUTE.ret.abgeleitet)&&gpx.wps.length>ROUTE.di&&ROUTE.wps.slice(0,ROUTE.di+1).every((w,i)=>samePt(w,gpx.wps[i]))){
     const {name,wps,di,src,kind,creator,load}=ROUTE; fp={name,wps:[...wps],di,src,kind,creator,load}}
   if(fp){fp=enrichPlan(fp,gpx); delete fp.alts;
-    if(!gpx&&!plog&&(fp.wps.slice(0,fp.di+1).some(w=>!w.name&&!w.icao)||fp.wps[0].eleFt==null||fp.wps[fp.di].eleFt==null)) IMPLOG.push(['info','SkyDemon speichert im Flugplan keine Wegpunktnamen und Platzhöhen. Beides kommt dazu, sobald du auch die GPX-Datei oder den PLOG lädst.'])}
+    if(!gpx&&!plog&&(fp.wps.slice(0,fp.di+1).some(w=>!w.name&&!w.icao)||[fp.wps[0],fp.wps[fp.di]].some(w=>w.eleFt==null&&!(window.dfsElev&&dfsElev(w.icao)!=null)))) IMPLOG.push(['info','SkyDemon speichert im Flugplan keine Wegpunktnamen und Platzhöhen. Beides kommt dazu, sobald du auch die GPX-Datei oder den PLOG lädst.'])}
   applyImport(fp||gpx,plog);
 }
 function applyImport(gpx,plog){
@@ -1215,7 +1223,8 @@ function calcRoute(){
   const effHw=tMin>0?mainRows.reduce((s,r)=>s+r.tas*r.min,0)/tMin-tot/(tMin/60):0;
   RT={rows,exact,di,tot,tMin,fuel,effHw,etd,eta:etd!=null?etd+tMin*60000:null,aTot,aMin,aFuel};
   const dep=W?W[0]:null, dst=W?W[di]:null, altAp=W&&di<W.length-1?W[W.length-1]:null;
-  const depEl=P&&P.depElev!=null?P.depElev:dep&&dep.eleFt, dstEl=P&&P.dstElev!=null?P.dstElev:dst&&dst.eleFt;
+  const dfsEl=w=>w&&w.icao&&window.dfsElev?dfsElev(w.icao):null; // Platzhöhe: PLOG, Route, sonst DFS-Daten
+  const depEl=(P&&P.depElev!=null?P.depElev:dep&&dep.eleFt)??dfsEl(dep), dstEl=(P&&P.dstElev!=null?P.dstElev:dst&&dst.eleFt)??dfsEl(dst);
   if(altAp) msgs.push(['info',`Ausweichplatz erkannt: ${[altAp.icao,altAp.name].filter(Boolean).join(' ')} (${f(aTot)} NM nach dem Ziel). Ziel für Strecke, Zeit, Landung und Sonnenuntergang ist ${[dst.icao,dst.name].filter(Boolean).join(' ')}.`]);
   if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und Route (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
   if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG ist kein Wind gesetzt (000/00). Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
@@ -1355,7 +1364,8 @@ function adData(N){ // je Flugplatz: eigene Eingabe, sonst Vorschlag aus dem Das
   return [['dep',N&&N.dep||'',{str:$('avail').value.trim()?`${num('avail')}/–`:'',elev:$('elev').value.trim(),temp:String(num('oat')),wind:wsp('wdir','wspd'),surf:$('surfTO').value==='grass'?'Gras':''}],
     ['dst',N&&N.dst||'',{str:$('dlda').value.trim()?`–/${num('dlda')}`:'',elev:$('delev').value.trim(),temp:String(num('doat')),wind:wsp('dwdir','dwspd'),surf:$('brk').value==='nobrk'?'Gras':''}],
     ['alt',N&&N.alt?N.alt.name:'',{elev:P&&P.altElev!=null&&N&&N.alt?String(P.altElev):''}]].map(([role,name,auto])=>{
-      const key=icaoOf(name)||role, own={...(BR.ad[key]||{}),...(BR.day[role]||{})}; const v={}; AD_COLS.forEach(c=>v[c[0]]=own[c[0]]||auto[c[0]]||''); return {role,name,key,auto,own,v}});
+      const key=icaoOf(name)||role, own={...(BR.ad[key]||{}),...(BR.day[role]||{})}, dfs=window.dfsAuto?dfsAuto(key,role):{}; if(own.ap&&own.ap!==key) delete own.id; // Piste gehört zu einem anderen Platz
+      auto={...dfs,...Object.fromEntries(Object.entries(auto).filter(x=>x[1])),...(dfs.surf?{surf:dfs.surf}:{})}; const v={}; AD_COLS.forEach(c=>v[c[0]]=own[c[0]]||auto[c[0]]||''); return {role,name,key,auto,own,v}});
 }
 function briefData(){
   const N=navlog(), P=ROUTE&&ROUTE.plog, etd=parseEtd($('rEtd').value);
@@ -1563,11 +1573,13 @@ function loadOne(o){
 
 /* ======================= VERSIONSHISTORIE ======================= */
 const DATA_STAND=[
+  ['Platz- und Bahndaten','eingebaut: 24.12.2026','DFS Deutsche Flugsicherung GmbH, AirportHeliport und Runway, CC BY-NC 4.0, umgewandelt und gekürzt'],
   ['Leermasse / Schwerpunkt','635,85 kg · 0,316 m · 201,053 mkg','Rüstbericht Porta Air Service, Auftrag 41961, 20.10.2021; Eintrag FHB S. 4.1 vom 10.09.2026'],
   ['Basis-Wägung','638,9 kg','Wägebericht vom 24.04.2020'],
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.2.0',d:'27.12.2026',items:['Start & Landung: amtliche Platz- und Bahndaten der DFS sind eingebaut (Stand 24.12.2026). Die Bahn wird angetippt; Richtung, TORA oder LDA und Belag trägt das Dashboard ein. Neuere Dateien lassen sich laden.','Je Flugplatz auch für den Ausweichplatz: alle Bahnen, Telefonnummern, Beschränkungen und Hinweise zur Betriebszeit. Fehlende Platzhöhen kommen ebenfalls aus den DFS-Daten.','Hinweis, wenn eine eingetragene Strecke länger ist als in den DFS-Daten, eigene Angaben abweichen oder der Datenstand am Flugtag abgelaufen ist.']},
   {v:'2.1.0',d:'27.12.2026',items:['Route: SkyDemon-Flugpläne (.flightplan) lassen sich direkt laden, mit Strecke, Höhen und Ausweichplatz. Flugplätze werden über ihre Lage erkannt; Namen der übrigen Wegpunkte kommen aus GPX oder PLOG.','Beladung und Tankinhalte aus dem SkyDemon-Flugplan lassen sich mit einem Knopfdruck übernehmen.','Fehlt die Platzhöhe, bleibt das Feld leer und „Start & Landung“ weist darauf hin, statt mit der Höhe des vorigen Platzes zu rechnen.']},
   {v:'2.0.1',d:'26.12.2026',items:['Seite „Pläne“: „Zurück zum Flug“ führt wieder zum zuletzt geöffneten Schritt.']},
   {v:'2.0.0',d:'26.12.2026',items:['Neuer Aufbau in Schritten: Route, Wetter & NOTAM, Kraftstoff, Beladung, Start & Landung, Abschluss. Ein Schritt gilt erst nach „Geprüft“ als erledigt und wird wieder offen, wenn sich seine Werte ändern.','Limits, Handbuch-Tabellen, Vorgaben, Quellen und Versionen stehen unter „Nachschlagen“. Die Berechnungen sind unverändert.']},
@@ -1608,6 +1620,8 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="pdf-export.js"></script>
 <script src="assets/flugplaetze.js"></script>
 <script src="rueckflug.js"></script>
+<script src="assets/dfs-platzdaten.js"></script>
+<script src="platzdaten.js"></script>
 <script src="ablauf.js"></script>
 </body>
 </html>

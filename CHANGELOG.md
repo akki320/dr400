@@ -5,6 +5,14 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.2.0] – 2026-12-27
+### Neu
+- Start & Landung: amtliche Platz- und Bahndaten der DFS eingebaut (`assets/dfs-platzdaten.js`, Stand 24.12.2026, CC BY-NC 4.0); neuere AIXM-Dateien „AirportHeliport“ und „Runway“ lassen sich im Browser laden (`platzdaten.js`)
+- Bahn antippen trägt Richtung, TORA oder LDA und Belag ein; fehlt eine Strecke in den Daten, bleibt das Feld leer
+- Je Flugplatz, auch für den Ausweichplatz: Bahnen, Telefonnummern, Beschränkungen und Hinweise zur Betriebszeit
+- Fehlende Platzhöhen, Bahnmaße und Belag kommen aus den DFS-Daten; eigene Einträge in den Flugplatzdaten gehen vor
+- Hinweise bei zu lang eingetragener Strecke, abweichender eigener Angabe, geschlossenem Platz und abgelaufenem Datenstand
+
 ## [2.1.0] – 2026-12-27
 ### Neu
 - Route: Import von SkyDemon-Flugplänen (`.flightplan`) mit Strecke, Höhen und Ausweichplatz. Flugplätze werden über ihre Lage erkannt; Namen der übrigen Wegpunkte und Platzhöhen kommen aus GPX oder PLOG, auch nachträglich
