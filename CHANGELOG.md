@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.4.1] – 2026-12-27
+### Behoben
+- Route: PLOGs ohne Spalte „TAS“ werden erkannt. SkyDemon lässt die Spalte weg, wenn die Eigengeschwindigkeit auf allen Teilstrecken gleich ist, und schreibt sie einmal unter die Tabelle („Speeds are 138 kt TAS.“)
+
 ## [2.4.0] – 2026-12-27
 ### Neu
 - Startseite mit den Kernfunktionen (sechs Schritte, Pläne, Nachschlagen). Sie erscheint bei jedem neuen Besuch und führt eine angefangene Planung beim ersten nicht geprüften Schritt weiter; beim Neuladen bleibt die geöffnete Seite stehen
