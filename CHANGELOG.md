@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.8.1] – 2026-12-28
+### Behoben
+- Nach einem Update konnte der Browser bis zu etwa 10 Minuten alte Skripte mit der neuen Seite mischen; dadurch fehlte das Eingabefeld für den DWD-Höhenwind. Skripte tragen jetzt die Version in der Adresse (`?v=`), und `sw.js` prüft eigene Dateien immer beim Server. `tools/build-standalone.py` bricht ab, wenn die Versionen nicht zusammenpassen
+
 ## [2.8.0] – 2026-12-28
 ### Neu
 - Route: Höhenwind „aus DWD-Bericht“. Eingefügt wird der Windabschnitt der Flugwetterübersicht oder der Segelflugvorhersage (km/h wird umgerechnet), auch mehrere GAFOR-Gebiete nacheinander (`hoehenwind.js`)

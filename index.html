@@ -636,8 +636,8 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="rechenweg.js"></script>
-<script src="hoehenwind.js"></script>
+<script src="rechenweg.js?v=2.8.1"></script>
+<script src="hoehenwind.js?v=2.8.1"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -1753,6 +1753,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.8.1',d:'28.12.2026',items:['Nach einem Update passen alle Teile des Dashboards sofort zusammen. Bisher konnte der Browser einige Minuten lang alte Dateien weiterverwenden; dadurch fehlte zum Beispiel das Eingabefeld für den DWD-Höhenwind.']},
   {v:'2.8.0',d:'28.12.2026',items:['Route: Höhenwind aus dem DWD-Bericht. Unter „Höhenwind“ den Windabschnitt der Flugwetterübersicht oder der Segelflugvorhersage einfügen, auch mehrere GAFOR-Gebiete. Je Teilstrecke gilt der Wind in der geplanten Höhe zur nächstliegenden Uhrzeit.','Das GAFOR-Gebiet je Teilstrecke wählst du selbst. Fehlen im Text Datum, Uhrzeit oder Einheit, weist das Dashboard darauf hin.']},
   {v:'2.7.2',d:'28.12.2026',items:['PLOG-Import richtet sich jetzt nach der Kopfzeile der Tabelle. Zusätzliche, fehlende oder umgestellte Spalten (zum Beispiel missweisender Kurs, FuelR und FuelM) stören nicht mehr; Fehlendes rechnet das Dashboard selbst.','Wird eine PLOG-Tabelle nicht erkannt, nennt die Meldung den Grund und den Weg ohne PLOG.','Route ohne PLOG: Ein Hinweis erinnert daran, dass Höhenwind, Mindesthöhen und Frequenzen fehlen. Bisher wurde stillschweigend mit Windstille gerechnet.']},
   {v:'2.7.1',d:'28.12.2026',items:['Abgleich: Ein offenes Dashboard holt Änderungen von anderen Geräten jetzt von selbst, nach höchstens etwa 15 Sekunden. Nach einem Verbindungsfehler versucht es der Abgleich selbst erneut.','Unter „Pläne“ steht, wenn die aktuelle Planung noch nicht gespeichert ist und deshalb nur auf diesem Gerät liegt.']},
@@ -1792,7 +1793,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
   if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
   if('taxi' in o&&o._vorgaben!=='1.3.1'){if(+o.taxi===5)o.taxi='3';if(+o.climbAdd===3)o.climbAdd='7'} // Vorgaben bis v1.3.0 einmalig ersetzen
   IDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=o[i];else e.value=o[i]}})}catch(e){}}
-function all(){drawEtd();calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();if(window.drawReturn)drawReturn();drawMetar('');drawMetar('d');drawBrief();save();drawPlans()}
+function all(){drawEtd();calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').checked){$('burn').value=FUEL.burn;calcWB();calcFuel()}calcTL();calcRoute();if(window.drawReturn)drawReturn();if(window.drawDwd&&window.legGroups)drawDwd();drawMetar('');drawMetar('d');drawBrief();save();drawPlans()}
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
@@ -1801,18 +1802,18 @@ $('exam').checked=localStorage.getItem(EXAM_KEY)==='1'; $('exam').addEventListen
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/pdf-lib.min.js"></script>
-<script src="assets/lba-formular.js"></script>
-<script src="pdf-export.js"></script>
-<script src="assets/flugplaetze.js"></script>
-<script src="rueckflug.js"></script>
-<script src="assets/dfs-platzdaten.js"></script>
-<script src="platzdaten.js"></script>
-<script src="abschnitte.js"></script>
-<script src="ablauf.js"></script>
-<script src="abgleich.js"></script>
-<script src="vendor/firebase.min.js"></script>
-<script src="firebase/config.js"></script>
-<script src="konto.js"></script>
+<script src="vendor/pdf-lib.min.js?v=2.8.1"></script>
+<script src="assets/lba-formular.js?v=2.8.1"></script>
+<script src="pdf-export.js?v=2.8.1"></script>
+<script src="assets/flugplaetze.js?v=2.8.1"></script>
+<script src="rueckflug.js?v=2.8.1"></script>
+<script src="assets/dfs-platzdaten.js?v=2.8.1"></script>
+<script src="platzdaten.js?v=2.8.1"></script>
+<script src="abschnitte.js?v=2.8.1"></script>
+<script src="ablauf.js?v=2.8.1"></script>
+<script src="abgleich.js?v=2.8.1"></script>
+<script src="vendor/firebase.min.js?v=2.8.1"></script>
+<script src="firebase/config.js?v=2.8.1"></script>
+<script src="konto.js?v=2.8.1"></script>
 </body>
 </html>

@@ -4,8 +4,12 @@ Aufruf: python3 tools/build-standalone.py ZIEL.html"""
 import re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 html = (root / 'index.html').read_text(encoding='utf-8')
+version = re.search(r"\{v:'([\d.]+)'", html).group(1)
+stale = re.findall(r'<script src="[^"?]+\?v=([^"]*)"', html) + re.findall(r"efmd-v([\d.]+)", (root / 'sw.js').read_text(encoding='utf-8'))
+if any(v != version for v in stale) or re.search(r'<script src="[^"?]+"', html):
+    sys.exit(f'Version {version}: ?v= der Skripte in index.html oder CACHE in sw.js passt nicht')
 def inline(m):
     js = (root / m.group(1)).read_text(encoding='utf-8').replace('</script', '<\\/script')
     return '<script>\n' + js + '\n</script>'
-html = re.sub(r'<script src="((?:vendor|assets|firebase)/[^"]+|(?:rechenweg|hoehenwind|pdf-export|rueckflug|platzdaten|abschnitte|ablauf|abgleich|konto)\.js)"></script>', inline, html)
+html = re.sub(r'<script src="((?:vendor|assets|firebase)/[^"?]+|(?:rechenweg|hoehenwind|pdf-export|rueckflug|platzdaten|abschnitte|ablauf|abgleich|konto)\.js)(?:\?v=[^"]*)?"></script>', inline, html)
 pathlib.Path(sys.argv[1]).write_text(html, encoding='utf-8')
