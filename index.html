@@ -494,6 +494,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
       <div class="list" style="margin-top:12px">
         <div class="row"><div class="lab">Bahnrichtung<div class="chips" id="rwyChips"></div></div><input type="number" id="rwy" value="270" min="0" max="360" step="1" aria-label="Bahnrichtung Start"><span class="unit">°</span></div>
         <div class="row"><div class="lab">Verfügbare Startstrecke</div><input type="number" id="avail" value="800" step="10" aria-label="Verfügbare Startstrecke"><span class="unit">m</span></div>
+        <div class="row" id="exTORow" hidden><div class="lab">Tabellenmasse<small>Prüfungsmodus, FHB 5.2</small></div><select id="exTO" aria-label="Tabellenmasse Start"><option value="">automatisch</option><option value="900">900 kg</option><option value="1100">1100 kg</option></select></div>
         <div class="row"><div class="lab">Belag</div><select id="surfTO" aria-label="Bahnbelag"><option value="hard">Beton / Asphalt</option><option value="grass">Gras</option></select></div>
         <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="elev" value="500" step="10" aria-label="Platzhöhe Abflug"><span class="unit">ft</span></div>
         <div class="row"><div class="lab">Wetter aus Schritt 2<small id="wxDepS"></small></div><span class="val" id="wxDep"></span></div>
@@ -507,6 +508,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
       <div class="list" style="margin-top:12px">
         <div class="row"><div class="lab">Bahnrichtung<div class="chips" id="drwyChips"></div></div><input type="number" id="drwy" value="270" min="0" max="360" step="1" aria-label="Bahnrichtung Landung"><span class="unit">°</span></div>
         <div class="row"><div class="lab">Verfügbare Landestrecke</div><input type="number" id="dlda" value="800" step="10" aria-label="Verfügbare Landestrecke"><span class="unit">m</span></div>
+        <div class="row" id="exLDRow" hidden><div class="lab">Tabellenmasse<small>Prüfungsmodus, FHB 5.5</small></div><select id="exLD" aria-label="Tabellenmasse Landung"><option value="">automatisch</option><option value="845">845 kg</option><option value="1045">1045 kg</option></select></div>
         <div class="row"><div class="lab">Bremsen</div><select id="brk" aria-label="Bremsen"><option value="brk">mäßig, Beton oder Gras</option><option value="nobrk">ohne, Gras</option></select></div>
         <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="delev" value="500" step="10" aria-label="Platzhöhe Ziel"><span class="unit">ft</span></div>
         <div class="row"><div class="lab">Wetter aus Schritt 2<small id="wxDstS"></small></div><span class="val" id="wxDst"></span></div>
@@ -611,7 +613,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="msg info"><div><b>Nicht ausfliegbarer Kraftstoff</b> ist im FHB nicht angegeben, ebenso wenig, ob er in der Leermasse enthalten ist.</div></div>
         <div class="msg info"><div><b>Rückenwind, Bahnneigung, nasse Bahn:</b> Das FHB enthält dafür keine Korrekturen. Das Dashboard rechnet Rückenwind nicht ein und warnt nur.</div></div>
         <div class="msg info"><div><b>Tabellen-Interpolation</b> (normaler Modus) ist linear in Druckhöhe, Temperatur und Masse. Unterhalb der kleinsten Tabellenmasse werden die Werte der kleinsten Masse verwendet (konservativ). Außerhalb des Bereichs warnt das Dashboard.</div></div>
-        <div class="msg info"><div><b>Prüfungsmodus</b> (Schritt Start &amp; Landung): keine Interpolation. Bei Masse, Höhe und Temperatur gilt der nächstgelegene Tabellenwert, beim Gegenwind die nächstniedrigere Stufe. Der Tabellenwert kann deshalb kürzer sein als die tatsächlich nötige Strecke; dann steht eine Warnung dabei. Druckhöhe, Standardtemperatur und Windanteil werden weiter berechnet, dafür enthält das FHB keine Angaben. Die vordere Schwerpunktgrenze verläuft laut FHB 2.2 linear und bleibt deshalb berechnet.</div></div>
+        <div class="msg info"><div><b>Prüfungsmodus</b> (Schritt Start &amp; Landung): keine Interpolation. Bei Masse, Höhe und Temperatur gilt der nächstgelegene Tabellenwert (die Tabellenmasse lässt sich von Hand wählen), beim Gegenwind die nächstniedrigere Stufe. Der Tabellenwert kann deshalb kürzer sein als die tatsächlich nötige Strecke; dann steht eine Warnung dabei. Druckhöhe, Standardtemperatur und Windanteil werden weiter berechnet, dafür enthält das FHB keine Angaben. Die vordere Schwerpunktgrenze verläuft laut FHB 2.2 linear und bleibt deshalb berechnet.</div></div>
         <div class="msg info"><div><b>SkyDemon-Import.</b> Route und PLOG stammen aus SkyDemon und werden nur ausgelesen. Kurse rechnet das Dashboard selbst (Großkreis-Anfangskurs), die Missweisung wird aus dem PLOG abgeleitet oder ist von Hand einzutragen. Der PDF-Import lädt pdf.js aus dem Internet (cdnjs).</div></div>
         <div class="msg info"><div><b>Stand des Handbuchs.</b> Die Seiten stammen aus 1972–1977. Für die Flugdurchführung gilt das aktuell gültige, an Bord mitgeführte Flughandbuch.</div></div>
       </div>
@@ -636,9 +638,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="rechenweg.js?v=2.9.1"></script>
-<script src="hoehenwind.js?v=2.9.1"></script>
-<script src="taf.js?v=2.9.1"></script>
+<script src="rechenweg.js?v=2.10.0"></script>
+<script src="hoehenwind.js?v=2.10.0"></script>
+<script src="taf.js?v=2.10.0"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -965,20 +967,21 @@ function calcTL(){
   const lc=$('brk').value==='brk'?0:2;
   const leer=id=>$(id).value.trim()==='';
   const mT=examOn()?tom:Math.min(tom,1100), mL=examOn()?lm:Math.min(lm,1045); // Prüfungsmodus: über der Tabellenmasse gibt es keinen Wert
+  examPick(tom,lm);
   const tS=tlSteps(TO,mT,D,grass,wfD,sf), lS=tlSteps(LD,mL,Z,lc>0,wfZ,sf), [toRoll,to15]=tS.exact, [ldRoll,ld15]=lS.exact;
   if(examOn()){
     [['Start',tS.cell],['Landung',lS.cell]].forEach(([l,c])=>{if(c.err) msgs.push(['bad',`${l}: Kein Handbuchwert. ${c.err}.`])});
     [['Start',tS,'avail'],['Landung',lS,'dlda']].forEach(([l,o,id])=>{ if(!o.lin||!o.short) return; const [,t]=o.exact, [,i]=o.lin, a=num(id);
       if(!leer(id)&&t<=a&&i>a) msgs.push(['bad',`${l}: Der Tabellenwert (${f(t)} m) passt, interpoliert sind es aber ${f(i)} m, länger als die verfügbare Strecke (${f(a)} m).`]);
       else msgs.push(['warn',`${l}: Der Tabellenwert ist kürzer als der interpolierte (${shortTxt(o)}). Für die Flugentscheidung zählt der längere Wert.`])});
-    msgs.push(['info','Prüfungsmodus: Strecken und Windfaktoren stehen so in den Tabellen FHB 5.2 und 5.5. Bei Masse, Höhe und Temperatur gilt der nächstgelegene Tabellenwert, beim Gegenwind die nächstniedrigere Stufe.']);
+    msgs.push(['info','Prüfungsmodus: Strecken und Windfaktoren stehen so in den Tabellen FHB 5.2 und 5.5. Bei Masse, Höhe und Temperatur gilt der nächstgelegene Tabellenwert (die Tabellenmasse lässt sich von Hand wählen), beim Gegenwind die nächstniedrigere Stufe.']);
   }
   const card=(d15,roll,m,lbl,avail,wf,miss,o,src)=>{const c=o.cell; const ok=d15<=avail, lk=!ok||!o.lin||o.lin[1]<=avail, rok=roll<=avail; return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
      <div><div class="note">über 15 m Hindernis</div><div class="big">${f(d15)}<small> m</small></div></div>
      <div><div class="note">Rollstrecke</div><div class="big" style="font-size:30px">${f(roll)}<small> m</small></div></div>
      <div style="margin-left:auto;text-align:right"><div class="note">${lbl}</div><div style="font-weight:600">${f(m,1)} kg</div></div></div>
      <div class="bar"><i style="width:${Math.min(100,d15/Math.max(avail,1)*100)}%;background:${ok&&lk?'var(--green)':rok?'var(--orange)':'var(--red)'}"></i></div>
-     <div class="note" style="margin-top:6px">${c&&c.err?'Kein Handbuchwert':miss?'Verfügbare Strecke fehlt':!lk?`Tabellenwert passt zu ${f(avail)} m, der interpolierte nicht`:ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>${c&&!c.err?`<div class="note"><b>Tabellenzeile ${c.m} kg, ${f(c.h)} ft, ${c.t>0?'+':'−'}${Math.abs(c.t)} °C</b> <span class="src">FHB ${src}</span></div><div class="note${o.short?' t-warn':''}">Zum Vergleich interpoliert: ${f(o.lin[1])} m, Rollstrecke ${f(o.lin[0])} m${o.short?`. Tabellenwert kürzer: ${shortTxt(o)}.`:''}</div>`:''}`};
+     <div class="note" style="margin-top:6px">${c&&c.err?'Kein Handbuchwert':miss?'Verfügbare Strecke fehlt':!lk?`Tabellenwert passt zu ${f(avail)} m, der interpolierte nicht`:ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>${c&&!c.err?`<div class="note"><b>Tabellenzeile ${c.m} kg${c.hand?' (von Hand gewählt)':''}, ${f(c.h)} ft, ${c.t>0?'+':'−'}${Math.abs(c.t)} °C</b> <span class="src">FHB ${src}</span></div><div class="note${o.short?' t-warn':''}">Zum Vergleich interpoliert: ${f(o.lin[1])} m, Rollstrecke ${f(o.lin[0])} m${o.short?`. Tabellenwert kürzer: ${shortTxt(o)}.`:''}</div>`:''}`};
   $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton',num('avail'),wfD,leer('avail'),tS,'5.2');
   $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst',num('dlda'),wfZ,leer('dlda'),lS,'5.5');
   RW.draw('toSteps','to',TO,mT,D,grass,wfD,sf,tS); RW.draw('ldSteps','ld',LD,mL,Z,lc>0,wfZ,sf,lS);
@@ -1709,6 +1712,7 @@ function savePlan(asNew,name=''){
   drawPlans();
 }
 function showPlan(plan,id){ // Plan in die Eingaben übernehmen; Fehler erscheinen auf der Seite „Pläne“
+  examReset();
   try{applyPlan(plan)}catch(e){PLMSG=[['bad',esc(e.message)]]; drawPlans(); return false}
   setCur(id); PLMSG=[...BRMSG];
   if(String(plan.gespeichert||'').slice(0,10)!==new Date().toISOString().slice(0,10)) PLMSG.push(['warn','Wetter, NOTAM, Beladung und Kraftstoff sind auf dem Stand von damals. Vor dem Flug bitte aktualisieren.']);
@@ -1771,7 +1775,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
-  {v:'2.9.1',d:'28.12.2026',items:['Prüfungsmodus: Auch bei der Masse gilt jetzt der nächstgelegene Tabellenwert, wie bei Höhe und Temperatur. Bei der Landung gilt also unter 945 kg die Spalte für 845 kg, beim Start unter 1000 kg die für 900 kg. Ist der Tabellenwert kürzer als der interpolierte, steht wie bisher eine Warnung dabei.']},
+  {v:'2.10.0',d:'28.12.2026',items:['Prüfungsmodus: Auch bei der Masse gilt jetzt der nächstgelegene Tabellenwert, wie bei Höhe und Temperatur. Bei der Landung gilt also unter 945 kg die Spalte für 845 kg, beim Start unter 1000 kg die für 900 kg. Ist der Tabellenwert kürzer als der interpolierte, steht wie bisher eine Warnung dabei.','Prüfungsmodus: Die Tabellenmasse lässt sich für Start und Landung auch selbst wählen. Die Auswahl gilt nur für den aktuellen Flug.']},
   {v:'2.9.0',d:'28.12.2026',items:['Wetter: Das Feld erkennt jetzt auch TAF, einzeln oder zusammen mit dem METAR. Angezeigt wird, was zur geplanten Abflug- oder Ankunftszeit gilt, dazu Übergänge und zeitweise Änderungen (BECMG, TEMPO, PROB, FM).','Der vorhergesagte Wind lässt sich mit einem Knopf für Start & Landung einsetzen. Seitenwind über 15 kt und Rückenwind aus dem TAF, auch aus Böen und zeitweisen Gruppen, werden dort gemeldet.','Hinweise bei Gewitter, gefrierendem Niederschlag, Sicht unter 5 km, Hauptwolkenuntergrenze unter 1500 ft und wenn der TAF zur Flugzeit nicht gilt.']},
   {v:'2.8.1',d:'28.12.2026',items:['Nach einem Update passen alle Teile des Dashboards sofort zusammen. Bisher konnte der Browser einige Minuten lang alte Dateien weiterverwenden; dadurch fehlte zum Beispiel das Eingabefeld für den DWD-Höhenwind.']},
   {v:'2.8.0',d:'28.12.2026',items:['Route: Höhenwind aus dem DWD-Bericht. Unter „Höhenwind“ den Windabschnitt der Flugwetterübersicht oder der Segelflugvorhersage einfügen, auch mehrere GAFOR-Gebiete. Je Teilstrecke gilt der Wind in der geplanten Höhe zur nächstliegenden Uhrzeit.','Das GAFOR-Gebiet je Teilstrecke wählst du selbst. Fehlen im Text Datum, Uhrzeit oder Einheit, weist das Dashboard darauf hin.']},
@@ -1819,21 +1823,22 @@ $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
 $('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');localStorage.removeItem('efmd_cur');localStorage.removeItem('efmd_done');location.reload()};
 $('exam').checked=localStorage.getItem(EXAM_KEY)==='1'; $('exam').addEventListener('change',()=>{localStorage.setItem(EXAM_KEY,$('exam').checked?'1':'0'); all()});
+examLoad();
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/pdf-lib.min.js?v=2.9.1"></script>
-<script src="assets/lba-formular.js?v=2.9.1"></script>
-<script src="pdf-export.js?v=2.9.1"></script>
-<script src="assets/flugplaetze.js?v=2.9.1"></script>
-<script src="rueckflug.js?v=2.9.1"></script>
-<script src="assets/dfs-platzdaten.js?v=2.9.1"></script>
-<script src="platzdaten.js?v=2.9.1"></script>
-<script src="abschnitte.js?v=2.9.1"></script>
-<script src="ablauf.js?v=2.9.1"></script>
-<script src="abgleich.js?v=2.9.1"></script>
-<script src="vendor/firebase.min.js?v=2.9.1"></script>
-<script src="firebase/config.js?v=2.9.1"></script>
-<script src="konto.js?v=2.9.1"></script>
+<script src="vendor/pdf-lib.min.js?v=2.10.0"></script>
+<script src="assets/lba-formular.js?v=2.10.0"></script>
+<script src="pdf-export.js?v=2.10.0"></script>
+<script src="assets/flugplaetze.js?v=2.10.0"></script>
+<script src="rueckflug.js?v=2.10.0"></script>
+<script src="assets/dfs-platzdaten.js?v=2.10.0"></script>
+<script src="platzdaten.js?v=2.10.0"></script>
+<script src="abschnitte.js?v=2.10.0"></script>
+<script src="ablauf.js?v=2.10.0"></script>
+<script src="abgleich.js?v=2.10.0"></script>
+<script src="vendor/firebase.min.js?v=2.10.0"></script>
+<script src="firebase/config.js?v=2.10.0"></script>
+<script src="konto.js?v=2.10.0"></script>
 </body>
 </html>

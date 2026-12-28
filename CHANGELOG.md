@@ -5,7 +5,9 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
-## [2.9.1] – 2026-12-28
+## [2.10.0] – 2026-12-28
+### Neu
+- Prüfungsmodus: Tabellenmasse für Start (900/1100 kg) und Landung (845/1045 kg) von Hand wählbar, Vorgabe „automatisch“. Die Auswahl steht am Ergebnis und im PDF; „Neuer Flug“ und das Öffnen eines Plans setzen sie zurück
 ### Geändert
 - Prüfungsmodus: Auch bei der Masse gilt jetzt der nächstgelegene Tabellenwert, wie bei Höhe und Temperatur. Bei der Landung gilt also unter 945 kg die Spalte für 845 kg, beim Start unter 1000 kg die für 900 kg. Ist der Tabellenwert kürzer als der interpolierte, steht wie bisher eine Warnung dabei.
 

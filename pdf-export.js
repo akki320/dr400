@@ -5,7 +5,7 @@
 const S=72/110, PH=595.2756, PW=841.8898;
 const de=(v,n=1)=>v==null||!isFinite(v)?'':v.toFixed(n).replace('.',',');
 const th=v=>v==null||!isFinite(v)?'':String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const nz=v=>isFinite(v)?String(v):'–', zeile=c=>c.err?'kein Handbuchwert':`Tab. ${c.m} kg, ${th(c.h)} ft, ${c.t>0?'+':''}${c.t} °C`;
+const nz=v=>isFinite(v)?String(v):'–', zeile=c=>c.err?'kein Handbuchwert':`Tab. ${c.m} kg${c.hand?' (von Hand)':''}, ${th(c.h)} ft, ${c.t>0?'+':''}${c.t} °C`;
 const sg=v=>!isFinite(v)?'–':v===0?'0':(v>0?'+':'-')+Math.abs(v);
 const pad=v=>String(v).padStart(2,'0');
 const hm=min=>{const m=Math.max(0,Math.floor(min+1e-6)); return `${Math.floor(m/60)}:${pad(m%60)}`};
@@ -163,7 +163,7 @@ async function buildPDF(){
   T(p4,564,66,'Kraftstoff',{size:10.5,font:BO}); T(p4,802,66,'FHB 5.4',{size:8,color:GREY,right:true}); const U=FUEL;
   let y2=table(p4,564,78,[112,80,46],[['Posten','Rechnung','Liter'],['Reiseflug',RT.fMan&&$('rCouple').checked?'von Hand':`${hm(Math.round(U.tMin))} × ${U.lph} l/h`,de(U.trip)],['Rollen / Anlassen','Annahme',de(U.taxi)],['Steigflug-Zuschlag','Annahme',de(U.clb)],['An- und Abflug',`Vorgabe, ca. ${hm(Math.round(U.apMin))}`,de(U.ap)],['Zuschlag Reiseflug',`${de(num('cont'),0)} %`,de(U.cont)],['Ausweichflugplatz',RT.aMan&&$('rCouple').checked?'von Hand':`${hm(Math.round(U.altMin))} × ${U.lph} l/h`,de(U.altF)],['Reserve',`${hm(num('resMin'))} × ${U.lph} l/h`,de(U.res)],{c:['Mindestbedarf','',de(U.minReq)],b:true},['Vorrat','',de(U.onboard)],{c:['Extra-Kraftstoff','',de(U.extra)],red:U.extra<0},['Verbrauch bis Landung','(für Landemasse)',de(WB.burnL)]],{size:8,lh:13.5})+12;
   [...(window.retFuelText&&retFuelText()?[`Vorrat: ${retFuelText()}`]:[]),`Maximale Flugzeit: (${de(U.onboard)} - ${de(U.taxi)}) l / ${U.lph} l/h = ${hm(U.endur*60)} h`,`Sichere Flugzeit: ${hm(U.endur*60)} - 0:30 = ${hm(Math.max(0,U.endur*60-30))} h`,'Steigleistung: FHB-Seite 5.3 liegt nicht vor, daher Zuschlag.'].forEach(s=>{T(p4,567,y2,s,{size:8});y2+=12});
-  let y3=Math.max(y1,y2)+16; T(p4,40,y3,'Druckhöhe = Platzhöhe + 145366 × (1 - (QNH/1013,25)^0,190284) ft. '+(TLX.to.cell?'Prüfungsmodus: nur Tabellenwerte ohne Interpolation; Masse, Höhe und Temperatur nächstgelegen, Wind nächstniedriger.':'Zwischen Tabellenwerten wird linear über Temperatur, Höhe und Masse interpoliert; unterhalb der kleinsten Tabellenmasse gilt deren Wert.'),{size:7.5,color:GREY}); y3+=16;
+  let y3=Math.max(y1,y2)+16; T(p4,40,y3,'Druckhöhe = Platzhöhe + 145366 × (1 - (QNH/1013,25)^0,190284) ft. '+(TLX.to.cell?'Prüfungsmodus: nur Tabellenwerte ohne Interpolation; Masse, Höhe und Temperatur nächstgelegen'+(TLX.to.cell.hand||TLX.ld.cell.hand?' (Tabellenmasse '+[TLX.to.cell.hand&&'Start',TLX.ld.cell.hand&&'Landung'].filter(Boolean).join(' und ')+' von Hand gewählt)':'')+', Wind nächstniedriger.':'Zwischen Tabellenwerten wird linear über Temperatur, Höhe und Masse interpoliert; unterhalb der kleinsten Tabellenmasse gilt deren Wert.'),{size:7.5,color:GREY}); y3+=16;
   if(bad.length) bad.forEach(b=>wrap('WARNUNG: '+b,BO,8.5,760).forEach(l=>{T(p4,40,y3,l,{size:8.5,font:BO,color:RED});y3+=11.5}));
   T(p4,40,574,`Erstellt mit Dashboard D-EFMD v${VERSIONS[0].v}. Maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.`,{size:7.5,color:GREY});
 

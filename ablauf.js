@@ -32,7 +32,7 @@ function sig(s){
   if(s==='fuel') x.push(FUEL.minReq);
   if(s==='wb') x.push(f(WB.tom,1),f(WB.lm,1),f(WB.tcg,3),f(WB.lcg,3));
   if(s==='tl') x.push(f(WB.tom,1),f(WB.lm,1),adData(N).map(a=>[a.key,BR.ad[a.key]]),BR.day);
-  if(['route','fuel','tl'].includes(s)&&examOn()) x.push('Prüfungsmodus');
+  if(['route','fuel','tl'].includes(s)&&examOn()) x.push('Prüfungsmodus',...(s==='tl'&&($('exTO').value||$('exLD').value)?[$('exTO').value,$('exLD').value]:[]));
   return hash(JSON.stringify([FIELDS[s].map(val),x]));
 }
 const metMissing=()=>[['','Abflug'],['d','Ziel']].filter(([p])=>!$(p+'metA').value&&WX.slice(0,4).every(i=>$(p+i).value===DEFAULTS[p+i])).map(x=>x[1]);
@@ -185,7 +185,7 @@ $('legAll').onclick=()=>{$('legAll').textContent=$('legTab').classList.toggle('f
 $('finSave').onclick=()=>{savePlan(false); if(PLMSG.some(m=>m[0]==='bad')) go('plans')};
 /* Neuer Flug: alles leeren außer Flugzeugwerten und Zuschlägen */
 const KEEP=['rho','auxOn','sf','taxi','climbAdd','apL','cont','resMin','pwr','burnFrom'];
-window.newFlight=()=>{IDS.forEach(i=>{if(KEEP.includes(i)) return; const e=$(i); if(e.type==='checkbox') e.checked=DEFAULTS[i]; else e.value=DEFAULTS[i]});
+window.newFlight=()=>{examReset(); IDS.forEach(i=>{if(KEEP.includes(i)) return; const e=$(i); if(e.type==='checkbox') e.checked=DEFAULTS[i]; else e.value=DEFAULTS[i]});
   ROUTE=null; IMPLOG=[]; BRMSG=[]; PLMSG=[]; BR={rem:{},day:{},ad:BR.ad}; localStorage.removeItem('efmd_route'); setCur(null); flowReset(); all()};
 $('newFlight').onclick=()=>{if(unsaved()&&!confirm('Die aktuelle Planung hat ungespeicherte Änderungen. Trotzdem einen neuen Flug beginnen?')) return; newFlight(); go('route')};
 

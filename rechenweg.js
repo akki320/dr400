@@ -3,6 +3,17 @@
 const examOn=()=>$('exam').checked;
 const EXAM_KEY='efmd_exam'; // Einstellung des Geräts, nicht Teil der Pläne
 
+/* Tabellenmasse von Hand: gilt nur für den aktuellen Flug, damit eine alte Auswahl nicht unbemerkt weiterwirkt */
+const EXAM_M='efmd_exam_masse';
+const examReset=()=>{['exTO','exLD'].forEach(i=>{$(i).value=''}); localStorage.removeItem(EXAM_M)};
+function examLoad(){
+  const ids=['exTO','exLD']; try{const v=JSON.parse(localStorage.getItem(EXAM_M)||'[]'); ids.forEach((i,k)=>{$(i).value=v[k]||''; if($(i).selectedIndex<0) $(i).value=''})}catch(e){}
+  ids.forEach(i=>$(i).addEventListener('change',()=>{localStorage.setItem(EXAM_M,JSON.stringify(ids.map(x=>$(x).value))); all()}));
+}
+function examPick(tom,lm){ // Auswahl nur im Prüfungsmodus zeigen und den automatischen Wert dazuschreiben
+  [['exTO',TO,tom],['exLD',LD,lm]].forEach(([i,T,m])=>{$(i+'Row').hidden=!examOn(); const t=m>T.masses[1]?'automatisch':`automatisch (${T.masses[nearest(T.masses,m)]} kg)`, o=$(i).options[0]; if(o.textContent!==t) o.textContent=t});
+}
+
 /* ---------- Prüfungsmodus: Tabellenzeile wählen ----------
    Masse, Höhe und Temperatur: der nächstgelegene Tabellenwert, genau in der Mitte der höhere. Wind: die nächstniedrigere Stufe. */
 const nearest=(xs,x)=>xs.reduce((j,v,i)=>Math.abs(v-x)<=Math.abs(xs[j]-x)?i:j,0); // xs aufsteigend
@@ -10,7 +21,7 @@ const PA_TOL=10; // ft. QNH gibt es nur ganzzahlig: 1013 statt 1013,25 hPa sind 
 function examCell(T,mass,A){
   const [m0,m1]=T.masses, top=T.alts[T.alts.length-1], o={err:null};
   if(mass>m1+1e-9){o.err=`Masse ${f(mass,1)} kg liegt über der größten Tabellenmasse ${m1} kg`; return o}
-  o.m=T.masses[nearest(T.masses,mass)];
+  const own=+$(T===TO?'exTO':'exLD').value; o.hand=!!own; o.m=own||T.masses[nearest(T.masses,mass)];
   if(A.pa>top+PA_TOL){o.err=`Druckhöhe ${f(A.pa)} ft liegt über der größten Tabellenhöhe ${f(top)} ft`; return o}
   if(A.oat>A.isa+20.1){o.err=`Temperatur ${f(A.oat,1)} °C liegt mehr als 20 °C über der Standardtemperatur, dort endet die Tabelle`; return o}
   o.h=T.alts[nearest(T.alts,A.pa)]; const ts=T.temps[o.h]; o.i=nearest(ts,A.oat);
@@ -101,7 +112,7 @@ const RW=(()=>{
     const hTxt=Math.abs(A.pa-c.h)<.5?'steht so in der Tabelle':A.pa<0?'unter 0 ft: niedrigste Tabellenhöhe':'nächstgelegene Tabellenhöhe', tTxt=A.oat===c.t?'steht so in der Tabelle':'nächstgelegene Temperatur dieser Höhe';
     const ai=T.alts.indexOf(c.h), hs=A.pa>c.h&&ai<T.alts.length-1?[c.h,T.alts[ai+1]]:[T.alts[ai-1],c.h].filter(h=>h!=null);
     S.push(['row','Gewählte Tabellenzeile',null,FHB(L.src),`<table class="steps"><tr><th></th><th>tatsächlich</th><th>Tabelle</th></tr>
-      <tr><td>Masse<div class="note">${m===c.m?'steht so in der Tabelle':m<m0?'kleinste Tabellenmasse':'nächstgelegene Tabellenmasse'}</div></td><td>${f(m,1)} kg</td><td><b>${c.m} kg</b></td></tr>
+      <tr><td>Masse<div class="note">${c.hand?'von Hand gewählt':m===c.m?'steht so in der Tabelle':m<m0?'kleinste Tabellenmasse':'nächstgelegene Tabellenmasse'}</div></td><td>${f(m,1)} kg</td><td><b>${c.m} kg</b></td></tr>
       <tr><td>Druckhöhe<div class="note">${hTxt}</div></td><td>${f(A.pa)} ft</td><td><b>${f(c.h)} ft</b></td></tr>
       <tr><td>Temperatur<div class="note">${tTxt}</div></td><td>${f(A.oat,1)} °C</td><td><b>${deg(c.t)}</b></td></tr></table>`
       +p('Es wird nicht interpoliert. Bei Masse, Höhe und Temperatur gilt der nächstgelegene Tabellenwert, genau in der Mitte der höhere (hier also ab '+f((m0+m1)/2)+' kg die Spalte für '+f(m1)+' kg und ab 2000 ft die Zeile für 4000 ft). Beim Gegenwind gilt die nächstniedrigere Stufe. Diese Auswahlregel ist unsere Vorgabe, das FHB nennt keine.')
