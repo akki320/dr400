@@ -48,7 +48,7 @@ function drawSteps(id,T,o,A,rough,wf,sf,L){
   const sg=v=>v.map(x=>(x>0?'+':'')+stepT(x,1)), txt=(l,v)=>`<tr><td>${l}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`, row=(n,t)=>`${f(h[n])} ft, ${stepT(t)} °C`;
   const dq=A.pa-A.elev, qnh=String(A.qnh).replace('.',','), t2=h.map(x=>T.temps[x][i]);
   let k=1, x=`<tr><th colspan="3">${k++}. Druckhöhe</th></tr>`+one('Platzhöhe',`${f(A.elev)} ft`)
-    +(Math.abs(dq)>=.5?one(`QNH ${qnh} hPa<div class="note">145.366 × (1 − (${qnh} / 1013,25)<sup>0,190284</sup>)<br>Überschlag: 27 ft je hPa unter 1013</div>`,`${dq>0?'+':''}${stepT(dq)} ft`):one(`QNH ${qnh} hPa`,'0 ft'))+one('Druckhöhe',`${stepT(A.pa)} ft`,1);
+    +one(`QNH ${qnh} hPa<div class="note">(1013 − ${qnh}) × 27 ft je hPa</div>`,`${dq>0?'+':''}${stepT(dq)} ft`)+one('Druckhöhe',`${stepT(A.pa)} ft`,1);
   x+=hd(`${k++}. Höhe`)+two(`Wert ${row(0,tm[0])}`,o.mid[0]);
   if(q>0) x+=two(`Wert ${row(1,tm[1])}`,o.mid[1])+two('Differenz',o.mid[1].map((v,n)=>v-o.mid[0][n]))
     +one(`Anteil: ${h[0]?`(${f(pa)} − ${f(h[0])})`:f(pa)} / ${f(h[1]-h[0])}`,ql)+txt(`Zuschlag: Differenz × ${ql}`,sg(o.add.alt));

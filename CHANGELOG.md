@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.10.1] – 2026-12-28
+### Geändert
+- Druckhöhe wird mit der Überschlagsformel gerechnet: Platzhöhe + (1013 − QNH) × 27 ft, auch für Dichtehöhe und PDF. Abweichung zur genauen Formel höchstens etwa 30 ft zwischen 980 und 1040 hPa
+
 ## [2.10.0] – 2026-12-28
 ### Geändert
 - Start & Landung: eine Rechnung mit wählbarer Tabellenspalte, getrennt für Start (900, 1000, 1100 kg) und Landung (845, 945, 1045 kg). Die mittlere Spalte ist der Mittelwert der beiden Handbuchspalten, aufgerundet auf ganze Meter. Vorgewählt ist die nächstgelegene Spalte; eine eigene Wahl wird im Plan gespeichert

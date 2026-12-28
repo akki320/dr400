@@ -631,9 +631,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="rechenweg.js?v=2.10.0"></script>
-<script src="hoehenwind.js?v=2.10.0"></script>
-<script src="taf.js?v=2.10.0"></script>
+<script src="rechenweg.js?v=2.10.1"></script>
+<script src="hoehenwind.js?v=2.10.1"></script>
+<script src="taf.js?v=2.10.1"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -683,7 +683,7 @@ function interp1(xs,ys,x){ // linear, extrapolierend
   const n=xs.length; return lerp(x,xs[n-2],xs[n-1],ys[n-2],ys[n-1]);
 }
 function isaT(pa){return 15-1.98*pa/1000}
-function pressAlt(elev,qnh){return elev + 145366.45*(1-Math.pow(qnh/1013.25,0.190284))}
+function pressAlt(elev,qnh){return elev+(1013-qnh)*27} // bewusst der Überschlag mit 27 ft je hPa, damit er im Kopf nachzurechnen ist
 function densAlt(pa,oat){return pa + 118.8*(oat-isaT(pa))}
 
 /* ======================= NAVIGATION ======================= */
@@ -1735,6 +1735,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.10.1',d:'28.12.2026',items:['Die Druckhöhe wird zur Vereinfachung mit 27 ft je hPa gerechnet: Platzhöhe + (1013 − QNH) × 27. Das gilt für Start, Landung, Dichtehöhe und PDF.']},
   {v:'2.10.0',d:'28.12.2026',items:['Start & Landung ist einfacher: eine Rechnung mit wählbarer Tabellenspalte. Zur Wahl stehen die beiden Massen aus dem Handbuch und ihr Mittelwert (Start 900, 1000 und 1100 kg, Landung 845, 945 und 1045 kg), vorgewählt ist die nächstgelegene. Höhe und Temperatur werden zwischen den Tabellenzeilen interpoliert, „Rechnung“ zeigt nummerierte Schritte, die mit dem Taschenrechner nachzurechnen sind: Druckhöhe, Höhe, Temperatur, Wind.','Das Ergebnis ist ein Näherungswert. Der genau interpolierte Wert steht darunter, mit Warnung, wenn die Näherung mehr als 10 % zu kurz ist oder die Bahn nur nach der Näherung reicht.','Der Prüfungsmodus entfällt. Die Handbuch-Tabellen zeigen die berechnete mittlere Spalte farbig.']},
   {v:'2.9.0',d:'28.12.2026',items:['Wetter: Das Feld erkennt jetzt auch TAF, einzeln oder zusammen mit dem METAR. Angezeigt wird, was zur geplanten Abflug- oder Ankunftszeit gilt, dazu Übergänge und zeitweise Änderungen (BECMG, TEMPO, PROB, FM).','Der vorhergesagte Wind lässt sich mit einem Knopf für Start & Landung einsetzen. Seitenwind über 15 kt und Rückenwind aus dem TAF, auch aus Böen und zeitweisen Gruppen, werden dort gemeldet.','Hinweise bei Gewitter, gefrierendem Niederschlag, Sicht unter 5 km, Hauptwolkenuntergrenze unter 1500 ft und wenn der TAF zur Flugzeit nicht gilt.']},
   {v:'2.8.1',d:'28.12.2026',items:['Nach einem Update passen alle Teile des Dashboards sofort zusammen. Bisher konnte der Browser einige Minuten lang alte Dateien weiterverwenden; dadurch fehlte zum Beispiel das Eingabefeld für den DWD-Höhenwind.']},
@@ -1786,18 +1787,18 @@ localStorage.removeItem('efmd_exam'); initCols();
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/pdf-lib.min.js?v=2.10.0"></script>
-<script src="assets/lba-formular.js?v=2.10.0"></script>
-<script src="pdf-export.js?v=2.10.0"></script>
-<script src="assets/flugplaetze.js?v=2.10.0"></script>
-<script src="rueckflug.js?v=2.10.0"></script>
-<script src="assets/dfs-platzdaten.js?v=2.10.0"></script>
-<script src="platzdaten.js?v=2.10.0"></script>
-<script src="abschnitte.js?v=2.10.0"></script>
-<script src="ablauf.js?v=2.10.0"></script>
-<script src="abgleich.js?v=2.10.0"></script>
-<script src="vendor/firebase.min.js?v=2.10.0"></script>
-<script src="firebase/config.js?v=2.10.0"></script>
-<script src="konto.js?v=2.10.0"></script>
+<script src="vendor/pdf-lib.min.js?v=2.10.1"></script>
+<script src="assets/lba-formular.js?v=2.10.1"></script>
+<script src="pdf-export.js?v=2.10.1"></script>
+<script src="assets/flugplaetze.js?v=2.10.1"></script>
+<script src="rueckflug.js?v=2.10.1"></script>
+<script src="assets/dfs-platzdaten.js?v=2.10.1"></script>
+<script src="platzdaten.js?v=2.10.1"></script>
+<script src="abschnitte.js?v=2.10.1"></script>
+<script src="ablauf.js?v=2.10.1"></script>
+<script src="abgleich.js?v=2.10.1"></script>
+<script src="vendor/firebase.min.js?v=2.10.1"></script>
+<script src="firebase/config.js?v=2.10.1"></script>
+<script src="konto.js?v=2.10.1"></script>
 </body>
 </html>
