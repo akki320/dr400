@@ -9,7 +9,7 @@
 ### Geändert
 - Start & Landung: eine Rechnung mit wählbarer Tabellenspalte, getrennt für Start (900, 1000, 1100 kg) und Landung (845, 945, 1045 kg). Die mittlere Spalte ist der Mittelwert der beiden Handbuchspalten, aufgerundet auf ganze Meter. Vorgewählt ist die nächstgelegene Spalte; eine eigene Wahl wird im Plan gespeichert
 - Höhe und Temperatur: linear zwischen den Tabellenzeilen interpoliert (Differenz der Tabellenwerte mal Anteil der Druckhöhe, dann Meter je °C), Gegenwind: nächstniedrigere Handbuchstufe. Gerechnet wird direkt in der Spalte für Beton oder Gras, ein eigener Graszuschlag entfällt. Das Ergebnis ist ein Näherungswert. Der auch nach Masse und Wind interpolierte Wert steht zur Kontrolle darunter; Warnung, wenn die Näherung mehr als 10 % zu kurz ist oder die Bahn nur nach der Näherung reicht
-- „Rechnung“ ist auf eine kurze Tabelle gekürzt
+- „Rechnung“ zeigt nummerierte Schritte (Druckhöhe, Höhe, Temperatur, Wind). Gerechnet wird mit den angezeigten, gerundeten Zwischenwerten, damit jede Zeile mit dem Taschenrechner aufgeht
 - Handbuch-Tabellen zeigen die mittlere Spalte farbig als berechnet
 ### Entfernt
 - Prüfungsmodus

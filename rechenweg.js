@@ -23,34 +23,44 @@ function pickCol(k,mass){
 
 /* ---------- Rechnung ---------- */
 const windStep=h=>WINDF.reduce((k,w)=>h>=w[0]-1e-9?w[1]:k,1); // nächstniedrigere Handbuchstufe
-/* Höhe: von der Tabellenzeile darunter zur Zeile darüber, je bei der mittleren Tabellentemperatur (15, 7, −1 °C), anteilig nach
-   Druckhöhe. Temperatur: Abweichung von der mittleren Temperatur in dieser Höhe mal Meter je °C, ebenso anteilig zwischen beiden Zeilen.
+/* 1 Druckhöhe, 2 Höhe: von der Tabellenzeile darunter zur Zeile darüber, je bei der mittleren Tabellentemperatur (15, 7, −1 °C),
+   anteilig nach Druckhöhe. 3 Temperatur: Abweichung von der Tabellentemperatur in dieser Höhe mal Meter je °C, ebenso anteilig.
+   4 Windfaktor. Gerechnet wird mit den angezeigten, gerundeten Zwischenwerten, damit jede Zeile mit dem Taschenrechner aufgeht.
    Unter 0 ft bleibt es bei der Zeile 0 ft, über 8000 ft wird hochgerechnet. Alle Strecken als [Roll, 15 m]. */
+const rn=(v,d=0)=>Math.sign(v)*Math.round(Math.abs(v)*10**d+1e-6)/10**d;
 function tlSteps(T,m,mass,A,rough,wf,sf){
-  const c=rough?2:0, pa=Math.max(0,A.pa), j=pa>=T.alts[1]?1:0, h=[T.alts[j],T.alts[j+1]], q=(pa-h[0])/(h[1]-h[0]);
-  const at=(h,i)=>[T.d[m][h][i][c+1],T.d[m][h][i][c]], mix=(a,b)=>a.map((v,k)=>v+q*(b[k]-v));
-  const t0=T.temps[h[0]][1]+q*(T.temps[h[1]][1]-T.temps[h[0]][1]), dt=A.oat-t0, i=dt<0?0:1; // Zeilen i und i+1 schließen die Temperatur ein
-  const mid=h.map(x=>at(x,1)), lo=h.map(x=>at(x,i)), hi=h.map(x=>at(x,i+1)), span=h.map(x=>T.temps[x][i+1]-T.temps[x][i]);
-  const rate=h.map((x,n)=>hi[n].map((v,k)=>(v-lo[n][k])/span[n])), r=mix(rate[0],rate[1]);
-  const p1=mix(mid[0],mid[1]), p2=p1.map((v,k)=>v+dt*r[k]), p3=p2.map(v=>v*wf), st=[mid[0],p1,p2,p3,p3.map(v=>v*sf)];
-  const seq=st.map(p=>p.map(Math.round)), o={cell:{m,h,q,t0,dt,i,c,pa},mid,lo,hi,span,rate,r,st}; // gerundet wird die laufende Summe, damit die Zuschläge genau aufgehen
+  const c=rough?2:0, pa=Math.max(0,rn(A.pa)), j=pa>=T.alts[1]?1:0, h=[T.alts[j],T.alts[j+1]], q=rn((pa-h[0])/(h[1]-h[0]),4);
+  const at=(h,i)=>[T.d[m][h][i][c+1],T.d[m][h][i][c]], tm=h.map(x=>T.temps[x][1]);
+  const t0=rn(tm[0]+q*(tm[1]-tm[0]),1), dt=rn(A.oat-t0,1), i=dt<0?0:2; // i: Tabellenzeile auf der kälteren bzw. wärmeren Seite
+  const mid=h.map(x=>at(x,1)), far=h.map(x=>at(x,i)), span=h.map(x=>Math.abs(T.temps[x][i]-T.temps[x][1]));
+  const rate=h.map((x,n)=>mid[n].map((v,k)=>rn(Math.abs(far[n][k]-v)/span[n],2))), r=rate[0].map((v,k)=>rn(v+q*(rate[1][k]-v),2));
+  const add={alt:mid[0].map((v,k)=>rn((mid[1][k]-v)*q,1)),temp:r.map(v=>rn(dt*v,1))};
+  const p1=mid[0].map((v,k)=>rn(v+add.alt[k],1)), p2=p1.map((v,k)=>rn(v+add.temp[k],1)), p3=p2.map(v=>rn(v*wf,1)), st=[mid[0],p1,p2,p3,p3.map(v=>rn(v*sf,1))];
+  const seq=st.map(p=>p.map(v=>rn(v))), o={cell:{m,h,q,t0,dt,i,c,pa,tm},mid,far,span,rate,r,add,st}; // im Formular stehen ganze Meter, gerundet wird die laufende Summe
   ['base','alt','temp','wind','surf'].forEach((k,n)=>o[k]=[0,1].map(j=>seq[n][j]-(n?seq[n-1][j]:0))); o.total=seq[4]; o.exact=st[4];
-  o.dec={}; ['alt','temp','wind','surf'].forEach((k,n)=>o.dec[k]=[0,1].map(j=>st[n+1][j]-st[n][j])); // ungerundet für die Rechnung, die ganzen Meter stehen im Formular
   const mm=Math.min(mass,T.masses[1]); o.lin=[1,0].map(k=>perf(T,mm,A.pa,A.oat,c+k)*windLin(A.hw)*sf); // auch Masse und Wind interpoliert, nur zur Kontrolle der Näherung
   o.short=o.lin[1]>o.exact[1]*1.1; return o;
 }
-const degT=t=>`${t>0?'+':t<0?'−':''}${Math.abs(t)} °C`;
+const stepT=(v,d=0)=>f(v,d).replace('-','−');
 function drawSteps(id,T,o,A,rough,wf,sf,L){
-  const {m,h,q,t0,dt,i,pa}=o.cell, s=v=>Math.abs(v)<.05?'0':(v>0?'+':'−')+f(Math.abs(v),1), st=o.st, ad=Math.abs(dt), cold=dt<0;
-  const two=g=>`<br>Rollstrecke: ${g(0)}<br>über 15 m: ${g(1)}`;
-  const r=(l,v,x,n)=>`<tr${n===2?' class="tot hl"':''}><td>${l}${x?`<div class="note">${x}</div>`:''}</td><td>${n?f(v[0]):s(v[0])}</td><td>${n?f(v[1]):s(v[1])}</td></tr>`;
-  const [a,b]=T.masses, B=T.d, c=o.cell.c, k0=T.temps[h[0]][1], k1=T.temps[h[1]][1], perC=n=>`(${f(o.hi[n][1])} − ${f(o.lo[n][1])}) / ${o.span[n]} = ${f(o.rate[n][1],2)} bei ${f(h[n])} ft`;
-  const html=`<table class="steps"><tr><th>Rechnung</th><th>Roll m</th><th>15 m</th></tr>`
-    +r('Grundstrecke',o.base,`${colName(T,m)}, ${rough?L.rough:L.hard}, Zeile ${f(h[0])} ft, ${degT(k0)}`+(m===T.mid?two(k=>`(${f(B[a][h[0]][1][c+1-k])} + ${f(B[b][h[0]][1][c+1-k])}) / 2`):''),1)
-    +r('Höhe',o.dec.alt,`Druckhöhe ${f(A.pa)} ft${Math.round(A.pa)!==Math.round(A.elev)?` (Platzhöhe ${f(A.elev)} ft, QNH ${String(A.qnh).replace('.',',')})`:''}`+(q>0?`<br>Zeile ${f(h[1])} ft, ${degT(k1)} minus Zeile ${f(h[0])} ft, ${degT(k0)}<br>Anteil: ${h[0]?`(${f(pa)} − ${f(h[0])})`:f(pa)} / ${f(h[1]-h[0])} = ${f(q,4)}`+two(k=>`(${f(o.mid[1][k])} − ${f(o.mid[0][k])}) × ${f(q,4)} = ${f(st[1][k]-st[0][k],1)}`):`<br>Zeile ${f(h[0])} ft, kein Zuschlag`))
-    +r('Temperatur',o.dec.temp,`Tabelle in ${f(pa)} ft: ${f(t0,1)} °C, tatsächlich ${f(A.oat,A.oat%1?1:0)} °C`+(ad>=.05?`<br>${f(ad,1)} °C ${cold?'kälter':'wärmer'}`+two(k=>`${f(ad,1)} × ${f(o.r[k],2)} m je °C = ${f(ad*o.r[k],1)}`):''))
-    +r('Wind',o.dec.wind,wf<1?`Faktor ${f(wf,2)} für ${({0.81:10,0.67:20,0.56:30})[wf]} kt, tatsächlich ${f(A.hw,1)} kt Gegenwind`+two(k=>`${f(st[2][k])} × ${f(wf,2)} − ${f(st[2][k])}`):A.hw<-.5?'Rückenwind: keine Korrektur im FHB':'Unter 10 kt Gegenwind kein Abzug')
-    +(sf>1?r('Sicherheitszuschlag',o.dec.surf,`${f((sf-1)*100)} %, eigene Vorgabe`):'')+r('Benötigte Strecke',o.total,'',2)+`</table>
-    <p class="note">Tabellenwerte aus FHB ${L.src}, mittlere Spalte auf ganze Meter aufgerundet, Ergebnis auf ganze Meter gerundet. Das FHB nennt keine Formel für Werte zwischen den Zeilen, sie sind linear interpoliert.${ad>=.05?` Meter je °C über 15 m: ${perC(0)}${q>0?` und ${perC(1)}, nach Höhe anteilig ${f(o.r[1],2)}`:''}.`:''} Beim Wind gilt die nächstniedrigere Stufe. Die Druckhöhe ist nach Standardatmosphäre gerechnet, sie steht nicht im FHB.</p>`;
+  const {m,h,q,t0,dt,i,pa,tm}=o.cell, st=o.st, ql=f(q,4), hd=t=>`<tr><th>${t}</th><th>Roll m</th><th>15 m</th></tr>`;
+  const one=(l,v,b)=>`<tr${b?' class="res"':''}><td>${l}</td><td colspan="2">${v}</td></tr>`, two=(l,v,d,b)=>`<tr${b?` class="${b}"`:''}><td>${l}</td>${v.map(x=>`<td>${stepT(x,d)}</td>`).join('')}</tr>`;
+  const sg=v=>v.map(x=>(x>0?'+':'')+stepT(x,1)), txt=(l,v)=>`<tr><td>${l}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`, row=(n,t)=>`${f(h[n])} ft, ${stepT(t)} °C`;
+  const dq=A.pa-A.elev, qnh=String(A.qnh).replace('.',','), t2=h.map(x=>T.temps[x][i]);
+  let k=1, x=`<tr><th colspan="3">${k++}. Druckhöhe</th></tr>`+one('Platzhöhe',`${f(A.elev)} ft`)
+    +(Math.abs(dq)>=.5?one(`QNH ${qnh} hPa<div class="note">145.366 × (1 − (${qnh} / 1013,25)<sup>0,190284</sup>)<br>Überschlag: 27 ft je hPa unter 1013</div>`,`${dq>0?'+':''}${stepT(dq)} ft`):one(`QNH ${qnh} hPa`,'0 ft'))+one('Druckhöhe',`${stepT(A.pa)} ft`,1);
+  x+=hd(`${k++}. Höhe`)+two(`Wert ${row(0,tm[0])}`,o.mid[0]);
+  if(q>0) x+=two(`Wert ${row(1,tm[1])}`,o.mid[1])+two('Differenz',o.mid[1].map((v,n)=>v-o.mid[0][n]))
+    +one(`Anteil: ${h[0]?`(${f(pa)} − ${f(h[0])})`:f(pa)} / ${f(h[1]-h[0])}`,ql)+txt(`Zuschlag: Differenz × ${ql}`,sg(o.add.alt));
+  else x+=one('Zuschlag',A.pa<0?'0, unter 0 ft gilt die Zeile 0 ft':'0');
+  x+=two(`Strecke in ${f(pa)} ft bei ${stepT(t0,1)} °C`,st[1],1,'res');
+  x+=hd(`${k++}. Temperatur`)+one(q>0?`Tabellentemperatur: ${stepT(tm[0])} − ${tm[0]-tm[1]} × ${ql}`:'Tabellentemperatur',`${stepT(t0,1)} °C`)+one('Tatsächlich',`${stepT(A.oat,A.oat%1?1:0)} °C`)+one('Abweichung',`${dt>0?'+':''}${stepT(dt,1)} °C`);
+  if(dt) x+=[0,1].slice(0,q>0?2:1).map(n=>two(`Wert ${row(n,t2[n])}`,o.far[n])+two(`Meter je °C in ${f(h[n])} ft<div class="note">Unterschied zu ${stepT(tm[n])} °C, geteilt durch ${o.span[n]}</div>`,o.rate[n],2)).join('')
+    +(q>0?two(`Meter je °C in ${f(pa)} ft<div class="note">Differenz der beiden × ${ql}, dazu der Wert in ${f(h[0])} ft</div>`,o.r,2):'')+txt(`Korrektur: ${stepT(dt,1)} × Meter je °C`,sg(o.add.temp));
+  x+=two(`Strecke bei ${stepT(A.oat,A.oat%1?1:0)} °C`,st[2],1,'res');
+  x+=hd(`${k++}. Wind`)+one(A.hw<-.5?'Rückenwind<div class="note">keine Korrektur im FHB</div>':`Gegenwind ${f(Math.max(0,A.hw),1)} kt<div class="note">${wf<1?`nächstniedrigere Stufe ${({0.81:10,0.67:20,0.56:30})[wf]} kt`:'unter 10 kt kein Abzug'}</div>`,`× ${f(wf,2)}`)+two('Strecke mit Wind',st[3],1,'res');
+  if(sf>1) x+=hd(`${k++}. Sicherheitszuschlag`)+one(`${f((sf-1)*100)} %, eigene Vorgabe`,`× ${f(sf,2)}`)+two('Strecke mit Zuschlag',st[4],1,'res');
+  const html=`<p class="note">Tabelle FHB ${L.src}, Spalte ${colName(T,m)}, ${rough?L.rough:L.hard}. Jede Zeile rechnet mit den hier gezeigten Werten.</p><table class="steps">${x}${two('Benötigte Strecke, gerundet',o.total,0,'tot hl')}</table>
+    <p class="note">Das FHB nennt keine Formel für Werte zwischen den Zeilen, sie sind linear interpoliert. Auch Druckhöhe und Standardatmosphäre stehen nicht im FHB.${m===T.mid?' Die Werte der mittleren Spalte stehen unter „Nachschlagen“, Handbuch-Tabellen.':''}</p>`;
   if($(id)._h!==html){$(id).innerHTML=html; $(id)._h=html}
 }
