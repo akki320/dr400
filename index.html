@@ -1181,24 +1181,36 @@ function parsePLOG(pages){ // pages: [{w,lines:[{it:[{s,x,w}]}]}] oder [{w:0,lin
   if(el.length){P.depElev=el[0]; P.elevs=el}
   if(m=T.match(/SR\s+(\d{2}:\d{2})\s*Z,\s*MCT\s+(\d{2}:\d{2})/)) P.sr=m[1],P.mct=m[2];
   const ss=[...T.matchAll(/SS\s+(\d{2}:\d{2})\s*Z,\s*ECT\s+(\d{2}:\d{2})/g)]; if(ss.length){const z=ss[ss.length-1];P.ss=z[1];P.ect=z[2]}
-  // Teilstrecken: MSA Level TAS Trk Wind Hdg GS Dist[(kum)] Time[(kum)]
-  const legRe=/(\S+)\s+(\S+)\s+(\d{2,3})\s+(\d{3})\s+(\d{3})\/(\d{1,3})\s+(\d{3})\s+(\d{2,3})\s+([\d.,]+)(?:\s*\(([\d.,]+)\))?\s+(\d+(?::\d{2})?)(?:\s*\((\d+(?::\d{2})?)\))?\s*$/;
-  // Ist Höhe oder TAS auf allen Teilstrecken gleich, lässt SkyDemon die Spalte weg und nennt den Wert einmal: "Levels are 2.000 ft. Speeds are 136 kt TAS."
-  const head=all.find(t=>/\bMSA\b.*\bTrk/.test(t)), oneTas=!(head&&/\bTAS\b/.test(head))&&T.match(/(\d{2,3})\s*kt\s+TAS\b/i);
-  const noLvl=!!head&&!/\bLevel\b/.test(head), oneLvl=noLvl&&T.match(/Levels are\s+(FL\s*\d+|\d[\d.,]*\d)/i);
-  let legSrc=legRe.source; if(noLvl) legSrc=legSrc.replace('(\\S+)\\s+(\\S+)','(\\S+)()'); if(oneTas) legSrc=legSrc.replace('(\\d{2,3})\\s+(\\d{3})\\s+(\\d{3})\\/','()(\\d{3})\\s+(\\d{3})\\/');
-  const legRx=new RegExp(legSrc), matchLeg=t=>{const k=t.match(legRx); if(k&&noLvl) k[2]=oneLvl?oneLvl[1].replace(/\s/g,''):''; if(k&&oneTas) k[3]=oneTas[1]; return k};
+  // Teilstrecken: Welche Spalten der PLOG hat, ist in SkyDemon einstellbar und wechselt. Deshalb gibt die Kopfzeile die Spalten vor.
+  const COLRE={msa:'(\\S+)',level:'(FL\\s*\\d+|\\S+)',tas:'(\\d{2,3})',tt:'(\\d{3})',tm:'(\\d{3})',wind:'(\\d{3}\\/\\d{1,3})',th:'(\\d{3})',mh:'(\\d{3})',gs:'(\\d{2,3})',
+    dist:'([\\d.,]+(?:\\s*\\([\\d.,]+\\))?)',time:'(\\d+(?::\\d{2})?(?:\\s*\\(\\d+(?::\\d{2})?\\))?)',x:'([-–+]?\\d[\\d.,:/]*)?'}; // x: unbekannte Spalte (z. B. FuelR, FuelM), darf leer sein
+  const noSun=t=>t.replace(/^SR\s.*?MCT\s+\d{1,2}:\d{2}\s*Z\s*/,''), hi=all.findIndex(t=>/\bDist\b/.test(t)&&/\bTime\b/.test(t));
+  const plogCols=()=>{
+    if(hi<0) return ['msa','level','tas','tt','wind','mh','gs','dist','time'];
+    const lab=noSun(all[hi]).split(/\s+/), ang=lab.filter(l=>/^(Trk|Hdg)[TM]?$/.test(l)).length, deg=(all.slice(hi+1,hi+4).find(t=>/°[tm]\b/i.test(t))||'').match(/°[tm]\b/gi)||[];
+    let ai=0, trk=0; // °t oder °m steht in der Zeile unter der Kopfzeile, im Hochformat als TrkT, HdgM
+    return lab.map(l=>{const g=l.match(/^(Trk|Hdg)([TM])?$/); if(g){const u=(g[2]||(deg.length===ang?deg[ai][1]:'')||(g[1]==='Hdg'||trk?'m':'t')).toLowerCase(); ai++; if(g[1]==='Trk') trk++; return g[1]==='Trk'?'t'+u:u==='t'?'th':'mh'}
+      return {MSA:'msa',Level:'level',TAS:'tas',Wind:'wind',GS:'gs',Dist:'dist',Time:'time'}[l]||'x'})};
+  const cols=plogCols(), rx=c=>new RegExp('(?:^|\\s)'+c.map((k,i)=>k==='x'?`(?:${i?'\\s+':''}${COLRE.x})?`:(i?'\\s+':'')+COLRE[k]).join('')+'\\s*$');
+  const legRx=rx(cols), totRx=rx(cols.filter(c=>/^(dist|time|x)$/.test(c))); P.cols=hi<0?null:noSun(all[hi]);
+  // Ist ein Wert auf allen Teilstrecken gleich, lässt SkyDemon die Spalte weg und nennt ihn einmal: "Levels are 2.000 ft. Speeds are 136 kt TAS."
+  const one=(c,re)=>{const k=!cols.includes(c)&&T.match(re); return k?k[1].replace(/\s/g,''):null};
+  const oneTas=one('tas',/(\d{2,3})\s*kt\s+TAS\b/i), oneLvl=one('level',/Levels?\s+(?:are|is)\s+(FL\s*\d+|\d[\d.,]*\d)/i), oneWind=one('wind',/Winds?\s+(?:are|is)\s+(\d{3}\/\d{1,3})\b/i);
+  const matchRx=(t,re,cs)=>{const k=t.match(re); if(!k) return null; const o={index:k.index}; cs.forEach((c,i)=>{if(c!=='x') o[c]=k[i+1]}); return o};
+  const matchLeg=t=>/\bECT\s+\d/.test(t)?null:matchRx(t,legRx,cols) /* Summenzeile */, matchTot=t=>matchRx(t,totRx,cols.filter(c=>/^(dist|time|x)$/.test(c)));
+  const nz=s=>s==null?null:+s, two=s=>{const k=s.match(/^([^\s(]+)(?:\s*\(([^)]+)\))?/); return [k[1],k[2]??null]};
   const tmin=s=>s==null?null:(s.includes(':')?(+s.split(':')[0])*60+ +s.split(':')[1]:+s);
   const isAlt=t=>/hPa|ft\b/.test(t.replace(/Levels are\s+[\d.,]+\s*ft\b/i,'')); // Höhenangabe eines Platzes; „Levels are 2.000 ft.“ steht dagegen in der Summenzeile
   let lastLeg=-1, pend=[];
   all.forEach((t,i)=>{const k=matchLeg(t);
     if(k){const pre=t.slice(0,k.index).trim(); const name=[...pend,pre].join(' ').replace(/[∆Δ△]/g,' ').replace(/\s+/g,' ').trim(); // ∆ ist nur das Symbol für eigene Wegpunkte
-      P.legs.push({msa:k[1],level:k[2],tas:+k[3],tt:+k[4],wd:+k[5],ws:+k[6],mh:+k[7],gs:+k[8],dist:pdec(k[9]),cum:k[10]!=null?pdec(k[10]):null,min:tmin(k[11]),cumMin:tmin(k[12]),to:name});
+const [d,dc]=two(k.dist), [z,zc]=two(k.time), [wd,ws]=(k.wind||oneWind||'000/00').split('/');
+      P.legs.push({msa:k.msa??'',level:k.level??oneLvl??'',tas:nz(k.tas??oneTas),tt:nz(k.tt),tm:nz(k.tm),wd:+wd,ws:+ws,mh:nz(k.mh),gs:nz(k.gs),dist:pdec(d),cum:dc!=null?pdec(dc):null,min:tmin(z),cumMin:tmin(zc),to:name});
       lastLeg=i; pend=[]; return}
-    if(/^(MSA|SR |SS |Luftfahrzeug|LUFTFAHRZEUG)/.test(t)||/ft\s*\(\s*-?\d+\s*hPa\)/.test(t)||/^[NS]\d{6}\s+[EW]\d{7}$/.test(t)||/°t|°m/.test(t)) {pend=[];return}
+    if(i===hi||/^(MSA|SR |SS |Luftfahrzeug|LUFTFAHRZEUG)/.test(t)||/ft\s*\(\s*-?\d+\s*hPa\)/.test(t)||/^[NS]\d{6}\s+[EW]\d{7}$/.test(t)||/°t|°m/.test(t)) {pend=[];return}
     if(P.legs.length||/^[A-Z]{4}\s/.test(t)) pend.push(t);
   });
-  for(let i=lastLeg+1;i<all.length;i++){const k=all[i].match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s+(\d+(?::\d{2})?)\s*$/); if(k&&!isAlt(all[i])){P.totDist=pdec(k[1]);P.totMin=tmin(k[2]);break}}
+  for(let i=lastLeg+1;i<all.length;i++){const k=matchTot(all[i]); if(k&&!isAlt(all[i])){P.totDist=pdec(two(k.dist)[0]);P.totMin=tmin(two(k.time)[0]);break}}
   // Ziel / Ausweichplatz: Summenzeile endet am Zielflugplatz, weitere Teilstrecken führen zum Ausweichplatz
   let cum=0; P.mainLegs=P.legs.length;
   if(P.totDist!=null){ for(let i=0;i<P.legs.length;i++){cum=P.legs[i].cum!=null?P.legs[i].cum:cum+P.legs[i].dist; if(cum>=P.totDist-0.6){P.mainLegs=i+1;break}} }
@@ -1215,7 +1227,7 @@ function parsePLOG(pages){ // pages: [{w,lines:[{it:[{s,x,w}]}]}] oder [{w:0,lin
     else if(/^[A-Z]{4}\s+\S/.test(clean)){apt=clean;cat=null;lastCat=false}
     else if(clean){cat=lastCat&&cat?cat+' '+clean:clean; lastCat=true}
   };
-  const isTot=t=>/(?:^|\s)(\d+(?:[.,]\d+)?)\s+(\d+(?::\d{2})?)\s*$/.test(t)&&!isAlt(t)&&!matchLeg(t);
+  const isTot=t=>matchTot(t)&&!isAlt(t)&&!matchLeg(t);
   pages.forEach(pg=>{
     const rows=[];
     pg.lines.forEach(l=>{const t=lineText(l);
@@ -1236,6 +1248,8 @@ function parsePLOG(pages){ // pages: [{w,lines:[{it:[{s,x,w}]}]}] oder [{w:0,lin
 }
 function parsePlogText(txt){return parsePLOG([{w:0,lines:txt.split(/\r?\n/).map(t=>({text:t.replace(/\s+/g,' ').trim()})).filter(l=>l.text)}])}
 
+/* Keine Teilstrecke gelesen: sagen, woran es liegt, und den Weg ohne PLOG nennen */
+const noPlog=(P,w)=>(P.cols?`${w} gelesen, aber die PLOG-Tabelle passt nicht zu ihrer Kopfzeile „${esc(P.cols)}“.`:`${w} gelesen, aber keine PLOG-Tabelle mit den Spalten „Dist“ und „Time“ erkannt. Ist es ein SkyDemon-PLOG?`)+' Es geht auch ohne PLOG: Flugplan oder GPX laden und den Wind unter „Planung“ bei „Höhenwind“ von Hand eintragen.';
 function impMsg(list){$('impMsgs').innerHTML=list.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('')}
 let IMPLOG=[];
 async function importFiles(fl){
@@ -1249,7 +1263,7 @@ async function importFiles(fl){
       else if(/\.gpx$/i.test(file.name)||!pdf&&/xml|gpx/.test(file.type)){gpx=parseGPX(txt);
         IMPLOG.push(['ok',`Route „${gpx.name}“ gelesen: ${gpx.wps.length} Punkte (${gpx.kind}${gpx.creator?', '+gpx.creator:''}).`])}
       else if(pdf){plog=parsePLOG(await pdfPages(await file.arrayBuffer()));
-        IMPLOG.push(plog.legs.length?['ok',`PLOG gelesen: ${plog.legs.length} Teilstrecke(n), ${plog.freqs.length} Frequenzen, ${plog.navaids.length} Funkfeuer.`]:['warn','PDF gelesen, aber keine PLOG-Tabelle erkannt. Ist es ein SkyDemon-PLOG?'])}
+        IMPLOG.push(plog.legs.length?['ok',`PLOG gelesen: ${plog.legs.length} Teilstrecke(n), ${plog.freqs.length} Frequenzen, ${plog.navaids.length} Funkfeuer.`]:['warn',noPlog(plog,'PDF')])}
       else IMPLOG.push(['warn',`${file.name}: Dateityp nicht erkannt (erwartet .flightplan, .gpx oder .pdf).`]);
     }catch(e){IMPLOG.push(['bad',`${file.name}: ${e.message}`])}
   }
@@ -1294,8 +1308,8 @@ function prefillFromRoute(newGpx,newPlog){
     const noWind=P.legs.every(l=>l.ws===0); P.noWind=noWind;
     const L=main.reduce((a,l)=>l.dist>a.dist?l:a,main[0]);
     if(!noWind){$('rWdir').value=L.wd;$('rWspd').value=L.ws;$('rWindSrc').textContent='aus PLOG (längste Teilstrecke)'; $('rWsrc').value=routeAlign()||!w?'plog':'man'; $('rTas').value=$('rWsrc').value==='plog'?'plog':$('rTas').value}
-    else {$('rWindSrc').textContent='PLOG: kein Wind gesetzt (000/00), bitte eintragen'; $('rWsrc').value='man'}
-    const vs=P.legs.map(l=>{const wt=windTri(l.tt,l.tas,l.wd,l.ws); return ((l.tt+(wt.wca||0)-l.mh+540)%360)-180}).filter(isFinite).sort((a,b)=>a-b);
+    else {$('rWindSrc').textContent='PLOG ohne Wind, bitte eintragen'; $('rWsrc').value='man'}
+    const vs=P.legs.map(l=>{if(l.tt!=null&&l.tm!=null) return ((l.tt-l.tm+540)%360)-180; if(l.tt==null||l.mh==null||!l.tas) return NaN; const wt=windTri(l.tt,l.tas,l.wd,l.ws); return ((l.tt+(wt.wca||0)-l.mh+540)%360)-180}).filter(isFinite).sort((a,b)=>a-b);
     if(vs.length){$('rVar').value=Math.round(vs[Math.floor(vs.length/2)]);$('rVarSrc').textContent='aus PLOG abgeleitet (Kurs °t / Steuerkurs °m), + Ost'}
     if(P.etd) $('rEtd').value=P.etd;
   }
@@ -1328,22 +1342,22 @@ function calcRoute(){
   if(examOn()&&usePlogTas) msgs.push(['info','Prüfungsmodus: Die Eigengeschwindigkeit stammt aus dem PLOG, nicht aus dem Handbuch. Umstellen unter „Eigengeschwindigkeit“.']);
   let legs=[];
   if(W){ for(let i=1;i<W.length;i++){const r=gcLeg(W[i-1],W[i]); legs.push({from:W[i-1],to:W[i],dist:r.dist,tc:r.tc,pl:routeAlign()?P.legs[i-1]:null,alt:i>di})} }
-  else if(P) legs=P.legs.map((l,i)=>({from:{name:i?P.legs[i-1].to:'Start'},to:{name:l.to||''},dist:l.dist,tc:l.tt,pl:l,alt:i>=P.mainLegs}));
+  else if(P) legs=P.legs.map((l,i)=>({from:{name:i?P.legs[i-1].to:'Start'},to:{name:l.to||''},dist:l.dist,tc:l.tt??(l.tm!=null?norm360(l.tm+num('rVar')):NaN),pl:l,alt:i>=P.mainLegs}));
   const etd=parseEtd($('rEtd').value); let tMin=0, tot=0, fuel=0, aMin=0, aTot=0, aFuel=0;
   const rows=legs.map((L,i)=>{
     // ov = von Hand geänderte Tabellenwerte. Sie gehen vor; was davon abhängt, wird neu gerechnet statt aus dem PLOG genommen
     const ov=(W?L.to:L.pl).ov||{}, up=['tas','wd','tc','wca'].some(k=>ov[k]!=null);
     const lalt=ov.lvl??(L.to.lvl!=null?L.to.lvl:L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt);
-    const tas=ov.tas??(usePlogTas&&L.pl?L.pl.tas:kt(cruiseAt(C,'tas',lalt)));
+    const tas=ov.tas??(usePlogTas&&L.pl&&L.pl.tas?L.pl.tas:kt(cruiseAt(C,'tas',lalt)));
     const lwd=ov.wd??(plogWind&&L.pl?L.pl.wd:wd), lws=ov.ws??(plogWind&&L.pl?L.pl.ws:ws);
-    if(exact&&L.pl) L.tc=L.pl.tt;
-    else if(P&&P.abgeleitet&&L.pl&&L.pl.dist&&Math.abs(L.pl.dist-L.dist)>.5){L.dist=L.pl.dist;L.tc=L.pl.tt} // GPX ohne Platzrundenpunkte: Strecke und Kurs aus dem PLOG des Hinflugs
+    if(exact&&L.pl) L.tc=L.pl.tt??L.tc; // Spalten, die der PLOG nicht hat, rechnet das Dashboard
+    else if(P&&P.abgeleitet&&L.pl&&L.pl.dist&&Math.abs(L.pl.dist-L.dist)>.5){L.dist=L.pl.dist;L.tc=L.pl.tt??L.tc} // GPX ohne Platzrundenpunkte: Strecke und Kurs aus dem PLOG des Hinflugs
     const d0=L.dist; L.dist=ov.dist??L.dist; L.tc=ov.tc??L.tc; // d0: Strecke ohne Handeingabe, für die 5-NM-Regel der Platzrunde
     const w=windTri(L.tc,tas,lwd,lws); let wca=ov.wca??w.wca, mh=L.tc+wca-vr, gs=w.gs;
-    if(exact&&L.pl&&!up){mh=L.pl.mh; gs=L.pl.gs}
+    if(exact&&L.pl&&!up){mh=L.pl.mh??mh; gs=L.pl.gs??gs}
     gs=ov.gs??gs; if(ov.mh!=null){mh=ov.mh; wca=((mh+vr-L.tc+540)%360)-180}
     let min=L.dist/gs*60;
-    if(exact&&L.pl&&!up&&ov.gs==null&&ov.dist==null){const pv=i?P.legs[i-1].cumMin:0; min=L.pl.cumMin!=null&&pv!=null?L.pl.cumMin-pv:L.pl.min}
+    if(exact&&L.pl&&!up&&ov.gs==null&&ov.dist==null){const pv=i?P.legs[i-1].cumMin:0; min=L.pl.cumMin!=null&&pv!=null?L.pl.cumMin-pv:L.pl.min??min}
     min=ov.min??min; const l=ov.l??lph*min/60, th=mh+vr;
     if(L.alt){aMin+=min;aTot+=L.dist;aFuel+=l} else {tMin+=min;tot+=L.dist;fuel+=l}
     const t=L.alt?tMin+aMin:tMin;
@@ -1358,7 +1372,8 @@ function calcRoute(){
   if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und Route (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
   if(ROUTE.orig){const o=ROUTE.wps.slice(1,di+1).filter(w=>w.neu&&w.msa==null&&!(w.ov&&w.ov.msa!=null)).length;
     msgs.push([o?'warn':'info',`Route hier geändert, sie weicht vom geladenen Plan ab. Bitte Luftraum, Hindernisse, Höhen und Frequenzen für den neuen Weg prüfen.${o?` Für ${o===1?'einen neuen Abschnitt':o+' neue Abschnitte'} ist die Mindesthöhe (MSA) unbekannt und bleibt leer, bis du sie unter „Bearbeiten“ einträgst.`:''}`])}
-  if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG ist kein Wind gesetzt (000/00). Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
+  if(!P&&!ROUTE.ret&&ws===0) msgs.push(['warn','Ohne PLOG kennt das Dashboard keinen Höhenwind und rechnet mit Windstille, bis du ihn unter „Planung“ bei „Höhenwind“ einträgst. Mindesthöhen (MSA) und Frequenzen fehlen ebenfalls.']);
+  if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG steht kein Wind. Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
   if(rows.some(r=>!isFinite(r.gs)||r.gs<=0)) msgs.push(['bad','Wind stärker als TAS: Winddreieck nicht lösbar.']);
   // Kopplung
   if($('rCouple').checked){
@@ -1457,7 +1472,7 @@ function drawRoute(W,di){ if(W&&di==null) di=W.length-1;
   d.addEventListener('drop',e=>importFiles([...e.dataTransfer.files]));
   $('clearRoute').onclick=e=>{e.stopPropagation();ROUTE=null;IMPLOG=[];localStorage.removeItem('efmd_route');all()};
   $('plogTextBtn').onclick=()=>{IMPLOG=[];const P=parsePlogText($('plogText').value);
-    IMPLOG.push(P.legs.length?['ok',`PLOG-Text gelesen: ${P.legs.length} Teilstrecke(n).`]:['warn','Im Text wurde keine PLOG-Tabelle erkannt.']); applyImport(null,P)};
+    IMPLOG.push(P.legs.length?['ok',`PLOG-Text gelesen: ${P.legs.length} Teilstrecke(n).`]:['warn',noPlog(P,'Text')]); applyImport(null,P)};
   try{ROUTE=JSON.parse(localStorage.getItem('efmd_route')||'null')}catch(e){ROUTE=null}
 })();
 
@@ -1731,6 +1746,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.7.2',d:'28.12.2026',items:['PLOG-Import richtet sich jetzt nach der Kopfzeile der Tabelle. Zusätzliche, fehlende oder umgestellte Spalten (zum Beispiel missweisender Kurs, FuelR und FuelM) stören nicht mehr; Fehlendes rechnet das Dashboard selbst.','Wird eine PLOG-Tabelle nicht erkannt, nennt die Meldung den Grund und den Weg ohne PLOG.','Route ohne PLOG: Ein Hinweis erinnert daran, dass Höhenwind, Mindesthöhen und Frequenzen fehlen. Bisher wurde stillschweigend mit Windstille gerechnet.']},
   {v:'2.7.1',d:'28.12.2026',items:['Abgleich: Ein offenes Dashboard holt Änderungen von anderen Geräten jetzt von selbst, nach höchstens etwa 15 Sekunden. Nach einem Verbindungsfehler versucht es der Abgleich selbst erneut.','Unter „Pläne“ steht, wenn die aktuelle Planung noch nicht gespeichert ist und deshalb nur auf diesem Gerät liegt.']},
   {v:'2.7.0',d:'28.12.2026',items:['Prüfungsmodus im Schritt Start & Landung: Strecken, Windfaktoren und Eigengeschwindigkeit kommen nur aus den Tabellenzeilen des Handbuchs, ohne Interpolation. Bei Höhe und Temperatur gilt der nächstgelegene Tabellenwert. Die gewählte Zeile und der interpolierte Wert stehen zum Vergleich dabei, mit Warnung, wenn der Tabellenwert kürzer ist.','„Rechnung“ schlüsselt Start- und Landestrecke Schritt für Schritt auf: Formel, eingesetzte Zahlen und Quelle für Grundstrecke, Höhe, Temperatur, Belag und Wind.']},
   {v:'2.6.0',d:'28.12.2026',items:['Navigationsplan und Flugdurchführungsplan zeigen die Punkte der Platzrunde nicht mehr einzeln. Ihre Strecke und Zeit zählen beim nächsten Punkt mit. Unter „Bearbeiten“ lässt sich je Punkt festlegen, ob er zur Platzrunde gehört.','Alle Werte im Navigationsplan sind unter „Bearbeiten“ von Hand änderbar: Höhe, MSA, TAS, Kurs, Wind, Luvwinkel, Steuerkurs, GS, Strecke, Zeit, ETA und Liter. Abhängige Werte rechnen sich neu, geänderte Werte sind blau und lassen sich zurücksetzen.','Punkte der Route lassen sich entfernen, ersetzen und einfügen. Kurse, Strecken, Zeiten und Kraftstoff werden neu gerechnet, die geladene Route lässt sich wiederherstellen.']},

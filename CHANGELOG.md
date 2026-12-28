@@ -5,6 +5,14 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.7.2] – 2026-12-28
+### Behoben
+- PLOG-Import: Die Spalten werden aus der Kopfzeile der Tabelle gelesen statt fest erwartet. Zusätzliche (missweisender Kurs, FuelR, FuelM), fehlende und umgestellte Spalten stören nicht mehr; „Dist“ und „Time“ müssen vorhanden sein. Was fehlt, rechnet das Dashboard
+- Missweisung kommt direkt aus dem PLOG, wenn er Kurs °t und °m enthält
+### Geändert
+- Nicht erkannter PLOG: Die Meldung nennt den Grund und den Weg ohne PLOG
+- Route ohne PLOG: Hinweis, dass Höhenwind, Mindesthöhen und Frequenzen fehlen; bisher wurde stillschweigend mit Windstille gerechnet
+
 ## [2.7.1] – 2026-12-28
 ### Behoben
 - Abgleich: Ein sichtbares Dashboard fragt alle 15 Sekunden nach Änderungen von anderen Geräten. Bisher kamen sie nur beim Laden, beim Zurückkehren zur Seite oder mit „Abgleichen“ an

@@ -34,8 +34,8 @@ function change(nw){
     for(let i=1;i<nw.length;i++){
       const a=W.indexOf(nw[i-1]), b=W.indexOf(nw[i]); let l;
       if(!fresh(i)){ if(!old[a]) break; l={...old[a],min:dur(a)} } // Ausweichstrecke fehlt im PLOG
-      else { const t=old[b-1]||old[a], g=gcLeg(nw[i-1],nw[i]), w=windTri(g.tc,t.tas,t.wd,t.ws), c=!P.abgeleitet; same=false;
-        l={...t,to:b>0?t.to:wpName(nw[i]),msa:'',tt:Math.round(g.tc)%360,dist:Math.round(g.dist*10)/10,cum:null,
+      else { const t=old[b-1]||old[a], g=gcLeg(nw[i-1],nw[i]), w=windTri(g.tc,t.tas,t.wd,t.ws), c=!P.abgeleitet&&!!t.tas; same=false;
+        l={...t,to:b>0?t.to:wpName(nw[i]),msa:'',tt:Math.round(g.tc)%360,tm:null,dist:Math.round(g.dist*10)/10,cum:null,
           mh:c?Math.round(norm360(g.tc+w.wca-vr))%360:null,gs:c?Math.round(w.gs):null,min:c?Math.max(1,Math.round(g.dist/w.gs*60)):null} }
       const p=legs[legs.length-1], add=(x,y)=>x==null||y==null?null:Math.round((x+y)*10)/10;
       l.cumMin=add(p?p.cumMin:0,l.min); if(!same) l.cum=P.abgeleitet?null:add(p?p.cum:0,l.dist); legs.push(l);

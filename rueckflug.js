@@ -58,7 +58,7 @@ function reverseRoute(){
     const L=aligned?P.legs.slice(0,di):[];
     plog={...P,abgeleitet:true,mainLegs:L.length,etd:null,eta:null,sr:null,mct:null,ss:null,ect:null,minFuel:null,fob:null,endurMin:null,totDist:null,totMin:null,
       depElev:P.dstElev??null,dstElev:P.depElev??null,altElev:null,elevs:null,
-      legs:L.map((l,i)=>({...l,to:i?L[i-1].to:label(W[0]),tt:norm360(l.tt+180),mh:null,gs:null,cum:null,min:null,cumMin:null})).reverse()};
+      legs:L.map((l,i)=>({...l,to:i?L[i-1].to:label(W[0]),tt:l.tt==null?null:norm360(l.tt+180),tm:l.tm==null?null:norm360(l.tm+180),mh:null,gs:null,cum:null,min:null,cumMin:null})).reverse()};
   }
   const inp=hin.inputs, swap=(a,b)=>{const x=$(a).value; $(a).value=$(b).value; $(b).value=x};
   const ad=k=>BR.ad[k]||{}, dep=wps[0], dst=wps[wps.length-1], key=(w,r)=>w.icao||icaoOf(label(w))||r;
