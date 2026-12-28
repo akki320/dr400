@@ -1191,7 +1191,7 @@ function parsePLOG(pages){ // pages: [{w,lines:[{it:[{s,x,w}]}]}] oder [{w:0,lin
     let ai=0, trk=0; // °t oder °m steht in der Zeile unter der Kopfzeile, im Hochformat als TrkT, HdgM
     return lab.map(l=>{const g=l.match(/^(Trk|Hdg)([TM])?$/); if(g){const u=(g[2]||(deg.length===ang?deg[ai][1]:'')||(g[1]==='Hdg'||trk?'m':'t')).toLowerCase(); ai++; if(g[1]==='Trk') trk++; return g[1]==='Trk'?'t'+u:u==='t'?'th':'mh'}
       return {MSA:'msa',Level:'level',TAS:'tas',Wind:'wind',GS:'gs',Dist:'dist',Time:'time'}[l]||'x'})};
-  const cols=plogCols(), rx=c=>new RegExp('(?:^|\\s)'+c.map((k,i)=>k==='x'?`(?:${i?'\\s+':''}${COLRE.x})?`:(i?'\\s+':'')+COLRE[k]).join('')+'\\s*$');
+  const cols=plogCols(), rx=c=>{const n=c.findIndex(k=>k!=='x'); return new RegExp('(?:^|\\s)'+c.map((k,i)=>k==='x'?(i<n?`(?:${COLRE.x}\\s+)?`:`(?:\\s+${COLRE.x})?`):(i>n?'\\s+':'')+COLRE[k]).join('')+'\\s*$')};
   const legRx=rx(cols), totRx=rx(cols.filter(c=>/^(dist|time|x)$/.test(c))); P.cols=hi<0?null:noSun(all[hi]);
   // Ist ein Wert auf allen Teilstrecken gleich, lässt SkyDemon die Spalte weg und nennt ihn einmal: "Levels are 2.000 ft. Speeds are 136 kt TAS."
   const one=(c,re)=>{const k=!cols.includes(c)&&T.match(re); return k?k[1].replace(/\s/g,''):null};
