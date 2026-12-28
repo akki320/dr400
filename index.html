@@ -330,8 +330,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
           <div class="row"><div class="lab">Abflugdatum</div><span class="dt" data-ph="Datum wählen"><input type="date" id="rEtdD" max="2099-12-31" aria-label="Abflugdatum"></span><span class="unit"></span></div>
           <div class="row"><div class="lab">Abflugzeit in UTC<small id="rEtdLoc" aria-live="polite"></small></div><span class="dt" data-ph="wählen"><input type="time" id="rEtdT" aria-label="Abflugzeit in UTC" aria-describedby="rEtdLoc"></span><span class="unit">Z</span></div>
           <div class="row"><div class="lab">Reiseflughöhe<small id="rAltSrc"></small></div><input type="number" id="rAlt" value="4500" step="500" aria-label="Reiseflughöhe"><span class="unit">ft</span></div>
-          <div class="row"><div class="lab">Höhenwind</div><select id="rWsrc" aria-label="Windquelle"><option value="man">von Hand</option><option value="plog">aus PLOG</option></select></div>
+          <div class="row"><div class="lab">Höhenwind</div><select id="rWsrc" aria-label="Windquelle"><option value="man">von Hand</option><option value="dwd">aus DWD-Bericht</option><option value="plog">aus PLOG</option></select></div>
           <div class="row" id="rWindRow"><div class="lab">Richtung und Stärke<small id="rWindSrc">Richtung (woher) / Stärke</small></div><input type="number" id="rWdir" value="0" min="0" max="360" step="10" style="width:70px" aria-label="Windrichtung"><span class="unit">°</span><input type="number" id="rWspd" value="0" min="0" step="1" style="width:64px" aria-label="Windstärke"><span class="unit">kt</span></div>
+          <div class="row" id="rDwBox" style="display:block" hidden><textarea class="f" id="rDwTxt" rows="4" aria-label="Höhenwind aus dem DWD-Bericht" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Höhenwind hier einfügen, aus der DWD-Flugwetterübersicht oder der Segelflugvorhersage. Mehrere Gebiete nacheinander gehen auch."></textarea><input type="hidden" id="rDw"><div id="rDwOut" aria-live="polite"></div></div>
           <details class="fold"><summary><span class="lab">Weitere Einstellungen</span></summary><div class="sub-list">
             <div class="row"><div class="lab">Missweisung<small id="rVarSrc">+ Ost, − West</small></div><input type="number" id="rVar" value="3.4" step="0.1" aria-label="Missweisung"><span class="unit">°</span></div>
             <div class="row"><div class="lab">Eigengeschwindigkeit</div><select id="rTas" aria-label="TAS-Quelle"><option value="fhb">Handbuch (FHB 5.4)</option><option value="plog">aus PLOG</option></select></div>
@@ -636,6 +637,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
 <script src="rechenweg.js"></script>
+<script src="hoehenwind.js"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -1308,7 +1310,7 @@ function prefillFromRoute(newGpx,newPlog){
     const noWind=P.legs.every(l=>l.ws===0); P.noWind=noWind;
     const L=main.reduce((a,l)=>l.dist>a.dist?l:a,main[0]);
     if(!noWind){$('rWdir').value=L.wd;$('rWspd').value=L.ws;$('rWindSrc').textContent='aus PLOG (längste Teilstrecke)'; $('rWsrc').value=routeAlign()||!w?'plog':'man'; $('rTas').value=$('rWsrc').value==='plog'?'plog':$('rTas').value}
-    else {$('rWindSrc').textContent='PLOG ohne Wind, bitte eintragen'; $('rWsrc').value='man'}
+    else {$('rWindSrc').textContent='PLOG ohne Wind, bitte eintragen'; if($('rWsrc').value!=='dwd') $('rWsrc').value='man'}
     const vs=P.legs.map(l=>{if(l.tt!=null&&l.tm!=null) return ((l.tt-l.tm+540)%360)-180; if(l.tt==null||l.mh==null||!l.tas) return NaN; const wt=windTri(l.tt,l.tas,l.wd,l.ws); return ((l.tt+(wt.wca||0)-l.mh+540)%360)-180}).filter(isFinite).sort((a,b)=>a-b);
     if(vs.length){$('rVar').value=Math.round(vs[Math.floor(vs.length/2)]);$('rVarSrc').textContent='aus PLOG abgeleitet (Kurs °t / Steuerkurs °m), + Ost'}
     if(P.etd) $('rEtd').value=P.etd;
@@ -1333,11 +1335,12 @@ function calcRoute(){
   $('depName').textContent=''; $('dstName').textContent='';
   COUPLED.forEach(i=>{$(i).readOnly=false;$(i).classList.remove('cpl')});
   if(!has){ if(!IMPLOG.length) impMsg([['info','Noch keine Route geladen. Aus SkyDemon passen der gespeicherte Flugplan (.flightplan) oder die Route als GPX; PLOG über Drucken → Als PDF sichern.']]); return }
-  const P=ROUTE.plog, W=ROUTE.wps, alt=num('rAlt'), wd=num('rWdir'), ws=num('rWspd'), vr=num('rVar');
+  const P=ROUTE.plog, W=ROUTE.wps, alt=num('rAlt'), wd=num('rWdir'), ws=$('rWsrc').value==='dwd'?0:num('rWspd'), vr=num('rVar');
   const C=CRUISE[$('pwr').value]; const fhbTas=kt(cruiseAt(C,'tas',alt)); const lph=C.lph;
   const usePlogTas=$('rTas').value==='plog'&&P&&P.legs.length;
   const msgs=[...IMPLOG];
   const di=W?destIdx():(P?P.mainLegs:0); const plogWind=$('rWsrc').value==='plog'&&P&&(routeAlign()||!W);
+  const dw=dwdOn(), dwL=dw?dwdLegs(W?W.slice(1):P.legs):null, dwU=[]; // Höhenwind aus dem DWD-Bericht je Teilstrecke
   const exact=plogWind&&usePlogTas&&!P.abgeleitet; // Wind und TAS aus dem PLOG: dann gelten dessen Kurse, GS und Zeiten unverändert
   if(examOn()&&usePlogTas) msgs.push(['info','Prüfungsmodus: Die Eigengeschwindigkeit stammt aus dem PLOG, nicht aus dem Handbuch. Umstellen unter „Eigengeschwindigkeit“.']);
   let legs=[];
@@ -1349,7 +1352,8 @@ function calcRoute(){
     const ov=(W?L.to:L.pl).ov||{}, up=['tas','wd','tc','wca'].some(k=>ov[k]!=null);
     const lalt=ov.lvl??(L.to.lvl!=null?L.to.lvl:L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt);
     const tas=ov.tas??(usePlogTas&&L.pl&&L.pl.tas?L.pl.tas:kt(cruiseAt(C,'tas',lalt)));
-    const lwd=ov.wd??(plogWind&&L.pl?L.pl.wd:wd), lws=ov.ws??(plogWind&&L.pl?L.pl.ws:ws);
+    const dwi=dw?dwdWind(dwL[i],lalt,etd!=null?etd+(tMin+aMin)*60000:null):null; if(dwi&&ov.wd==null) dwU.push(dwi);
+    const lwd=ov.wd??(dwi?dwi.d:plogWind&&L.pl?L.pl.wd:wd), lws=ov.ws??(dwi?dwi.s:plogWind&&L.pl?L.pl.ws:ws);
     if(exact&&L.pl) L.tc=L.pl.tt??L.tc; // Spalten, die der PLOG nicht hat, rechnet das Dashboard
     else if(P&&P.abgeleitet&&L.pl&&L.pl.dist&&Math.abs(L.pl.dist-L.dist)>.5){L.dist=L.pl.dist;L.tc=L.pl.tt??L.tc} // GPX ohne Platzrundenpunkte: Strecke und Kurs aus dem PLOG des Hinflugs
     const d0=L.dist; L.dist=ov.dist??L.dist; L.tc=ov.tc??L.tc; // d0: Strecke ohne Handeingabe, für die 5-NM-Regel der Platzrunde
@@ -1361,7 +1365,7 @@ function calcRoute(){
     min=ov.min??min; const l=ov.l??lph*min/60, th=mh+vr;
     if(L.alt){aMin+=min;aTot+=L.dist;aFuel+=l} else {tMin+=min;tot+=L.dist;fuel+=l}
     const t=L.alt?tMin+aMin:tMin;
-    return {...L,ov,d0,nd:ov.dist??(exact&&L.pl?L.pl.dist:L.dist),l,tas,lalt,wd:lwd,ws:lws,wca,th,mh,gs,min,eta:etd!=null?etd+t*60000:null}});
+    return {...L,ov,dw:dwi,d0,nd:ov.dist??(exact&&L.pl?L.pl.dist:L.dist),l,tas,lalt,wd:lwd,ws:lws,wca,th,mh,gs,min,eta:etd!=null?etd+t*60000:null}});
   const mainRows=rows.filter(r=>!r.alt), grp=mainRows.length?legGroups(mainRows).groups:[];
   const effHw=tMin>0?mainRows.reduce((s,r)=>s+r.tas*r.min,0)/tMin-tot/(tMin/60):0;
   RT={rows,exact,man:rows.some(r=>Object.keys(r.ov).some(k=>!['lvl','msa','l'].includes(k))),fMan:mainRows.some(r=>r.ov.l!=null),aMan:rows.some(r=>r.alt&&r.ov.l!=null),di,tot,tMin,fuel,effHw,etd,eta:etd!=null?etd+tMin*60000:null,aTot,aMin,aFuel};
@@ -1372,8 +1376,11 @@ function calcRoute(){
   if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und Route (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
   if(ROUTE.orig){const o=ROUTE.wps.slice(1,di+1).filter(w=>w.neu&&w.msa==null&&!(w.ov&&w.ov.msa!=null)).length;
     msgs.push([o?'warn':'info',`Route hier geändert, sie weicht vom geladenen Plan ab. Bitte Luftraum, Hindernisse, Höhen und Frequenzen für den neuen Weg prüfen.${o?` Für ${o===1?'einen neuen Abschnitt':o+' neue Abschnitte'} ist die Mindesthöhe (MSA) unbekannt und bleibt leer, bis du sie unter „Bearbeiten“ einträgst.`:''}`])}
-  if(!P&&!ROUTE.ret&&ws===0) msgs.push(['warn','Ohne PLOG kennt das Dashboard keinen Höhenwind und rechnet mit Windstille, bis du ihn unter „Planung“ bei „Höhenwind“ einträgst. Mindesthöhen (MSA) und Frequenzen fehlen ebenfalls.']);
-  if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG steht kein Wind. Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
+  if(dw) msgs.push(...dwdMsgs(dwU,etd));
+  const noDw=$('rWsrc').value==='dwd'&&!dw; if(noDw) msgs.push(['warn','Noch kein DWD-Höhenwind übernommen. Bis dahin rechnet das Dashboard mit Windstille.']);
+  else if(!P&&!ROUTE.ret&&!dw&&ws===0) msgs.push(['warn','Ohne PLOG kennt das Dashboard keinen Höhenwind und rechnet mit Windstille, bis du ihn unter „Planung“ bei „Höhenwind“ einträgst oder aus dem DWD-Bericht einfügst.']);
+  if(!P&&!ROUTE.ret) msgs.push(['info','Ohne PLOG fehlen Mindesthöhen (MSA) und Frequenzen.']);
+  if(P&&P.noWind&&ws===0&&!dw&&!noDw) msgs.push(['warn','Im PLOG steht kein Wind. Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
   if(rows.some(r=>!isFinite(r.gs)||r.gs<=0)) msgs.push(['bad','Wind stärker als TAS: Winddreieck nicht lösbar.']);
   // Kopplung
   if($('rCouple').checked){
@@ -1391,7 +1398,7 @@ function calcRoute(){
   if(dayMsg) msgs.push(dayMsg); RT.dayMsg=dayMsg;
   $('routeStats').innerHTML=[
     ['Strecke',f(tot),'NM',`${f(tot*1.852)} km · ${grp.length} Teilstrecke${grp.length==1?'':'n'}${aTot?` · + ${f(aTot)} NM Ausweich`:''}`,''],
-    ['Flugzeit',hm2(tMin),'h',`GS Ø ${f(tMin?tot/(tMin/60):0)} kt · Wind ${plogWind?'aus PLOG':p3(wd)+'/'+String(ws).padStart(2,'0')}`,''],
+    ['Flugzeit',hm2(tMin),'h',`GS Ø ${f(tMin?tot/(tMin/60):0)} kt · Wind ${dw?'aus DWD-Bericht':plogWind?'aus PLOG':p3(wd)+'/'+String(ws).padStart(2,'0')}`,''],
     ['Ankunft',etaTxt,'',RT.etd!=null?`Abflug ${hhmm(RT.etd)} Z`:'Abflugzeit eintragen',dayMsg?(dayMsg[0]==='ok'?'':'bad'):'na'],
     ['Streckenkraftstoff',f(fuel,1),'L',`${f(lph)} L/h · ${$('pwr').value} %${aFuel?` · Ausweich ${f(aFuel,1)} L`:''}`,''],
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
@@ -1746,6 +1753,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.8.0',d:'28.12.2026',items:['Route: Höhenwind aus dem DWD-Bericht. Unter „Höhenwind“ den Windabschnitt der Flugwetterübersicht oder der Segelflugvorhersage einfügen, auch mehrere GAFOR-Gebiete. Je Teilstrecke gilt der Wind in der geplanten Höhe zur nächstliegenden Uhrzeit.','Das GAFOR-Gebiet je Teilstrecke wählst du selbst. Fehlen im Text Datum, Uhrzeit oder Einheit, weist das Dashboard darauf hin.']},
   {v:'2.7.2',d:'28.12.2026',items:['PLOG-Import richtet sich jetzt nach der Kopfzeile der Tabelle. Zusätzliche, fehlende oder umgestellte Spalten (zum Beispiel missweisender Kurs, FuelR und FuelM) stören nicht mehr; Fehlendes rechnet das Dashboard selbst.','Wird eine PLOG-Tabelle nicht erkannt, nennt die Meldung den Grund und den Weg ohne PLOG.','Route ohne PLOG: Ein Hinweis erinnert daran, dass Höhenwind, Mindesthöhen und Frequenzen fehlen. Bisher wurde stillschweigend mit Windstille gerechnet.']},
   {v:'2.7.1',d:'28.12.2026',items:['Abgleich: Ein offenes Dashboard holt Änderungen von anderen Geräten jetzt von selbst, nach höchstens etwa 15 Sekunden. Nach einem Verbindungsfehler versucht es der Abgleich selbst erneut.','Unter „Pläne“ steht, wenn die aktuelle Planung noch nicht gespeichert ist und deshalb nur auf diesem Gerät liegt.']},
   {v:'2.7.0',d:'28.12.2026',items:['Prüfungsmodus im Schritt Start & Landung: Strecken, Windfaktoren und Eigengeschwindigkeit kommen nur aus den Tabellenzeilen des Handbuchs, ohne Interpolation. Bei Höhe und Temperatur gilt der nächstgelegene Tabellenwert. Die gewählte Zeile und der interpolierte Wert stehen zum Vergleich dabei, mit Warnung, wenn der Tabellenwert kürzer ist.','„Rechnung“ schlüsselt Start- und Landestrecke Schritt für Schritt auf: Formel, eingesetzte Zahlen und Quelle für Grundstrecke, Höhe, Temperatur, Belag und Wind.']},
@@ -1777,7 +1785,7 @@ function buildVersions(){
 }
 
 /* ======================= Persistenz & Init ======================= */
-const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
+const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rDw','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
 const DEFAULTS={}; IDS.forEach(i=>{const e=$(i); DEFAULTS[i]=e.type==='checkbox'?e.checked:e.value}); // vor load(): Vorgaben aus dem HTML
 function save(){const o={_vorgaben:'1.3.1'};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
 function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');

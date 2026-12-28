@@ -5,6 +5,12 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.8.0] – 2026-12-28
+### Neu
+- Route: Höhenwind „aus DWD-Bericht“. Eingefügt wird der Windabschnitt der Flugwetterübersicht oder der Segelflugvorhersage (km/h wird umgerechnet), auch mehrere GAFOR-Gebiete nacheinander (`hoehenwind.js`)
+- Je Teilstrecke gilt der Wind in der geplanten Höhe (zwischen zwei Stufen als Vektor interpoliert) zur nächstliegenden Uhrzeit. Das Gebiet je Teilstrecke wird gewählt, weil keine GAFOR-Grenzen mit freier Lizenz gefunden wurden
+- Hinweise, wenn im Text Datum, Uhrzeit oder Einheit fehlen, die Uhrzeit mehr als 3 Stunden neben dem Flug liegt oder die Höhe außerhalb der Tabelle
+
 ## [2.7.2] – 2026-12-28
 ### Behoben
 - PLOG-Import: Die Spalten werden aus der Kopfzeile der Tabelle gelesen statt fest erwartet. Zusätzliche (missweisender Kurs, FuelR, FuelM), fehlende und umgestellte Spalten stören nicht mehr; „Dist“ und „Time“ müssen vorhanden sein. Was fehlt, rechnet das Dashboard

@@ -38,7 +38,7 @@ window.retFuelText=()=>{const q=ROUTE&&ROUTE.ret; if(!q||fuelManual()) return ''
 /* ---------- Offene Prüfpunkte ---------- */
 const OPEN={rwy:['dep','Bahnrichtung'],avail:['dep','TORA'],surfTO:['dep','Belag'],wspd:['dep','Wind'],oat:['dep','Temperatur'],qnh:['dep','QNH'],
   drwy:['dst','Bahnrichtung'],dlda:['dst','LDA'],brk:['dst','Bremsen'],dwspd:['dst','Wind'],doat:['dst','Temperatur'],dqnh:['dst','QNH'],rWspd:['','Höhenwind der Strecke']};
-const ALIAS={wdir:'wspd',dwdir:'dwspd',rWdir:'rWspd',rWsrc:'rWspd'};
+const ALIAS={wdir:'wspd',dwdir:'dwspd',rWdir:'rWspd',rWsrc:'rWspd',rDw:'rWspd'};
 window.retDone=ids=>{const q=ROUTE&&ROUTE.ret; if(!q) return; const k=ids.filter(Boolean).map(i=>ALIAS[i]||i); if(q.open.some(i=>k.includes(i))){q.open=q.open.filter(i=>!k.includes(i)); saveRoute()}};
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.id) retDone([e.target.id])},true)); // vor all()
 function openText(){
@@ -52,7 +52,7 @@ function reverseRoute(){
   if(!ROUTE||!ROUTE.wps) return;
   const hin=JSON.parse(JSON.stringify(planObject())); // ruft all() auf, RT und WB sind danach aktuell
   const W=ROUTE.wps, di=destIdx(), P=ROUTE.plog, aligned=routeAlign(), etaHin=RT.eta;
-  const wps=W.slice(0,di+1).reverse().map(({msa,lvl,neu,ov,...w})=>w);
+  const wps=W.slice(0,di+1).reverse().map(({msa,lvl,neu,ov,dg,...w})=>w);
   let plog=P||null;
   if(P){
     const L=aligned?P.legs.slice(0,di):[];

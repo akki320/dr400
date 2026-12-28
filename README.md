@@ -8,6 +8,8 @@ SkyDemon-Import: Unter „Route“ den SkyDemon-Flugplan (`.flightplan`) oder di
 
 Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route“ den Ausweichflugplatz eingeben, Verbrauch prüfen und die gemeldeten Werte aktualisieren (`rueckflug.js`).
 
+Höhenwind: Unter „Route“ bei „Höhenwind“ den Windabschnitt aus der DWD-Flugwetterübersicht oder der Segelflugvorhersage je GAFOR-Gebiet einfügen (`hoehenwind.js`). Das Dashboard ruft beim DWD nichts ab; das Gebiet je Teilstrecke wird von Hand gewählt.
+
 Prüfungsmodus: Schalter in „Start & Landung“. Rechnet nur mit Werten, die so in den Handbuch-Tabellen stehen; bei Höhe und Temperatur gilt der nächstgelegene. Unter „Rechnung“ steht in beiden Modi jeder Schritt mit Formel, Zahlen und Quelle (`rechenweg.js`).
 
 PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
@@ -18,7 +20,7 @@ Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öf
 
 Konto: Nach der Anmeldung (Firebase, E-Mail und Passwort) werden gespeicherte Pläne mit dem eigenen Konto abgeglichen. Einrichtung: Web-Konfiguration in `firebase/config.js`, Zugriffsregeln aus `firebase/firestore.rules` mit eigener Nutzer-UID in der Firebase-Konsole eintragen. Steht dort `null`, ist die Anmeldung ausgeblendet. `vendor/firebase.min.js` baut `sh tools/build-firebase.sh`.
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`rechenweg.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Öffnen: `index.html` im Browser. Die Nebendateien (`rechenweg.js`, `hoehenwind.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

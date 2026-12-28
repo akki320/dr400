@@ -5,7 +5,7 @@ const STEPS=[['route','Route'],['wx','Wetter & NOTAM'],['fuel','Kraftstoff'],['w
 const PAGES=[...STEPS,['fin','Abschluss']];
 const WX=['wdir','wspd','oat','qnh','metA','dwdir','dwspd','doat','dqnh','dmetA'];
 const FIELDS={
-  route:['rEtd','rAlt','rWsrc','rWdir','rWspd','rVar','rTas','rCouple','bSS','bFreqDep','bFreqDst'],
+  route:['rEtd','rAlt','rWsrc','rWdir','rWspd','rDw','rVar','rTas','rCouple','bSS','bFreqDep','bFreqDst'],
   wx:[...WX,'rEtd','bGafor','bWxUntil','bWxHead','bWx','bPib','bPibTs','bNoNotam','bNotam','bInfo'],
   fuel:['fr','ffl','ffr','fa','auxOn','pwr','taxi','climbAdd','apL','cont','resMin','dist','calt','hw','altDist'],
   wb:['pil','cop','rl','rr','bag','rho','burnFrom'],
@@ -113,7 +113,7 @@ window.drawFlow=()=>{
   $('p-route').classList.toggle('has',!!ROUTE);
   if(ROUTE) set('impInfo',`${esc(ROUTE.name||'Route')}<small>${ROUTE.ret&&ROUTE.ret.abgeleitet?'aus dem Hinflug abgeleitet':[ROUTE.wps&&(ROUTE.src||'GPX'),ROUTE.plog&&'PLOG'].filter(Boolean).join(' und ')+' geladen'}</small>`);
   drawLoad();
-  $('rWindRow').hidden=$('rWsrc').value==='plog'; $('rWindRow').style.display=$('rWindRow').hidden?'none':'';
+  $('rWindRow').hidden=$('rWsrc').value!=='man'; drawDwd(); $('rWindRow').style.display=$('rWindRow').hidden?'none':'';
   set('sumFreq',N?[N.dep,N.dst].map(a=>{const m=plogFreq(icaoOf(a)).match(/[\d.,]+$/); return m?`${icaoOf(a)} ${m[0]}`:''}).filter(Boolean).join(' · '):'');
   set('sumPlog',ROUTE&&ROUTE.plog&&!ROUTE.plog.abgeleitet?'':'kein eigener PLOG');
   quiet('impMsgs');
