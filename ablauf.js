@@ -32,7 +32,7 @@ function sig(s){
   if(s==='fuel') x.push(FUEL.minReq);
   if(s==='wb') x.push(f(WB.tom,1),f(WB.lm,1),f(WB.tcg,3),f(WB.lcg,3));
   if(s==='tl') x.push(f(WB.tom,1),f(WB.lm,1),adData(N).map(a=>[a.key,BR.ad[a.key]]),BR.day);
-  if(['route','fuel','tl'].includes(s)&&examOn()) x.push('Prüfungsmodus');
+  if(s==='tl') x.push('Spalte',$('mTO').value,$('mLD').value);
   return hash(JSON.stringify([FIELDS[s].map(val),x]));
 }
 const metMissing=()=>[['','Abflug'],['d','Ziel']].filter(([p])=>!$(p+'metA').value&&WX.slice(0,4).every(i=>$(p+i).value===DEFAULTS[p+i])).map(x=>x[1]);
@@ -100,7 +100,6 @@ window.drawFlow=()=>{
   const home=p==='home'; $('homeBtn').toggleAttribute('aria-current',home);
   set('hdRoute',home?'D-EFMD':N?`${esc(ap(N.dep))} → ${esc(ap(N.dst))}`:'Neuer Flug');
   set('hdSub',home?'Robin DR 400/180':etd!=null?`${new Date(etd).toISOString().slice(0,10).split('-').reverse().join('.')} · ${hhmm(etd)} Z`:'D-EFMD');
-  $('hdExam').hidden=!examOn();
   // Startseite: angefangene Planung beim ersten offenen Schritt fortsetzen
   const nx=PAGES[ST.findIndex(s=>!s.done)]||PAGES[5], run=!!N||!!openPlan()||unsaved(), nP=plans().length;
   $('homeNow').className=run?'run':'';
@@ -133,7 +132,7 @@ window.drawFlow=()=>{
   set('fuelLine',U.extra>=0?`<span class="t-ok">Reicht, ${L(U.extra)} über dem Minimum</span>`:`<span class="t-bad">Es fehlen ${L(-U.extra)}</span>`);
   $('fuelBar').style.background=U.extra>=0?'var(--green)':'var(--red)';
   set('needList',r(`Strecke ${isFinite(U.tMin)?hm2(U.tMin)+' h':''}`,'',L(U.trip))+r('Rollen, Steigflug, An- und Abflug','',L(U.taxi+U.clb+U.ap))+r(`Unvorhergesehenes ${f(num('cont'))} %`,'',L(U.cont))+(U.altF>0?r(`Ausweichplatz ${f(num('altDist'))} NM`,'',L(U.altF)):'')+r(`Endreserve ${f(num('resMin'))} min`,'',L(U.res))+r('<b>Mindestens nötig</b>','',`<b>${L(U.minReq)}</b>`,'x'));
-  const C=CRUISE[$('pwr').value]; set('tasNote',`TAS ${f(kt(cruiseAt(C,'tas',num('calt'))))} kt in ${f(num('calt'))} ft`);
+  const C=CRUISE[$('pwr').value]; set('tasNote',`TAS ${f(kt(interp1(C.alts,C.tas,num('calt'))))} kt in ${f(num('calt'))} ft`);
   set('sumDist',`${f(num('dist'))} NM${coupled?' aus Schritt 1':''}`); set('sumBurn',L(num('burn'))); set('sumAdd',`${f(U.taxi,U.taxi%1?1:0)} + ${f(U.clb,U.clb%1?1:0)} + ${f(U.ap,U.ap%1?1:0)} L`); quiet('fuelMsgs');
   // 4 Beladung
   set('wbFuel',f(WB.totL*WB.rho,1)); set('wbFuelNote',`${f(WB.totL,WB.totL%1?1:0)} L aus Schritt 3`);
@@ -185,7 +184,7 @@ $('legAll').onclick=()=>{$('legAll').textContent=$('legTab').classList.toggle('f
 $('finSave').onclick=()=>{savePlan(false); if(PLMSG.some(m=>m[0]==='bad')) go('plans')};
 /* Neuer Flug: alles leeren außer Flugzeugwerten und Zuschlägen */
 const KEEP=['rho','auxOn','sf','taxi','climbAdd','apL','cont','resMin','pwr','burnFrom'];
-window.newFlight=()=>{IDS.forEach(i=>{if(KEEP.includes(i)) return; const e=$(i); if(e.type==='checkbox') e.checked=DEFAULTS[i]; else e.value=DEFAULTS[i]});
+window.newFlight=()=>{setCols(); IDS.forEach(i=>{if(KEEP.includes(i)) return; const e=$(i); if(e.type==='checkbox') e.checked=DEFAULTS[i]; else e.value=DEFAULTS[i]});
   ROUTE=null; IMPLOG=[]; BRMSG=[]; PLMSG=[]; BR={rem:{},day:{},ad:BR.ad}; localStorage.removeItem('efmd_route'); setCur(null); flowReset(); all()};
 $('newFlight').onclick=()=>{if(unsaved()&&!confirm('Die aktuelle Planung hat ungespeicherte Änderungen. Trotzdem einen neuen Flug beginnen?')) return; newFlight(); go('route')};
 

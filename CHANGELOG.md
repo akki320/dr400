@@ -5,6 +5,15 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.10.0] – 2026-12-28
+### Geändert
+- Start & Landung: eine Rechnung mit wählbarer Tabellenspalte, getrennt für Start (900, 1000, 1100 kg) und Landung (845, 945, 1045 kg). Die mittlere Spalte ist der Mittelwert der beiden Handbuchspalten, aufgerundet auf ganze Meter. Vorgewählt ist die nächstgelegene Spalte; eine eigene Wahl wird im Plan gespeichert
+- Höhe und Temperatur: nächstgelegene Tabellenzeile, Gegenwind: nächstniedrigere Handbuchstufe. Das Ergebnis ist ein Näherungswert. Der genau interpolierte Wert steht zur Kontrolle darunter; Warnung, wenn die Näherung mehr als 10 % zu kurz ist oder die Bahn nur nach der Näherung reicht
+- „Rechnung“ ist auf eine kurze Tabelle gekürzt
+- Handbuch-Tabellen zeigen die mittlere Spalte farbig als berechnet
+### Entfernt
+- Prüfungsmodus
+
 ## [2.9.0] – 2026-12-28
 ### Neu
 - Wetter & NOTAM: Das Eingabefeld erkennt TAF, einzeln oder zusammen mit dem METAR (`taf.js`). Angezeigt wird der Zustand zur Abflug- bzw. Ankunftszeit: Grundvorhersage samt abgeschlossener BECMG und FM, dazu laufende Übergänge, TEMPO und PROB

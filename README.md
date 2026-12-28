@@ -12,7 +12,7 @@ Höhenwind: Unter „Route“ bei „Höhenwind“ den Windabschnitt aus der DWD
 
 METAR und TAF: Unter „Wetter & NOTAM“ je Platz den Text einfügen, auch beides zusammen. Vom TAF steht dort, was zur geplanten Abflug- oder Ankunftszeit gilt; der Wind wird erst auf Knopfdruck für Start & Landung eingesetzt (`taf.js`).
 
-Prüfungsmodus: Schalter in „Start & Landung“. Rechnet nur mit Werten, die so in den Handbuch-Tabellen stehen; bei Höhe und Temperatur gilt der nächstgelegene. Unter „Rechnung“ steht in beiden Modi jeder Schritt mit Formel, Zahlen und Quelle (`rechenweg.js`).
+Start- und Landestrecke: Näherung aus den Handbuch-Tabellen mit wählbarer Massenspalte; die mittlere Spalte ist der Mittelwert der beiden Handbuchspalten. Unter „Rechnung“ steht jeder Schritt mit den Tabellenwerten (`rechenweg.js`).
 
 PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
 

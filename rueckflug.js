@@ -64,6 +64,7 @@ function reverseRoute(){
   const ad=k=>BR.ad[k]||{}, dep=wps[0], dst=wps[wps.length-1], key=(w,r)=>w.icao||icaoOf(label(w))||r;
   const str=w=>String(ad(key(w,'')).str||'').split('/').map(x=>/^\s*\d+([.,]\d+)?\s*$/.test(x)?x.trim():'');
   swap('elev','delev'); swap('qnh','dqnh'); swap('oat','doat'); swap('rwy','drwy'); swap('wdir','dwdir'); swap('bFreqDep','bFreqDst');
+  setCols(); // andere Massen: Tabellenspalte neu vorschlagen
   $('wspd').value=0; $('dwspd').value=0; ['met','metA','dmet','dmetA'].forEach(i=>$(i).value='');
   swap('tafA','dtafA'); ['','d'].forEach(k=>{const t=tafApplied(k); if(t) applyTaf(k,t)}); // TAF bleibt beim Platz, eingesetzter Wind nicht
   $('avail').value=str(dep)[0]||''; $('dlda').value=str(dst)[1]||''; // TORA und LDA sind verschiedene Werte, daher nur aus den Flugplatzdaten

@@ -5,7 +5,7 @@
 const S=72/110, PH=595.2756, PW=841.8898;
 const de=(v,n=1)=>v==null||!isFinite(v)?'':v.toFixed(n).replace('.',',');
 const th=v=>v==null||!isFinite(v)?'':String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const nz=v=>isFinite(v)?String(v):'–', zeile=c=>c.err?'kein Handbuchwert':`Tab. ${c.m} kg, ${th(c.h)} ft, ${c.t>0?'+':''}${c.t} °C`;
+const nz=v=>isFinite(v)?String(v):'–', zeile=(T,c)=>`Tab. ${colName(T,c.m)}, ${th(c.h)} ft, ${c.t>0?'+':''}${c.t} °C`;
 const sg=v=>!isFinite(v)?'–':v===0?'0':(v>0?'+':'-')+Math.abs(v);
 const pad=v=>String(v).padStart(2,'0');
 const hm=min=>{const m=Math.max(0,Math.floor(min+1e-6)); return `${Math.floor(m/60)}:${pad(m%60)}`};
@@ -85,9 +85,9 @@ function formFields(B){
   const st=(k,g)=>[g(T[k][0]),g(T[k][1]),g(L[k][1]),g(L[k][0])];
   [[600,[av,av,ld,ld]],[623,[null,av,null,null]],[645,['','','','']],[667,st('base',nz)],[689,st('alt',sg)],[710,st('temp',sg)],[732,st('wind',sg)],[754,['–','–','–','–']],[776,st('grass',sg)],[797,st('surf',sg)],[818,st('total',nz)],[840,['','','','']]]
     .forEach(([y,v])=>c4.forEach((c,i)=>{if(v[i]!==null) C(c[0],c[1],y,y+(y===600?23:22),v[i],y===818)}));
-  const tab=(m,a,b)=>m>b?`ÜBER Tabelle ${b} kg`:m<=a?`Tab. ${a} kg`:`interpol. ${a}/${b} kg`, id=a=>[icaoOf(a.name)||a.name,a.v.id&&'RWY '+a.v.id].filter(Boolean).join(' ');
-  add(825,1257,862,873,`Start ${id(B.ad[0])}: ${th(TLX.tom)} kg (${T.cell?zeile(T.cell):tab(TLX.tom,900,1100)}), Druckhöhe ${th(TLX.D.pa)} ft, ${de(TLX.D.oat,0)} °C, ${TLX.grass?'Gras':'Beton/Asphalt'}`);
-  add(825,1257,873,884,`Landung ${id(B.ad[1])}: ${th(TLX.lm)} kg (${L.cell?zeile(L.cell):tab(TLX.lm,845,1045)}), Druckhöhe ${th(TLX.Z.pa)} ft, ${de(TLX.Z.oat,0)} °C, ${TLX.nobrk?'ohne Bremsen, Gras':'mäßig gebremst'}`);
+  const id=a=>[icaoOf(a.name)||a.name,a.v.id&&'RWY '+a.v.id].filter(Boolean).join(' ');
+  add(825,1257,862,873,`Start ${id(B.ad[0])}: ${th(TLX.tom)} kg (${zeile(TO,T.cell)}), Druckhöhe ${th(TLX.D.pa)} ft, ${de(TLX.D.oat,0)} °C, ${TLX.grass?'Gras':'Beton/Asphalt'}`);
+  add(825,1257,873,884,`Landung ${id(B.ad[1])}: ${th(TLX.lm)} kg (${zeile(LD,L.cell)}), Druckhöhe ${th(TLX.Z.pa)} ft, ${de(TLX.Z.oat,0)} °C, ${TLX.nobrk?'ohne Bremsen, Gras':'mäßig gebremst'}`);
   const wt=TLX.wfD<1||TLX.wfZ<1?`Windfaktor Start ${de(TLX.wfD,2)} / Landung ${de(TLX.wfZ,2)}`:'ohne Wind-Gutschrift';
   add(825,1257,884,895,`${wt}${TLX.sf>1?` · Oberfläche = Sicherheitszuschlag ${de((TLX.sf-1)*100,0)} %`:''} · Neigung und nasse Piste im FHB nicht erfasst`);
   return F;
@@ -151,19 +151,16 @@ async function buildPDF(){
   const p4=doc.addPage([PW,PH]); T(p4,40,42,`Nachweis der Berechnung D-EFMD${tail?' – '+tail:''}`,{size:13,font:BO});
   const n=nz, tabBlock=(x,ttl,src,Tb,m,A,o,rough,wf,labels)=>{
     T(p4,x,66,ttl,{size:10.5,font:BO}); T(p4,x+248,66,src,{size:8,color:GREY,right:true}); let y=78;
-    const [m0,m1]=Tb.masses, mm=Math.min(m1,Math.max(m0,m)); const k=A.pa<=Tb.alts[1]?0:1, hs=[Tb.alts[k],Tb.alts[k+1]], col=rough?2:0;
-    const at=(mk,h,c)=>interp1(Tb.temps[h],Tb.d[mk][h].map(r=>r[c]),A.oat);
-    y=table(p4,x,y,[130,59,59],[['Eingaben','',''],['Masse / gerechnet mit',`${de(m)} kg`,o.cell?o.cell.err?'–':`${o.cell.m} kg`:`${de(mm)} kg`],['Platzhöhe / QNH',`${th(A.elev)} ft`,`${de(A.qnh,0)} hPa`],['Druckhöhe / Dichtehöhe',`${th(A.pa)} ft`,`${th(A.da)} ft`],['Temperatur / ISA',`${de(A.oat)} °C`,`${de(A.isa)} °C`],['Gegenwind / Seitenwind',`${de(A.hw)} kt`,`${de(Math.abs(A.xw))} kt`]],{size:8,lh:13.5})+8;
-    const c=o.cell;
-    if(c) y=table(p4,x,y,[130,59,59],[[`Handbuchwerte ${labels[rough?1:0]}`,'Roll m','über 15 m'],...(c.err?[['kein Handbuchwert','–','–']]:[[0,1,0],[c.h,1,0],[c.h,c.i,0],...(rough?[[c.h,c.i,2]]:[])].filter((a,i,l)=>l.findIndex(b=>b.join()===a.join())===i).map(([h,i,k])=>[`${c.m} kg, ${th(h)} ft, ${Tb.temps[h][i]} °C${rough?k?', '+labels[1]:', '+labels[0]:''}`,n(Tb.d[c.m][h][i][k+1]),n(Tb.d[c.m][h][i][k])]))],{size:8,lh:13.5})+8;
-    else y=table(p4,x,y,[130,59,59],[[`Tabelle ${labels[rough?1:0]}, ${de(A.oat,0)} °C`,'Roll m','über 15 m'],...[m0,m1].flatMap(mk=>hs.map(h=>[`${mk} kg, ${th(h)} ft`,de(at(mk,h,col+1)),de(at(mk,h,col))])),['Interpoliert (ohne Wind)',de(perf(Tb,mm,A.pa,A.oat,col+1)),de(perf(Tb,mm,A.pa,A.oat,col))]],{size:8,lh:13.5})+8;
-    y=table(p4,x,y,[130,59,59],[['Rechenschritte','Roll m','über 15 m'],['Grundstrecke (0 ft, 15 °C)',n(o.base[0]),n(o.base[1])],['Höhenzuschlag',sg(o.alt[0]),sg(o.alt[1])],['Temperaturzuschlag',sg(o.temp[0]),sg(o.temp[1])],['Grasbahnzuschlag',sg(o.grass[0]),sg(o.grass[1])],[`Wind (Faktor ${de(wf,2)})`,sg(o.wind[0]),sg(o.wind[1])],[`Sicherheitszuschlag (${de((TLX.sf-1)*100,0)} %)`,sg(o.surf[0]),sg(o.surf[1])],{c:['Benötigte Strecke',n(o.total[0]),n(o.total[1])],b:true},...(o.lin?[{c:['Zum Vergleich interpoliert',de(o.lin[0],0),de(o.lin[1],0)],red:o.short}]:[])],{size:8,lh:13.5}); return y};
+    const c=o.cell, z=(h,i)=>`${th(h)} ft, ${Tb.temps[h][i]} °C`;
+    y=table(p4,x,y,[130,59,59],[['Eingaben','',''],['Masse / Tabellenspalte',`${de(m)} kg`,`${c.m===Tb.mid?'Ø ':''}${c.m} kg`],['Platzhöhe / QNH',`${th(A.elev)} ft`,`${de(A.qnh,0)} hPa`],['Druckhöhe / Dichtehöhe',`${th(A.pa)} ft`,`${th(A.da)} ft`],['Temperatur / ISA',`${de(A.oat)} °C`,`${de(A.isa)} °C`],['Gegenwind / Seitenwind',`${de(A.hw)} kt`,`${de(Math.abs(A.xw))} kt`]],{size:8,lh:13.5})+8;
+    y=table(p4,x,y,[130,59,59],[[`Tabellenwerte ${labels[rough?1:0]}`,'Roll m','über 15 m'],...[[0,1,0],[c.h,1,0],[c.h,c.i,0],...(rough?[[c.h,c.i,2]]:[])].filter((a,i,l)=>l.findIndex(b=>b.join()===a.join())===i).map(([h,i,k])=>[`${z(h,i)}${rough?k?', '+labels[1]:', '+labels[0]:''}`,n(Tb.d[c.m][h][i][k+1]),n(Tb.d[c.m][h][i][k])])],{size:8,lh:13.5})+8;
+    y=table(p4,x,y,[130,59,59],[['Rechenschritte','Roll m','über 15 m'],['Grundstrecke (0 ft, 15 °C)',n(o.base[0]),n(o.base[1])],['Höhenzuschlag',sg(o.alt[0]),sg(o.alt[1])],['Temperaturzuschlag',sg(o.temp[0]),sg(o.temp[1])],['Grasbahnzuschlag',sg(o.grass[0]),sg(o.grass[1])],[`Wind (Faktor ${de(wf,2)})`,sg(o.wind[0]),sg(o.wind[1])],[`Sicherheitszuschlag (${de((TLX.sf-1)*100,0)} %)`,sg(o.surf[0]),sg(o.surf[1])],{c:['Benötigte Strecke',n(o.total[0]),n(o.total[1])],b:true},{c:['Zur Kontrolle interpoliert',de(o.lin[0],0),de(o.lin[1],0)],red:o.short}],{size:8,lh:13.5}); return y};
   const y1=tabBlock(40,'Startstrecke','FHB 5.2',TO,TLX.tom,TLX.D,TLX.to,TLX.grass,TLX.wfD,['Beton','Gras']);
   tabBlock(302,'Landestrecke','FHB 5.5',LD,TLX.lm,TLX.Z,TLX.ld,TLX.nobrk,TLX.wfZ,['gebremst','Gras ungebr.']);
   T(p4,564,66,'Kraftstoff',{size:10.5,font:BO}); T(p4,802,66,'FHB 5.4',{size:8,color:GREY,right:true}); const U=FUEL;
   let y2=table(p4,564,78,[112,80,46],[['Posten','Rechnung','Liter'],['Reiseflug',RT.fMan&&$('rCouple').checked?'von Hand':`${hm(Math.round(U.tMin))} × ${U.lph} l/h`,de(U.trip)],['Rollen / Anlassen','Annahme',de(U.taxi)],['Steigflug-Zuschlag','Annahme',de(U.clb)],['An- und Abflug',`Vorgabe, ca. ${hm(Math.round(U.apMin))}`,de(U.ap)],['Zuschlag Reiseflug',`${de(num('cont'),0)} %`,de(U.cont)],['Ausweichflugplatz',RT.aMan&&$('rCouple').checked?'von Hand':`${hm(Math.round(U.altMin))} × ${U.lph} l/h`,de(U.altF)],['Reserve',`${hm(num('resMin'))} × ${U.lph} l/h`,de(U.res)],{c:['Mindestbedarf','',de(U.minReq)],b:true},['Vorrat','',de(U.onboard)],{c:['Extra-Kraftstoff','',de(U.extra)],red:U.extra<0},['Verbrauch bis Landung','(für Landemasse)',de(WB.burnL)]],{size:8,lh:13.5})+12;
   [...(window.retFuelText&&retFuelText()?[`Vorrat: ${retFuelText()}`]:[]),`Maximale Flugzeit: (${de(U.onboard)} - ${de(U.taxi)}) l / ${U.lph} l/h = ${hm(U.endur*60)} h`,`Sichere Flugzeit: ${hm(U.endur*60)} - 0:30 = ${hm(Math.max(0,U.endur*60-30))} h`,'Steigleistung: FHB-Seite 5.3 liegt nicht vor, daher Zuschlag.'].forEach(s=>{T(p4,567,y2,s,{size:8});y2+=12});
-  let y3=Math.max(y1,y2)+16; T(p4,40,y3,'Druckhöhe = Platzhöhe + 145366 × (1 - (QNH/1013,25)^0,190284) ft. '+(TLX.to.cell?'Prüfungsmodus: nur Tabellenwerte ohne Interpolation; Höhe und Temperatur nächstgelegen, Masse nächsthöher, Wind nächstniedriger.':'Zwischen Tabellenwerten wird linear über Temperatur, Höhe und Masse interpoliert; unterhalb der kleinsten Tabellenmasse gilt deren Wert.'),{size:7.5,color:GREY}); y3+=16;
+  let y3=Math.max(y1,y2)+16; T(p4,40,y3,'Druckhöhe = Platzhöhe + 145366 × (1 - (QNH/1013,25)^0,190284) ft. '+'Strecken sind Näherungswerte: nächstgelegene Tabellenzeile, nächstniedrigere Windstufe. Ø = Mittelwert der beiden Handbuchspalten.',{size:7.5,color:GREY}); y3+=16;
   if(bad.length) bad.forEach(b=>wrap('WARNUNG: '+b,BO,8.5,760).forEach(l=>{T(p4,40,y3,l,{size:8.5,font:BO,color:RED});y3+=11.5}));
   T(p4,40,574,`Erstellt mit Dashboard D-EFMD v${VERSIONS[0].v}. Maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.`,{size:7.5,color:GREY});
 
