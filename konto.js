@@ -1,10 +1,10 @@
 /* Anmeldung (Firebase Authentication, E-Mail und Passwort) und Speicherort für abgleich.js (Cloud Firestore).
-   Ablage: nutzer/{uid}/plaene/{id} = {rev, geaendert, plan}; plan = Listeneintrag als JSON-Text, null = gelöscht. Zugriffsregeln: firebase/firestore.rules */
+   Ablage: nutzer/{uid}/plaene/{id} = {rev, geaendert, am, plan}; plan = Listeneintrag als JSON-Text, null = gelöscht. Zugriffsregeln: firebase/firestore.rules */
 (()=>{
 const cfg=window.FIREBASE_CONFIG, on=!!(cfg&&window.FB);
 document.querySelectorAll('[data-konto]').forEach(e=>e.hidden=!on);
 if(!on){window.drawSync=()=>{}; if(localStorage.getItem('efmd_tab')==='konto') go('home'); return}
-const {initializeApp,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,getFirestore,collection,doc,getDocs,runTransaction}=FB;
+const {initializeApp,initializeAuth,indexedDBLocalPersistence,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,getFirestore,collection,doc,getDocs,runTransaction,query,orderBy,limit,serverTimestamp}=FB;
 const app=initializeApp(cfg), auth=initializeAuth(app,{persistence:[indexedDBLocalPersistence,browserLocalPersistence]}), db=getFirestore(app);
 if(cfg.emulator){FB.connectAuthEmulator(auth,`http://${cfg.emulator}:9099`,{disableWarnings:true}); FB.connectFirestoreEmulator(db,cfg.emulator,8080)}
 let user, known=false; // known: Firebase hat die gespeicherte Anmeldung gelesen
@@ -21,9 +21,10 @@ const net=p=>{let t; return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()
 const place=uid=>{const col=collection(db,'nutzer',uid,'plaene'); return {
   id:cfg.projectId+'/'+uid,
   list:()=>net(getDocs(col)).then(s=>s.docs.map(d=>{const x=d.data(); let plan=null; if(x.plan) try{plan=JSON.parse(x.plan)}catch(e){plan={}} return {id:d.id,rev:x.rev,plan}})),
+  last:()=>net(getDocs(query(col,orderBy('am','desc'),limit(1)))).then(s=>s.docs.length?{id:s.docs[0].id,rev:s.docs[0].data().rev}:null), // am = Serverzeit, unabhängig von der Uhr der Geräte
   put(id,plan,rev){const ref=doc(col,id), neu=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
     return net(runTransaction(db,async t=>{const s=await t.get(ref), is=s.exists()?s.data().rev:null; if(is!==rev) throw Object.assign(new Error('conflict'),{conflict:true});
-      t.set(ref,{rev:neu,geaendert:new Date().toISOString(),plan:plan?JSON.stringify(plan):null}); return neu}))}}};
+      t.set(ref,{rev:neu,geaendert:new Date().toISOString(),am:serverTimestamp(),plan:plan?JSON.stringify(plan):null}); return neu}))}}};
 
 /* ---------- Anzeige ---------- */
 const clock=s=>{const d=new Date(s); if(!s||isNaN(d)) return ''; const t=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}); return d.toDateString()===new Date().toDateString()?`heute, ${t} Uhr`:`${d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'})}, ${t} Uhr`};
@@ -31,9 +32,10 @@ function text(s){const at=clock(s.at);
   return {busy:['','Wird abgeglichen …'],ok:['ok','Abgeglichen '+at],offline:['warn','Ohne Netz. Pläne bleiben auf diesem Gerät und werden später abgeglichen'+(at?` (zuletzt ${at})`:'')+'.'],
     auth:['bad','Bitte neu anmelden.'],error:['bad',s.error]}[s.state]||['','']}
 window.drawSync=(s=planSync.status())=>{
-  const [c,t]=text(s), relog=s.state==='auth';
-  $('syncRow').innerHTML=!known?'<div class="lab note">Anmeldung wird geprüft …</div>':!user?`<div class="lab"><b>Nicht angemeldet</b><small>Angemeldet liegen die Pläne dauerhaft in deinem Konto, auf jedem Gerät.</small></div><button class="btn sec noprint" type="button" data-go="konto">Anmelden</button>`:
-    `<div class="lab"><b>Dein Konto</b><small class="${c?'t-'+c:''}">${esc(t)}</small></div><button class="btn sec noprint" type="button" ${relog?'data-go="konto">Anmelden':'id="syncNow">Abgleichen'}</button>`;
+  const [c,t]=text(s), relog=s.state==='auth', o=openPlan(), open=user&&s.state==='ok'&&(o?o.dirty||!o.same:unsaved());
+  const h=!known?'<div class="lab note">Anmeldung wird geprüft …</div>':!user?`<div class="lab"><b>Nicht angemeldet</b><small>Angemeldet liegen die Pläne dauerhaft in deinem Konto, auf jedem Gerät.</small></div><button class="btn sec noprint" type="button" data-go="konto">Anmelden</button>`:
+    `<div class="lab"><b>Dein Konto</b><small class="${c?'t-'+c:''}">${esc(t)}</small>${open?'<small class="t-warn">Die aktuelle Planung ist noch nicht gespeichert und liegt nur auf diesem Gerät.</small>':''}</div><button class="btn sec noprint" type="button" ${relog?'data-go="konto">Anmelden':'id="syncNow">Abgleichen'}</button>`;
+  if($('syncRow')._h!==h){$('syncRow').innerHTML=h; $('syncRow')._h=h}
   $('planLocal').hidden=!!user; $('planCloud').hidden=!user;
   $('kontoIn').hidden=!!user&&!relog; $('kontoOn').hidden=!user||relog;
   $('homeKonto').textContent=!known?'':user?(s.state==='ok'?'abgeglichen':s.state==='offline'?'ohne Netz':relog?'neu anmelden':'angemeldet'):'nicht angemeldet';

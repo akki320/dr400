@@ -1,5 +1,5 @@
 // Offline-Betrieb: Netz zuerst, sonst die zuletzt geladene Fassung
-const CACHE='efmd-v2.7.0', CORE=['./','index.html','rechenweg.js','pdf-export.js','rueckflug.js','platzdaten.js','abschnitte.js','ablauf.js','abgleich.js','vendor/firebase.min.js','firebase/config.js','konto.js','assets/flugplaetze.js','assets/dfs-platzdaten.js','vendor/pdf-lib.min.js','assets/lba-formular.js'];
+const CACHE='efmd-v2.7.1', CORE=['./','index.html','rechenweg.js','pdf-export.js','rueckflug.js','platzdaten.js','abschnitte.js','ablauf.js','abgleich.js','vendor/firebase.min.js','firebase/config.js','konto.js','assets/flugplaetze.js','assets/dfs-platzdaten.js','vendor/pdf-lib.min.js','assets/lba-formular.js'];
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('efmd-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

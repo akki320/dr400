@@ -1640,7 +1640,7 @@ function drawPlans(){
   if(drawPlans.h!==c+h){closeMenu(); $('planCur').innerHTML=c; $('planList').innerHTML=h; drawPlans.h=c+h}
   $('planAll').disabled=!l.length; $('planAll').style.opacity=l.length?'':.45;
   $('planMsgs').innerHTML=PLMSG.map(x=>`<div class="msg ${x[0]}"><div>${x[1]}</div></div>`).join(''); $('planMsgs').hidden=!PLMSG.length;
-  if(window.drawFlow) drawFlow();
+  if(window.drawFlow) drawFlow(); if(window.drawSync) drawSync();
 }
 /* Menü „•••“: id leer = aktuelle Planung */
 let menuBtn=null, toastT=0;
@@ -1731,6 +1731,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.7.1',d:'28.12.2026',items:['Abgleich: Ein offenes Dashboard holt Änderungen von anderen Geräten jetzt von selbst, nach höchstens etwa 15 Sekunden. Nach einem Verbindungsfehler versucht es der Abgleich selbst erneut.','Unter „Pläne“ steht, wenn die aktuelle Planung noch nicht gespeichert ist und deshalb nur auf diesem Gerät liegt.']},
   {v:'2.7.0',d:'28.12.2026',items:['Prüfungsmodus im Schritt Start & Landung: Strecken, Windfaktoren und Eigengeschwindigkeit kommen nur aus den Tabellenzeilen des Handbuchs, ohne Interpolation. Bei Höhe und Temperatur gilt der nächstgelegene Tabellenwert. Die gewählte Zeile und der interpolierte Wert stehen zum Vergleich dabei, mit Warnung, wenn der Tabellenwert kürzer ist.','„Rechnung“ schlüsselt Start- und Landestrecke Schritt für Schritt auf: Formel, eingesetzte Zahlen und Quelle für Grundstrecke, Höhe, Temperatur, Belag und Wind.']},
   {v:'2.6.0',d:'28.12.2026',items:['Navigationsplan und Flugdurchführungsplan zeigen die Punkte der Platzrunde nicht mehr einzeln. Ihre Strecke und Zeit zählen beim nächsten Punkt mit. Unter „Bearbeiten“ lässt sich je Punkt festlegen, ob er zur Platzrunde gehört.','Alle Werte im Navigationsplan sind unter „Bearbeiten“ von Hand änderbar: Höhe, MSA, TAS, Kurs, Wind, Luvwinkel, Steuerkurs, GS, Strecke, Zeit, ETA und Liter. Abhängige Werte rechnen sich neu, geänderte Werte sind blau und lassen sich zurücksetzen.','Punkte der Route lassen sich entfernen, ersetzen und einfügen. Kurse, Strecken, Zeiten und Kraftstoff werden neu gerechnet, die geladene Route lässt sich wiederherstellen.']},
   {v:'2.5.1',d:'28.12.2026',items:['PLOG-Import erkennt jetzt auch PLOGs ohne Spalte „Level“. SkyDemon lässt sie weg, wenn die Höhe auf allen Teilstrecken gleich ist, und nennt sie nur unter der Tabelle. Bisher fehlten dadurch Teilstrecken, und die Mindestsicherheitshöhe (MSA) wurde als Reiseflughöhe übernommen. Betroffene PLOGs bitte neu laden.']},

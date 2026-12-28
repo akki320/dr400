@@ -1,6 +1,7 @@
 /* Abgleich der gespeicherten Pläne mit einem Speicherort im Netz. Kennt den Anbieter nicht; der wird über planSync.connect(ort) angeschlossen:
      ort.id                     Kennung des Speicherorts (anderer Ort = Abgleich beginnt von vorn)
      ort.list()              -> [{id,rev,plan}]  plan = Listeneintrag aus efmd_plans, null = gelöscht
+     ort.last()              -> {id,rev} der zuletzt geänderte Eintrag oder null (billige Nachfrage, ob es Neues gibt)
      ort.put(id,plan,rev)    -> neue rev; rev = erwarteter Stand (null = neu). Liegt dort ein anderer: Fehler mit conflict=true
    Regeln: Es geht keine Fassung verloren. Auf beiden Seiten geändert = beide bleiben, die ältere als eigener Plan. Geändert schlägt gelöscht.
    Fehlt ein Plan nur (Browserspeicher geleert), wird er wieder geholt; gelöscht wird nur, was ausdrücklich gelöscht wurde.
@@ -74,7 +75,12 @@ async function run(){
   set('busy');
   try{
     const work=async()=>{for(let i=0;i<4;i++) if(await once(ort)) return; throw new Error('Der Speicher wird gerade von einem anderen Gerät geändert.')};
-    await (navigator.locks?navigator.locks.request('efmd_sync',work):work()); if(S.ort!==ort) return;
+    // Sperre gegen einen zweiten Tab. Ein von iOS angehaltener Tab gibt sie nie frei, deshalb höchstens 10 s warten; ort.put schützt auch ohne sie
+    if(navigator.locks&&window.AbortController){const c=new AbortController(), t=setTimeout(()=>c.abort(),10000); let got=false;
+      try{await navigator.locks.request('efmd_sync',{signal:c.signal},()=>{got=true; clearTimeout(t); return work()})}
+      catch(e){if(got||!e||e.name!=='AbortError') throw e; await work()}finally{clearTimeout(t)}}
+    else await work();
+    if(S.ort!==ort) return;
     const st=read('efmd_sync'); st.at=new Date().toISOString(); write('efmd_sync',st); set('ok');
   }catch(e){if(S.ort!==ort) return; console.warn('Abgleich',e); if(e&&e.offline||navigator.onLine===false) set('offline'); else set(e&&e.auth?'auth':'error',String(e&&e.message||e))}
 }
@@ -89,4 +95,11 @@ window.planSync={now,soon,status,merge,
 window.addEventListener('online',now);
 window.addEventListener('offline',()=>{if(S.ort) set('offline')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) now()});
+window.addEventListener('focus',()=>soon());
+window.addEventListener('pageshow',e=>{if(e.persisted) now()});
+/* Solange die Seite sichtbar ist: alle 15 s nach Neuem fragen (ein Lesezugriff), nach einem Fehler erneut versuchen, alle 5 min vollständig */
+let tick=0;
+setInterval(async()=>{const ort=S.ort; if(!ort||document.hidden||S.running||S.state==='auth') return; tick++;
+  if(S.state==='offline'||S.state==='error'&&tick%4===0||tick%20===0){now();return} if(S.state!=='ok') return;
+  try{const l=await ort.last(), b=l&&(read('efmd_sync').base||{})[l.id]; if(S.ort===ort&&l&&!(b&&b.rev===l.rev)) now()}catch(e){if(S.ort===ort) now()}},15000);
 })();

@@ -5,6 +5,13 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.7.1] – 2026-12-28
+### Behoben
+- Abgleich: Ein sichtbares Dashboard fragt alle 15 Sekunden nach Änderungen von anderen Geräten. Bisher kamen sie nur beim Laden, beim Zurückkehren zur Seite oder mit „Abgleichen“ an
+- Abgleich: Nach einem Verbindungsfehler wird von selbst neu versucht, und ein angehaltener zweiter Tab blockiert ihn nicht mehr
+### Geändert
+- Pläne: Hinweis, wenn die aktuelle Planung noch nicht gespeichert ist und deshalb nur auf dem Gerät liegt
+
 ## [2.7.0] – 2026-12-28
 ### Neu
 - Prüfungsmodus (Schalter in „Start & Landung“, gilt für das Gerät, nicht für den Plan): Strecken, Windfaktoren und Eigengeschwindigkeit nur aus Tabellenzeilen des Handbuchs, ohne Interpolation. Höhe und Temperatur: nächstgelegener Wert, Masse: nächsthöherer, Gegenwind: nächstniedrigere Stufe; außerhalb der Tabelle gibt es keinen Wert. Gewählte Zeile und interpolierter Vergleichswert (Warnung, wenn der Tabellenwert kürzer ist) stehen am Ergebnis und im PDF-Nachweis
