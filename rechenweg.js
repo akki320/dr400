@@ -4,17 +4,16 @@ const examOn=()=>$('exam').checked;
 const EXAM_KEY='efmd_exam'; // Einstellung des Geräts, nicht Teil der Pläne
 
 /* ---------- Prüfungsmodus: Tabellenzeile wählen ----------
-   Zwischen zwei Tabellenwerten gilt immer der ungünstigere (längere Strecke): nächsthöhere Masse, Höhe und Temperatur. */
+   Höhe und Temperatur: der nächstgelegene Tabellenwert, genau in der Mitte der höhere. Masse: der nächsthöhere, Wind: die nächstniedrigere Stufe. */
+const nearest=(xs,x)=>xs.reduce((j,v,i)=>Math.abs(v-x)<=Math.abs(xs[j]-x)?i:j,0); // xs aufsteigend
 const PA_TOL=10; // ft. QNH gibt es nur ganzzahlig: 1013 statt 1013,25 hPa sind schon 7 ft
 function examCell(T,mass,A){
-  const [m0,m1]=T.masses, top=T.alts[T.alts.length-1], o={err:null,warm:false};
+  const [m0,m1]=T.masses, top=T.alts[T.alts.length-1], o={err:null};
   if(mass>m1+1e-9){o.err=`Masse ${f(mass,1)} kg liegt über der größten Tabellenmasse ${m1} kg`; return o}
   o.m=mass<=m0?m0:m1;
   if(A.pa>top+PA_TOL){o.err=`Druckhöhe ${f(A.pa)} ft liegt über der größten Tabellenhöhe ${f(top)} ft`; return o}
-  o.h=T.alts.find(h=>A.pa<=h+PA_TOL); const ts=T.temps[o.h]; o.i=ts.findIndex(t=>A.oat<=t);
-  if(o.i<0){ // wärmer als die wärmste Zeile dieser Höhe: gedeckt nur bis ISA +20 °C, dort endet die Tabelle in jeder Höhe
-    if(A.oat>A.isa+20.1){o.err=`Temperatur ${f(A.oat,1)} °C liegt mehr als 20 °C über der Standardtemperatur, dort endet die Tabelle`; return o}
-    o.i=ts.length-1; o.warm=true}
+  if(A.oat>A.isa+20.1){o.err=`Temperatur ${f(A.oat,1)} °C liegt mehr als 20 °C über der Standardtemperatur, dort endet die Tabelle`; return o}
+  o.h=T.alts[nearest(T.alts,A.pa)]; const ts=T.temps[o.h]; o.i=nearest(ts,A.oat);
   o.t=ts[o.i]; return o;
 }
 const examWind=h=>WINDF.reduce((k,w)=>h>=w[0]-1e-9?w[1]:k,1);
@@ -23,8 +22,8 @@ function examSteps(T,mass,A,rough,wf,sf){
   const c=examCell(T,mass,A), at=(h,i,k)=>c.err?[NaN,NaN]:[T.d[c.m][h][i][k+1],T.d[c.m][h][i][k]];
   const gr=at(c.h,c.i,rough?2:0), wnd=gr.map(v=>v*wf); return stepSums([at(0,1,0),at(c.h,1,0),at(c.h,c.i,0),gr,wnd,wnd.map(v=>v*sf)],c);
 }
-/* Reiseflug: der kleinere der beiden benachbarten Tabellenwerte (langsamer = mehr Zeit und Kraftstoff) */
-function examRow(C,alt){const n=C.alts.length, j=C.alts.findIndex(a=>alt<=a); if(j<0) return n-1; if(j===0||alt===C.alts[j]) return j; return C.tas[j-1]<=C.tas[j]?j-1:j}
+/* Reiseflug: ebenfalls die nächstgelegene Tabellenhöhe */
+const examRow=(C,alt)=>nearest(C.alts,alt);
 const cruiseAt=(C,k,alt)=>examOn()?C[k][examRow(C,alt)]:interp1(C.alts,C[k],alt);
 
 /* ---------- Rechnung aufschlüsseln ---------- */
@@ -98,15 +97,15 @@ const RW=(()=>{
   function exam(T,m,A,rough,wf,sf,o,L){
     const c=o.cell, S=[['in','Druckhöhe, Temperatur, Wind',null,'',inputs(A,L.who,L.src)]];
     if(c.err){S.push(['row','Tabellenzeile',null,'',p(`<b>Kein Handbuchwert.</b> ${c.err}. Im Prüfungsmodus wird nicht geschätzt.`)]); return S}
-    const col=rough?2:0, v=(h,i,k)=>T.d[c.m][h][i][k], [m0,m1]=T.masses, isaTb=T.temps[c.h][1], prevH=T.alts[T.alts.indexOf(c.h)-1];
-    const hTxt=A.pa>c.h?`bis ${PA_TOL} ft darüber gilt noch als ${f(c.h)} ft (QNH-Rundung)`:Math.abs(A.pa-c.h)<.5?'steht so in der Tabelle':A.pa<0?'unter 0 ft: niedrigste Tabellenhöhe':'nächsthöhere Tabellenhöhe', tTxt=c.warm?`wärmste Zeile dieser Höhe (siehe unten)`:A.oat===c.t?'steht so in der Tabelle':A.oat<T.temps[c.h][0]?'kälteste Zeile dieser Höhe':'nächsthöhere Temperatur dieser Höhe';
-    const hs=[prevH,c.h].filter(h=>h!=null);
+    const col=rough?2:0, v=(h,i,k)=>T.d[c.m][h][i][k], [m0,m1]=T.masses, isaTb=T.temps[c.h][1];
+    const hTxt=Math.abs(A.pa-c.h)<.5?'steht so in der Tabelle':A.pa<0?'unter 0 ft: niedrigste Tabellenhöhe':'nächstgelegene Tabellenhöhe', tTxt=A.oat===c.t?'steht so in der Tabelle':'nächstgelegene Temperatur dieser Höhe';
+    const ai=T.alts.indexOf(c.h), hs=A.pa>c.h&&ai<T.alts.length-1?[c.h,T.alts[ai+1]]:[T.alts[ai-1],c.h].filter(h=>h!=null);
     S.push(['row','Gewählte Tabellenzeile',null,FHB(L.src),`<table class="steps"><tr><th></th><th>tatsächlich</th><th>Tabelle</th></tr>
       <tr><td>Masse<div class="note">${m===c.m?'steht so in der Tabelle':m<m0?'kleinste Tabellenmasse':'nächsthöhere Tabellenmasse'}</div></td><td>${f(m,1)} kg</td><td><b>${c.m} kg</b></td></tr>
       <tr><td>Druckhöhe<div class="note">${hTxt}</div></td><td>${f(A.pa)} ft</td><td><b>${f(c.h)} ft</b></td></tr>
       <tr><td>Temperatur<div class="note">${tTxt}</div></td><td>${f(A.oat,1)} °C</td><td><b>${deg(c.t)}</b></td></tr></table>`
-      +p('Es wird nicht interpoliert. Liegt ein Wert zwischen zwei Zeilen, gilt die ungünstigere, also die mit der längeren Strecke. Diese Auswahlregel ist unsere Vorgabe, das FHB nennt keine.')
-      +(c.warm?p(`<b>Temperatur:</b> ${f(A.oat,1)} °C ist wärmer als jede Zeile in ${f(c.h)} ft. Die Zeile gilt trotzdem als ungünstiger, weil sie ${f(c.h)} ft Höhe und Standardtemperatur +20 °C zugleich annimmt. Tatsächlich sind es ${f(A.pa)} ft und Standardtemperatur ${sgn(A.oat-A.isa,1)} °C.`):'')
+      +p('Es wird nicht interpoliert. Bei Höhe und Temperatur gilt der nächstgelegene Tabellenwert, genau in der Mitte der höhere (bei der Höhe also ab 2000 ft die Zeile für 4000 ft). Bei der Masse gilt der nächsthöhere Wert, beim Gegenwind die nächstniedrigere Stufe. Diese Auswahlregel ist unsere Vorgabe, das FHB nennt keine.')
+      +`<div class="ab">Zum Vergleich: interpoliert, mit Wind</div>`+D.map(([l,k])=>ln(l,`Tabelle ${f(o.exact[1-k])} m, interpoliert ${f(o.lin[1-k])} m, Unterschied`,sgn(Math.round(o.exact[1-k])-Math.round(o.lin[1-k]))+' m')).join('')+(o.short?p('<b>Der Tabellenwert ist hier kürzer als der interpolierte</b> ('+shortTxt(o)+'), weil die Zeile für günstigere Bedingungen gilt als die tatsächlichen. Für die Flugentscheidung zählt der längere Wert.'):'')
       +`<div class="ab">Umliegende Handbuchwerte, ${c.m} kg, ${rough?L.rough:L.hard}</div><table class="steps"><tr><th>Zeile</th><th>über 15 m</th><th>Rollstrecke</th></tr>${hs.flatMap(h=>T.temps[h].map((t,i)=>`<tr${h===c.h&&i===c.i?' class="tot hl"':''}><td>${f(h)} ft, ${deg(t)}</td><td>${v(h,i,col)} m</td><td>${v(h,i,col+1)} m</td></tr>`)).join('')}</table>`]);
     const zeile=(h,t)=>`${f(h)} ft, ${deg(t)}`, dif=(a,b)=>D.map(([l,k])=>ln(l,`${a[k]} − ${b[k]}`,sgn(a[k]-b[k])+' m')).join(''), g=(h,i,k)=>[v(h,i,k),v(h,i,k+1)];
     const s0=g(0,1,0), s1=g(c.h,1,0), s2=g(c.h,c.i,0), s3=g(c.h,c.i,col);

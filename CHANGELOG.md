@@ -7,7 +7,7 @@
 
 ## [2.6.0] – 2026-12-28
 ### Neu
-- Prüfungsmodus (Schalter in „Start & Landung“, gilt für das Gerät, nicht für den Plan): Strecken, Windfaktoren und Eigengeschwindigkeit nur aus Tabellenzeilen des Handbuchs, ohne Interpolation. Zwischen zwei Werten gilt der ungünstigere; außerhalb der Tabelle gibt es keinen Wert. Die gewählte Zeile steht am Ergebnis und im PDF-Nachweis
+- Prüfungsmodus (Schalter in „Start & Landung“, gilt für das Gerät, nicht für den Plan): Strecken, Windfaktoren und Eigengeschwindigkeit nur aus Tabellenzeilen des Handbuchs, ohne Interpolation. Höhe und Temperatur: nächstgelegener Wert, Masse: nächsthöherer, Gegenwind: nächstniedrigere Stufe; außerhalb der Tabelle gibt es keinen Wert. Gewählte Zeile und interpolierter Vergleichswert (Warnung, wenn der Tabellenwert kürzer ist) stehen am Ergebnis und im PDF-Nachweis
 - „Rechnung“ (bisher „Rechenweg“) zeigt für Start- und Landestrecke jeden Schritt mit Formel, eingesetzten Zahlen und Quelle (`rechenweg.js`)
 
 ## [2.5.1] – 2026-12-28

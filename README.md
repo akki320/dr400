@@ -8,7 +8,7 @@ SkyDemon-Import: Unter „Route“ den SkyDemon-Flugplan (`.flightplan`) oder di
 
 Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route“ den Ausweichflugplatz eingeben, Verbrauch prüfen und die gemeldeten Werte aktualisieren (`rueckflug.js`).
 
-Prüfungsmodus: Schalter in „Start & Landung“. Rechnet nur mit Werten, die so in den Handbuch-Tabellen stehen; dazwischen gilt der ungünstigere. Unter „Rechnung“ steht in beiden Modi jeder Schritt mit Formel, Zahlen und Quelle (`rechenweg.js`).
+Prüfungsmodus: Schalter in „Start & Landung“. Rechnet nur mit Werten, die so in den Handbuch-Tabellen stehen; bei Höhe und Temperatur gilt der nächstgelegene. Unter „Rechnung“ steht in beiden Modi jeder Schritt mit Formel, Zahlen und Quelle (`rechenweg.js`).
 
 PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
 
