@@ -52,7 +52,7 @@ function reverseRoute(){
   if(!ROUTE||!ROUTE.wps) return;
   const hin=JSON.parse(JSON.stringify(planObject())); // ruft all() auf, RT und WB sind danach aktuell
   const W=ROUTE.wps, di=destIdx(), P=ROUTE.plog, aligned=routeAlign(), etaHin=RT.eta;
-  const wps=W.slice(0,di+1).reverse().map(({msa,lvl,...w})=>w);
+  const wps=W.slice(0,di+1).reverse().map(({msa,lvl,neu,ov,...w})=>w);
   let plog=P||null;
   if(P){
     const L=aligned?P.legs.slice(0,di):[];
@@ -73,7 +73,7 @@ function reverseRoute(){
   ['bSS','bInfo','bPib','bPibTs','bNotam','bWxUntil','bWxHead','bWx'].forEach(i=>$(i).value=''); $('bNoNotam').checked=false; $('bGafor').checked=false;
   const cond=r=>{const c=(BR.day[r]||{}).cond; return c?{cond:c}:{}}; BR={...BR,rem:{},day:{dep:cond('dst'),dst:cond('dep')}};
   const ret={abgeleitet:true,hin,etaHin,tanks:{...WB.L},burn:r1(WB.burnL),burnPlan:r1(WB.burnL),refuel:0,from:$('burnFrom').value,open:Object.keys(OPEN),alt:{}};
-  ROUTE={...ROUTE,load:null,name:`${wps[0].name||wps[0].icao} - ${dst.name||dst.icao}`,wps,plog,di:wps.length-1,ret};
+  ROUTE={...ROUTE,orig:undefined,fremd:undefined,load:null,name:`${wps[0].name||wps[0].icao} - ${dst.name||dst.icao}`,wps,plog,di:wps.length-1,ret};
   IMPLOG=[]; BRMSG=[]; writeFuel(); saveRoute(); BOX=''; if(window.flowReset) flowReset(); all(); if(window.go) go('route');
 }
 /* Neuer Import über einem Rückflug (aus applyImport) */
@@ -107,6 +107,8 @@ function setAlt(){
   }
   saveRoute(); all();
 }
+
+window.retSetAlt=setAlt;
 
 /* ---------- Anzeige ---------- */
 let BOX='';
