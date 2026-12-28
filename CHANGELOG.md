@@ -5,6 +5,11 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.6.0] – 2026-12-28
+### Neu
+- Prüfungsmodus (Schalter in „Start & Landung“, gilt für das Gerät, nicht für den Plan): Strecken, Windfaktoren und Eigengeschwindigkeit nur aus Tabellenzeilen des Handbuchs, ohne Interpolation. Zwischen zwei Werten gilt der ungünstigere; außerhalb der Tabelle gibt es keinen Wert. Die gewählte Zeile steht am Ergebnis und im PDF-Nachweis
+- „Rechnung“ (bisher „Rechenweg“) zeigt für Start- und Landestrecke jeden Schritt mit Formel, eingesetzten Zahlen und Quelle (`rechenweg.js`)
+
 ## [2.5.1] – 2026-12-28
 ### Behoben
 - Route: PLOGs ohne Spalte „Level“ werden richtig gelesen. SkyDemon lässt die Spalte weg, wenn die Höhe auf allen Teilstrecken gleich ist, und schreibt sie einmal unter die Tabelle („Levels are 2.000 ft.“). Bisher fehlten dadurch Teilstrecken, und die MSA wurde als Reiseflughöhe übernommen. Betroffene PLOGs neu laden

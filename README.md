@@ -8,6 +8,8 @@ SkyDemon-Import: Unter „Route“ den SkyDemon-Flugplan (`.flightplan`) oder di
 
 Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route“ den Ausweichflugplatz eingeben, Verbrauch prüfen und die gemeldeten Werte aktualisieren (`rueckflug.js`).
 
+Prüfungsmodus: Schalter in „Start & Landung“. Rechnet nur mit Werten, die so in den Handbuch-Tabellen stehen; dazwischen gilt der ungünstigere. Unter „Rechnung“ steht in beiden Modi jeder Schritt mit Formel, Zahlen und Quelle (`rechenweg.js`).
+
 PDF-Export: Im „Abschluss“ auf „PDF erstellen“. Erzeugt den LBA-Flugdurchführungsplan (`assets/`) mit bearbeitbaren Feldern, im Browser und auch offline. Referenzdateien und eine Beispielplanung zum Laden liegen in `docs/referenz/`.
 
 DFS-Platzdaten: In „Start & Landung“ die Bahn antippen (`platzdaten.js`). Der eingebaute Stand gilt 28 Tage; danach die neuen AIXM-Dateien „AirportHeliport“ und „Runway“ dort laden oder mit `tools/build-dfs.js` neu einbauen. Daten in `assets/dfs-platzdaten.js`: © DFS Deutsche Flugsicherung GmbH, [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), umgewandelt und gekürzt, nur nicht kommerzielle Nutzung.
@@ -16,7 +18,7 @@ Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öf
 
 Konto: Nach der Anmeldung (Firebase, E-Mail und Passwort) werden gespeicherte Pläne mit dem eigenen Konto abgeglichen. Einrichtung: Web-Konfiguration in `firebase/config.js`, Zugriffsregeln aus `firebase/firestore.rules` mit eigener Nutzer-UID in der Firebase-Konsole eintragen. Steht dort `null`, ist die Anmeldung ausgeblendet. `vendor/firebase.min.js` baut `sh tools/build-firebase.sh`.
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Öffnen: `index.html` im Browser. Die Nebendateien (`rechenweg.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

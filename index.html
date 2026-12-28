@@ -71,6 +71,13 @@ textarea.f,input.w{font:inherit;color:var(--text);background:var(--fill);border:
 textarea.f{line-height:1.5;resize:vertical;display:block}
 input::placeholder,textarea::placeholder{color:var(--text2);opacity:.75}
 .steps td,.steps th{padding:6px 10px;font-size:13px}
+/* Rechnung Schritt für Schritt */
+.rwh{display:flex;align-items:center;gap:12px}.rwh>span{flex:1}.rwh .link{margin:0}
+.rwc,.rw>summary{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 14px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}.rwc{font-size:12px;color:var(--text2);padding:4px 0}.rwc span+span,.rw>summary span+span{text-align:right}
+.rw{border-top:.5px solid var(--sep)}.rw>summary{list-style:none;cursor:pointer;padding:9px 0;min-height:44px}.rw>summary::-webkit-details-marker{display:none}.rw>summary::after{content:"›";color:var(--text2);font-size:19px;line-height:1;text-align:center}.rw[open]>summary::after{transform:rotate(90deg)}.rw.sum>summary{font-weight:600}
+.rw .b{padding:0 0 16px;font-size:14px}.rw .q{font-size:12px;color:var(--text2);margin-bottom:8px}.rw .b>b{display:inline-block;margin-top:12px}.rw p.note{margin:6px 0}.rw .ab{font-weight:600;margin:14px 0 4px}
+.fx{background:var(--fill);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13px;overflow-wrap:anywhere}.ln{display:flex;flex-wrap:wrap;gap:0 10px;padding:3px 0;font-size:13px;font-variant-numeric:tabular-nums}.ln .l{color:var(--text2);flex:0 0 118px}.ln .l+span{flex:1 1 200px;min-width:0}.fx sub,.fx sup,.ln sup{line-height:0}.ln b{white-space:nowrap}
+#hdExam[hidden]{display:none}@media (max-width:760px){#hdExam{display:table;margin:2px 0 0}}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 35%,transparent)}
 .sw{position:relative;width:51px;height:31px;flex:none}
 .sw input{opacity:0;width:0;height:0}
@@ -202,7 +209,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <body>
 <header class="top"><div class="wrap">
   <button class="btn sec noprint" type="button" id="homeBtn" data-go="home" aria-label="Startseite"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 10 3l7.5 6.5M4.7 8v8.5h10.6V8M8.3 16.5v-4.7h3.4v4.7"/></svg></button>
-  <div class="brand"><b id="hdRoute">Neuer Flug</b><span id="hdSub"></span></div>
+  <div class="brand"><b id="hdRoute">Neuer Flug</b><span><span id="hdSub"></span><span id="hdExam" class="src as" hidden>Prüfungsmodus</span></span></div>
   <button class="btn sec noprint" type="button" data-go="plans">Pläne</button>
   <button class="btn sec noprint" type="button" id="lookBtn" aria-haspopup="true" aria-expanded="false">Nachschlagen</button>
   <div id="lookMenu" class="noprint" hidden>
@@ -473,6 +480,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <h1>Start &amp; Landung</h1>
   <p class="airac" id="dfsAirac" hidden></p>
   <div class="msgs quiet" id="tlMsgs"></div>
+  <div class="list" style="margin-bottom:16px"><div class="row"><div class="lab">Prüfungsmodus<small>Nur Werte aus den Handbuch-Tabellen, ohne Interpolation. Dazwischen gilt der ungünstigere Tabellenwert.</small></div><label class="sw"><input type="checkbox" id="exam" aria-label="Prüfungsmodus"><span></span></label></div></div>
   <div class="list" id="dfsTop" style="margin-bottom:16px"><div id="dfsBox"><div class="row"><div class="lab">DFS-Platzdaten<small id="dfsInfo"></small></div><button class="btn sec noprint" type="button" id="dfsBtn">Dateien wählen</button><input type="file" id="dfsFiles" multiple hidden></div><div id="dfsMsgs"></div></div></div>
   <div class="grid g2">
     <div>
@@ -485,7 +493,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="elev" value="500" step="10" aria-label="Platzhöhe Abflug"><span class="unit">ft</span></div>
         <div class="row"><div class="lab">Wetter aus Schritt 2<small id="wxDepS"></small></div><span class="val" id="wxDep"></span></div>
         <details class="fold dfs" id="dfs-dep" hidden><summary><span class="lab" id="dfsN-dep"></span></summary><div class="in" id="dfsI-dep"></div></details>
-        <details class="fold"><summary><span class="lab">Rechenweg</span></summary><div class="in"><table class="steps" id="toSteps"></table></div></details>
+        <details class="fold"><summary><span class="lab">Rechnung</span><span class="val">Schritt für Schritt</span></summary><div class="in" id="toSteps"></div></details>
       </div>
     </div>
     <div>
@@ -498,7 +506,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="row"><div class="lab">Platzhöhe</div><input type="number" id="delev" value="500" step="10" aria-label="Platzhöhe Ziel"><span class="unit">ft</span></div>
         <div class="row"><div class="lab">Wetter aus Schritt 2<small id="wxDstS"></small></div><span class="val" id="wxDst"></span></div>
         <details class="fold dfs" id="dfs-dst" hidden><summary><span class="lab" id="dfsN-dst"></span></summary><div class="in" id="dfsI-dst"></div></details>
-        <details class="fold"><summary><span class="lab">Rechenweg</span></summary><div class="in"><table class="steps" id="ldSteps"></table></div></details>
+        <details class="fold"><summary><span class="lab">Rechnung</span><span class="val">Schritt für Schritt</span></summary><div class="in" id="ldSteps"></div></details>
       </div>
     </div>
   </div>
@@ -597,7 +605,8 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="msg info"><div><b>Kraftstoffdichte 0,75 kg/L</b> ist eine Annahme zur sicheren Seite (AVGAS 100LL liegt meist um 0,72 kg/L), das FHB nennt keine Dichte (das Beispiel in 4.1a rechnet direkt in kg).</div></div>
         <div class="msg info"><div><b>Nicht ausfliegbarer Kraftstoff</b> ist im FHB nicht angegeben, ebenso wenig, ob er in der Leermasse enthalten ist.</div></div>
         <div class="msg info"><div><b>Rückenwind, Bahnneigung, nasse Bahn:</b> Das FHB enthält dafür keine Korrekturen. Das Dashboard rechnet Rückenwind nicht ein und warnt nur.</div></div>
-        <div class="msg info"><div><b>Tabellen-Interpolation</b> ist linear in Druckhöhe, Temperatur und Masse. Unterhalb der kleinsten Tabellenmasse werden die Werte der kleinsten Masse verwendet (konservativ). Außerhalb des Bereichs warnt das Dashboard.</div></div>
+        <div class="msg info"><div><b>Tabellen-Interpolation</b> (normaler Modus) ist linear in Druckhöhe, Temperatur und Masse. Unterhalb der kleinsten Tabellenmasse werden die Werte der kleinsten Masse verwendet (konservativ). Außerhalb des Bereichs warnt das Dashboard.</div></div>
+        <div class="msg info"><div><b>Prüfungsmodus</b> (Schritt Start &amp; Landung): keine Interpolation, zwischen zwei Tabellenwerten gilt der ungünstigere. Druckhöhe, Standardtemperatur und Windanteil werden weiter berechnet, dafür enthält das FHB keine Angaben. Die vordere Schwerpunktgrenze verläuft laut FHB 2.2 linear und bleibt deshalb berechnet.</div></div>
         <div class="msg info"><div><b>SkyDemon-Import.</b> Route und PLOG stammen aus SkyDemon und werden nur ausgelesen. Kurse rechnet das Dashboard selbst (Großkreis-Anfangskurs), die Missweisung wird aus dem PLOG abgeleitet oder ist von Hand einzutragen. Der PDF-Import lädt pdf.js aus dem Internet (cdnjs).</div></div>
         <div class="msg info"><div><b>Stand des Handbuchs.</b> Die Seiten stammen aus 1972–1977. Für die Flugdurchführung gilt das aktuell gültige, an Bord mitgeführte Flughandbuch.</div></div>
       </div>
@@ -622,6 +631,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
+<script src="rechenweg.js"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -801,14 +811,14 @@ function perf(T,mass,pa,oat,col){
   const v0=tableVal(T,m0,pa,oat,col), v1=tableVal(T,m1,pa,oat,col);
   return lerp(mm,m0,m1,v0,v1);
 }
-function windFactor(h){ if(h<=0) return 1; return h>=30?0.56:interp1(WINDF.map(w=>w[0]),WINDF.map(w=>w[1]),h); }
+function windFactor(h){ if(examOn()) return examWind(h); if(h<=0) return 1; return h>=30?0.56:interp1(WINDF.map(w=>w[0]),WINDF.map(w=>w[1]),h); }
 function apt(pre){
   const g=k=>num(pre+k);
   const elev=g('elev'),qnh=g('qnh'),oat=g('oat');
   const pa=pressAlt(elev,qnh), da=densAlt(pa,oat), isa=isaT(pa);
   const M=metarWind(pre), off=g('rwy')+(M?num('rVar'):0); // METAR-Wind ist rechtweisend, die Bahnrichtung missweisend
   const ang=(g('wdir')-off)*Math.PI/180, ws=g('wspd');
-  const A={elev,qnh,oat,pa,da,isa,hw:ws*Math.cos(ang),xw:ws*Math.sin(ang)};
+  const A={elev,qnh,oat,pa,da,isa,ws,wdir:g('wdir'),rwy:g('rwy'),off,hw:ws*Math.cos(ang),xw:ws*Math.sin(ang)};
   if(M&&(M.vrb||M.gust||M.from!=null)){ // ungünstigster Fall aus Böen und Richtungsschwankung, nur für Warnungen
     const v=M.gust||M.spd, a=M.vrb?0:M.from!=null?M.from:M.dir, n=M.vrb?359:M.from!=null?(M.to-M.from+360)%360:0; let h=Infinity,x=0;
     for(let i=0;i<=n;i++){const w=(a+i-off)*Math.PI/180; h=Math.min(h,v*Math.cos(w)); x=Math.max(x,Math.abs(v*Math.sin(w)))}
@@ -817,9 +827,9 @@ function apt(pre){
   return A;
 }
 function aptChecks(A,lbl,msgs){
-  if(A.pa>8000||A.pa<-500) msgs.push(['warn',`${lbl}: Druckhöhe ${f(A.pa)} ft außerhalb der Tabellen (0–8000 ft). Werte extrapoliert, nicht durch das FHB gedeckt.`]);
+  if(!examOn()&&(A.pa>8000||A.pa<-500)) msgs.push(['warn',`${lbl}: Druckhöhe ${f(A.pa)} ft außerhalb der Tabellen (0–8000 ft). Werte extrapoliert, nicht durch das FHB gedeckt.`]);
   const tlo=isaT(Math.max(0,Math.min(8000,A.pa)))-20;
-  if(A.oat<tlo-0.5||A.oat>tlo+40.5) msgs.push(['warn',`${lbl}: Temperatur außerhalb ISA ±20 °C der Tabellen. Werte extrapoliert.`]);
+  if(!examOn()&&(A.oat<tlo-0.5||A.oat>tlo+40.5)) msgs.push(['warn',`${lbl}: Temperatur außerhalb ISA ±20 °C der Tabellen. Werte extrapoliert.`]);
   if(A.hw<-0.5) msgs.push(['bad',`${lbl}: Rückenwind ${f(-A.hw,1)} kt. Das FHB enthält keine Rückenwindkorrektur. Werte gelten nur für Windstille.`]);
   else if(A.hwMin<-0.5) msgs.push(['warn',`${lbl}: ${A.vrb?'Wind umlaufend, ohne Windanteil gerechnet. ':''}Laut METAR ist zeitweise Rückenwind bis ${f(-A.hwMin,1)} kt möglich. Das FHB enthält keine Rückenwindkorrektur.`]);
   if(A.hw>30) msgs.push(['warn',`${lbl}: Gegenwind über 30 kt, Faktor 0,56 (Tabellenende) verwendet.`]);
@@ -899,16 +909,14 @@ let TLX={};
 /* Rechenschritte für Formular und Nachweis: [Bezeichnung, Rollstrecke, Strecke 15 m, Erklärung].
    Gerundet wird die laufende Summe, damit die Zuschläge zusammen genau das Ergebnis ergeben. */
 function tlSteps(T,m,A,rough,wf,sf){
+  if(examOn()) return examSteps(T,m,A,rough,wf,sf);
   const at=(pa,t,c)=>[perf(T,m,pa,t,c+1),perf(T,m,pa,t,c)]; const isa=isaT(A.pa);
   const base=at(0,15,0), alt=at(A.pa,isa,0), tmp=at(A.pa,A.oat,0), gr=rough?at(A.pa,A.oat,2):tmp;
-  const wnd=gr.map(v=>v*wf), end=wnd.map(v=>v*sf);
-  const seq=[base,alt,tmp,gr,wnd,end].map(p=>p.map(Math.round)); const d=(i,k)=>seq[i][k]-(i?seq[i-1][k]:0);
-  const o={}; ['base','alt','temp','grass','wind','surf'].forEach((k,i)=>o[k]=[d(i,0),d(i,1)]); o.total=seq[5]; o.exact=end; return o;
+  const wnd=gr.map(v=>v*wf); return stepSums([base,alt,tmp,gr,wnd,wnd.map(v=>v*sf)]);
 }
-function stepTable(o,rough,A,wf,sf){
-  const s=v=>(v>0?'+':v<0?'−':'')+f(Math.abs(v)); const r=(l,v,x,c)=>`<tr${c?' class="tot hl"':''}><td>${l}<div class="note">${x}</div></td><td>${c||l==='Grundstrecke'?f(v[0]):s(v[0])}</td><td>${c||l==='Grundstrecke'?f(v[1]):s(v[1])}</td></tr>`;
-  return '<tr><th>Rechenweg</th><th>Rollstrecke m</th><th>über 15 m, m</th></tr>'+r('Grundstrecke',o.base,'0 ft, 15 °C, Tabelle für die Masse interpoliert')+r('Höhenzuschlag',o.alt,`Druckhöhe ${f(A.pa)} ft bei ISA-Temperatur ${f(A.isa,1)} °C`)
-    +r('Temperaturzuschlag',o.temp,`${f(A.oat,1)} °C statt ${f(A.isa,1)} °C`)+r('Grasbahn',o.grass,rough)+r('Wind',o.wind,`Faktor ${f(wf,2)}`)+(sf>1?r('Sicherheitszuschlag',o.surf,`${f((sf-1)*100)} %, eigene Vorgabe`):'')+r('Benötigte Strecke',o.total,'',1);
+function stepSums(st,cell){ // st: Strecke nach jedem Schritt, je [Roll, 15 m]
+  const seq=st.map(p=>p.map(Math.round)), d=(i,k)=>seq[i][k]-(i?seq[i-1][k]:0);
+  const o={cell}; ['base','alt','temp','grass','wind','surf'].forEach((k,i)=>o[k]=[d(i,0),d(i,1)]); o.total=seq[5]; o.exact=st[5]; return o;
 }
 function calcTL(){
   const D=apt(''), Z=apt('d');
@@ -918,25 +926,27 @@ function calcTL(){
   aptChecks(D,'Abflug',msgs); aptChecks(Z,'Ziel',msgs);
   const tom=WB.tom, lm=WB.lm, grass=$('surfTO').value==='grass';
   if(tom>1100) msgs.push(['bad','Startmasse über 1100 kg: keine Tabellenwerte.']);
-  if(tom<900) msgs.push(['info','Startmasse unter 900 kg: Werte für 900 kg verwendet (konservativ).']);
-  if(lm<845) msgs.push(['info','Landemasse unter 845 kg: Werte für 845 kg verwendet (konservativ).']);
+  if(!examOn()&&tom<900) msgs.push(['info','Startmasse unter 900 kg: Werte für 900 kg verwendet (konservativ).']);
+  if(!examOn()&&lm<845) msgs.push(['info','Landemasse unter 845 kg: Werte für 845 kg verwendet (konservativ).']);
   if(lm>1045) msgs.push(['bad','Landemasse über 1045 kg: außerhalb der Tabelle und über MLM.']);
   const c=grass?2:0, wfD=windFactor(D.hw), wfZ=windFactor(Z.hw);
-  const to15=perf(TO,Math.min(tom,1100),D.pa,D.oat,c)*wfD*sf, toRoll=perf(TO,Math.min(tom,1100),D.pa,D.oat,c+1)*wfD*sf;
   const lc=$('brk').value==='brk'?0:2;
-  const ld15=perf(LD,Math.min(lm,1045),Z.pa,Z.oat,lc)*wfZ*sf, ldRoll=perf(LD,Math.min(lm,1045),Z.pa,Z.oat,lc+1)*wfZ*sf;
+  const mT=examOn()?tom:Math.min(tom,1100), mL=examOn()?lm:Math.min(lm,1045); // Prüfungsmodus: über der Tabellenmasse gibt es keinen Wert
+  const tS=tlSteps(TO,mT,D,grass,wfD,sf), lS=tlSteps(LD,mL,Z,lc>0,wfZ,sf), [toRoll,to15]=tS.exact, [ldRoll,ld15]=lS.exact;
+  if(examOn()){
+    [['Start',tS.cell],['Landung',lS.cell]].forEach(([l,c])=>{if(c.err) msgs.push(['bad',`${l}: Kein Handbuchwert. ${c.err}.`])});
+    msgs.push(['info','Prüfungsmodus: Strecken und Windfaktoren stehen so in den Tabellen FHB 5.2 und 5.5. Zwischen zwei Tabellenwerten gilt der ungünstigere, die Strecken fallen deshalb länger aus als im normalen Modus.']);
+  }
   const leer=id=>$(id).value.trim()==='';
-  const card=(d15,roll,m,lbl,avail,wf,miss)=>{const ok=d15<=avail, rok=roll<=avail; return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
+  const card=(d15,roll,m,lbl,avail,wf,miss,c,src)=>{const ok=d15<=avail, rok=roll<=avail; return `<div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end">
      <div><div class="note">über 15 m Hindernis</div><div class="big">${f(d15)}<small> m</small></div></div>
      <div><div class="note">Rollstrecke</div><div class="big" style="font-size:30px">${f(roll)}<small> m</small></div></div>
      <div style="margin-left:auto;text-align:right"><div class="note">${lbl}</div><div style="font-weight:600">${f(m,1)} kg</div></div></div>
      <div class="bar"><i style="width:${Math.min(100,d15/Math.max(avail,1)*100)}%;background:${ok?'var(--green)':rok?'var(--orange)':'var(--red)'}"></i></div>
-     <div class="note" style="margin-top:6px">${miss?'Verfügbare Strecke fehlt':ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>`};
-  $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton',num('avail'),wfD,leer('avail'));
-  $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst',num('dlda'),wfZ,leer('dlda'));
-  const tS=tlSteps(TO,Math.min(tom,1100),D,grass,wfD,sf), lS=tlSteps(LD,Math.min(lm,1045),Z,lc>0,wfZ,sf);
-  $('toSteps').innerHTML=stepTable(tS,grass?'Tabelle Gras statt Beton':'Beton / Asphalt',D,wfD,sf);
-  $('ldSteps').innerHTML=stepTable(lS,lc?'Tabelle Gras ohne Bremsen statt gebremst':'gebremst, kein Zuschlag im FHB',Z,wfZ,sf);
+     <div class="note" style="margin-top:6px">${c&&c.err?'Kein Handbuchwert':miss?'Verfügbare Strecke fehlt':ok?`Passt: ${f(avail-d15)} m Reserve zu ${f(avail)} m`:rok?`Rollstrecke passt, 15-m-Strecke aber ${f(d15-avail)} m länger als ${f(avail)} m`:`Länger als die verfügbare Strecke (${f(avail)} m)`} · Windfaktor ${f(wf,2)}${sf>1?` · Zuschlag ${f((sf-1)*100)} %`:''}</div>${c&&!c.err?`<div class="note"><b>Tabellenzeile ${c.m} kg, ${f(c.h)} ft, ${c.t>0?'+':'−'}${Math.abs(c.t)} °C</b> <span class="src">FHB ${src}</span></div>`:''}`};
+  $('toCard').innerHTML=card(to15,toRoll,tom,grass?'Startmasse · Gras':'Startmasse · Beton',num('avail'),wfD,leer('avail'),tS.cell,'5.2');
+  $('ldCard').innerHTML=card(ld15,ldRoll,lm,lc?'Landemasse · ohne Bremsen (Gras)':'Landemasse · mäßig gebremst',num('dlda'),wfZ,leer('dlda'),lS.cell,'5.5');
+  RW.draw('toSteps','to',TO,mT,D,grass,wfD,sf,tS); RW.draw('ldSteps','ld',LD,mL,Z,lc>0,wfZ,sf,lS);
   if(leer('avail')) msgs.push(['bad','Verfügbare Startstrecke (TORA) fehlt.']);
   else if(to15>num('avail')) msgs.push(['bad',`Startstrecke über 15 m (${f(to15)} m) länger als die verfügbare Strecke (${f(num('avail'))} m).`]);
   if(leer('dlda')) msgs.push(['bad','Verfügbare Landestrecke (LDA) fehlt.']);
@@ -962,11 +972,12 @@ function calcFuel(){
   const p=$('pwr').value, C=CRUISE[p], alt=num('calt');
   const msgs=[];
   const maxAlt=C.alts[C.alts.length-1];
-  if(alt>maxAlt) msgs.push(['warn',`Für ${p} % enthält das FHB Werte nur bis ${f(maxAlt)} ft. Extrapoliert.`]);
-  if(alt<0) msgs.push(['warn','Höhe unter 0 ft: extrapoliert.']);
-  const tasKmh=interp1(C.alts,C.tas,alt), rpm=interp1(C.alts,C.rpm,alt);
+  if(alt>maxAlt) msgs.push(['warn',`Für ${p} % enthält das FHB Werte nur bis ${f(maxAlt)} ft. ${examOn()?`Gerechnet mit ${f(maxAlt)} ft, für diese Höhe gibt es keinen Handbuchwert.`:'Extrapoliert.'}`]);
+  if(!examOn()&&alt<0) msgs.push(['warn','Höhe unter 0 ft: extrapoliert.']);
+  const tasKmh=cruiseAt(C,'tas',alt), rpm=cruiseAt(C,'rpm',alt);
   const tasKt=kt(tasKmh), gs=tasKt-num('hw');
   const coupled=!!ROUTE&&$('rCouple').checked&&RT.tMin>0, r1=v=>Math.round(v*10)/10;
+  if(examOn()&&!($('rTas').value==='plog'&&coupled&&ROUTE.plog&&ROUTE.plog.legs.length)&&alt<=maxAlt) msgs.push(['info',`Prüfungsmodus: Eigengeschwindigkeit aus der Tabellenzeile ${f(C.alts[examRow(C,alt)])} ft (FHB 5.4), ohne Interpolation.`]);
   const dist=num('dist'), tH=coupled?RT.tMin/60:gs>0?dist/gs:NaN;
   const trip=r1(C.lph*tH), cont=r1(trip*num('cont')/100), res=r1(C.lph*num('resMin')/60), taxi=r1(num('taxi')), clb=r1(num('climbAdd')), ap=r1(num('apL')), apMin=ap/C.lph*60;
   const altD=num('altDist'), altH=coupled?RT.aMin/60:altD>0&&gs>0?altD/gs:0, altF=r1(C.lph*altH);
@@ -1289,18 +1300,19 @@ function calcRoute(){
   COUPLED.forEach(i=>{$(i).readOnly=false;$(i).classList.remove('cpl')});
   if(!has){ if(!IMPLOG.length) impMsg([['info','Noch keine Route geladen. Aus SkyDemon passen der gespeicherte Flugplan (.flightplan) oder die Route als GPX; PLOG über Drucken → Als PDF sichern.']]); return }
   const P=ROUTE.plog, W=ROUTE.wps, alt=num('rAlt'), wd=num('rWdir'), ws=num('rWspd'), vr=num('rVar');
-  const C=CRUISE[$('pwr').value]; const fhbTas=kt(interp1(C.alts,C.tas,alt)); const lph=C.lph;
+  const C=CRUISE[$('pwr').value]; const fhbTas=kt(cruiseAt(C,'tas',alt)); const lph=C.lph;
   const usePlogTas=$('rTas').value==='plog'&&P&&P.legs.length;
   const msgs=[...IMPLOG];
   const di=W?destIdx():(P?P.mainLegs:0); const plogWind=$('rWsrc').value==='plog'&&P&&(routeAlign()||!W);
   const exact=plogWind&&usePlogTas&&!P.abgeleitet; // Wind und TAS aus dem PLOG: dann gelten dessen Kurse, GS und Zeiten unverändert
+  if(examOn()&&usePlogTas) msgs.push(['info','Prüfungsmodus: Die Eigengeschwindigkeit stammt aus dem PLOG, nicht aus dem Handbuch. Umstellen unter „Eigengeschwindigkeit“.']);
   let legs=[];
   if(W){ for(let i=1;i<W.length;i++){const r=gcLeg(W[i-1],W[i]); legs.push({from:W[i-1],to:W[i],dist:r.dist,tc:r.tc,pl:routeAlign()?P.legs[i-1]:null,alt:i>di})} }
   else if(P) legs=P.legs.map((l,i)=>({from:{name:i?P.legs[i-1].to:'Start'},to:{name:l.to||''},dist:l.dist,tc:l.tt,pl:l,alt:i>=P.mainLegs}));
   const etd=parseEtd($('rEtd').value); let tMin=0, tot=0, fuel=0, aMin=0, aTot=0, aFuel=0;
   const rows=legs.map((L,i)=>{
     const lalt=L.to.lvl!=null?L.to.lvl:L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt;
-    const tas=usePlogTas&&L.pl?L.pl.tas:kt(interp1(C.alts,C.tas,lalt));
+    const tas=usePlogTas&&L.pl?L.pl.tas:kt(cruiseAt(C,'tas',lalt));
     const lwd=plogWind&&L.pl?L.pl.wd:wd, lws=plogWind&&L.pl?L.pl.ws:ws;
     if(exact&&L.pl) L.tc=L.pl.tt;
     else if(P&&P.abgeleitet&&L.pl&&L.pl.dist&&Math.abs(L.pl.dist-L.dist)>.5){L.dist=L.pl.dist;L.tc=L.pl.tt} // GPX ohne Platzrundenpunkte: Strecke und Kurs aus dem PLOG des Hinflugs
@@ -1670,6 +1682,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.6.0',d:'28.12.2026',items:['Prüfungsmodus im Schritt Start & Landung: Strecken, Windfaktoren und Eigengeschwindigkeit kommen nur aus den Tabellenzeilen des Handbuchs, ohne Interpolation. Liegt ein Fall dazwischen, gilt der ungünstigere Tabellenwert, und die gewählte Zeile steht dabei.','„Rechnung“ schlüsselt Start- und Landestrecke Schritt für Schritt auf: Formel, eingesetzte Zahlen und Quelle für Grundstrecke, Höhe, Temperatur, Belag und Wind.']},
   {v:'2.5.1',d:'28.12.2026',items:['PLOG-Import erkennt jetzt auch PLOGs ohne Spalte „Level“. SkyDemon lässt sie weg, wenn die Höhe auf allen Teilstrecken gleich ist, und nennt sie nur unter der Tabelle. Bisher fehlten dadurch Teilstrecken, und die Mindestsicherheitshöhe (MSA) wurde als Reiseflughöhe übernommen. Betroffene PLOGs bitte neu laden.']},
   {v:'2.5.0',d:'27.12.2026',items:['Neue Anmeldeseite „Konto“: Gespeicherte Pläne liegen nach der Anmeldung dauerhaft im eigenen Konto und werden zwischen den Geräten abgeglichen. Ohne Netz und ohne Anmeldung läuft das Dashboard wie bisher.','Auf zwei Geräten geändert: Beide Fassungen bleiben erhalten.']},
   {v:'2.4.1',d:'27.12.2026',items:['PLOG-Import erkennt jetzt auch PLOGs ohne Spalte „TAS“. SkyDemon lässt sie weg, wenn die Eigengeschwindigkeit auf allen Teilstrecken gleich ist, und nennt sie nur einmal unter der Tabelle.']},
@@ -1709,6 +1722,7 @@ IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
 $('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');localStorage.removeItem('efmd_cur');localStorage.removeItem('efmd_done');location.reload()};
+$('exam').checked=localStorage.getItem(EXAM_KEY)==='1'; $('exam').addEventListener('change',()=>{localStorage.setItem(EXAM_KEY,$('exam').checked?'1':'0'); all()});
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
