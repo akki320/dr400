@@ -11,8 +11,13 @@ const wpName=w=>[w.icao,shortAp(w.name)].filter(Boolean).join(' ');
 /* Kennzeichen „Platzrunde“ auf dieselben Punkte einer anderen Wegpunktliste übertragen */
 window.copyPr=(from,to)=>(to||[]).map(w=>{const s=(from||[]).find(k=>k.pr!=null&&samePlace(k,w)); return s&&w.pr==null?{...w,pr:s.pr}:w});
 /* Zurück auf den geladenen Stand; true, wenn es etwas zurückzunehmen gab */
+const anyOv=()=>[...(ROUTE.wps||[]),...(ROUTE.plog&&ROUTE.plog.legs||[])].some(w=>w.ov);
+const noOv=l=>(l||[]).forEach(w=>{delete w.ov});
+const clearOv=()=>{noOv(ROUTE.wps); if(ROUTE.plog) noOv(ROUTE.plog.legs); if(ROUTE.orig) noOv(ROUTE.orig.wps)};
+window.legEditOpen=()=>open;
 window.routeOrig=()=>{
-  if(!ROUTE||!ROUTE.orig) return false;
+  if(!ROUTE||!ROUTE.orig&&!anyOv()) return false;
+  clearOv(); if(!ROUTE.orig){save(); return true}
   const {orig,fremd,...r}=ROUTE; ROUTE={...r,...clone(orig),wps:copyPr(r.wps,orig.wps)}; if(orig.di==null) delete ROUTE.di;
   save(); return true;
 };
@@ -23,7 +28,7 @@ function change(nw){
   const W=ROUTE.wps, P=ROUTE.plog, z=W[destIdx()], al=routeAlign(), vr=num('rVar'), before=JSON.stringify(ROUTE);
   const R={...ROUTE,orig:ROUTE.orig||clone({wps:W,di:ROUTE.di,plog:P}),di:nw.indexOf(z)}, out=[...nw];
   const fresh=i=>{const a=W.indexOf(nw[i-1]); return a<0||W[a+1]!==nw[i]};
-  for(let i=1;i<nw.length;i++) if(fresh(i)){const {msa,...w}=nw[i]; out[i]={...w,neu:true}}
+  for(let i=1;i<nw.length;i++) if(fresh(i)){const {msa,ov,...w}=nw[i]; out[i]={...w,neu:true}}
   if(P&&al){
     const old=P.legs, dur=k=>{const c=old[k].cumMin, p=k?old[k-1].cumMin:0; return c!=null&&p!=null?c-p:old[k].min}, legs=[]; let same=true;
     for(let i=1;i<nw.length;i++){
@@ -71,18 +76,43 @@ window.drawLegEdit=()=>{
     h+=`<div class="row${hid?' hid':''}"><div class="lab">${end?`<b>${esc(wpName(r.to)||name)}</b>`:esc(name)}<small>${end?'Ziel · ':''}${f(r.dist,1)} NM · ${f(r.min)} min${hid?' · nicht im Navlog':''}</small></div>`
       +(can?`<label class="lpr">Platzrunde<span class="sw"><input type="checkbox" data-pr="${k}"${hid?' checked':''} aria-label="${esc(name)} gehört zur Platzrunde"><span></span></span></label>`:'')
       +(W&&!end?`<span class="lbt">${ico('Ersetzen','rep',i,name)}${ico('Entfernen','del',i,name)}${ico('Punkt danach','ins',i,name)}</span>`:'')+'</div>';
-    if(W&&!end&&r.to.neu&&!hid) h+=`<div class="row lmsa"><div class="lab"><small>Mindesthöhe (MSA) für den neuen Abschnitt bis ${esc(name)}</small></div><input type="number" step="100" min="0" data-msa="${i}" value="${r.to.msa??''}" aria-label="MSA bis ${esc(name)}"><span class="unit">ft</span></div>`;
-    if(W&&end&&r.to.neu) h+=`<div class="row lmsa"><div class="lab"><small>Mindesthöhe (MSA) für den neuen Abschnitt zum Ziel</small></div><input type="number" step="100" min="0" data-msa="${i}" value="${r.to.msa??''}" aria-label="MSA bis zum Ziel"><span class="unit">ft</span></div>`;
     if(form&&form.i===i) h+=frm()});
   h+=`</div><p class="note">„Platzrunde“ nimmt den Punkt aus dem Navlog; seine Strecke und Zeit zählen beim nächsten Punkt mit. „Entfernen“ nimmt ihn ganz aus der Route.${W?'':' Zum Entfernen und Ersetzen bitte zusätzlich den Flugplan oder die GPX-Datei laden.'}</p>`;
-  if(hist.length||ROUTE.orig) h+=`<div class="lend">${hist.length?'<button class="btn sec" type="button" data-le="undo">Letzten Schritt zurücknehmen</button>':''}${ROUTE.orig?'<button class="btn sec" type="button" data-le="orig">Geladene Route wiederherstellen</button>':''}</div>`;
+  if(hist.length||ROUTE.orig||anyOv()) h+=`<div class="lend">${hist.length?'<button class="btn sec" type="button" data-le="undo">Letzten Schritt zurücknehmen</button>':''}${anyOv()?'<button class="btn sec" type="button" data-le="vals">Alle Werte zurücksetzen</button>':''}${ROUTE.orig?'<button class="btn sec" type="button" data-le="orig">Geladene Route wiederherstellen</button>':''}</div>`;
   if(h!==html||!box.innerHTML){html=h; box.innerHTML=h}
 };
 
-$('legEditBtn').onclick=()=>{open=!open; form=null; err=''; drawLegEdit()};
+$('legEditBtn').onclick=()=>{open=!open; form=null; err=''; $('legErr').textContent=''; all()};
+
+/* ---------- Werte in der Tabelle ---------- */
+const target=r=>ROUTE.wps?r.to:r.pl; // hier liegen die Handwerte eines Teilstücks (ov)
+const put=(r,o)=>{const w=target(r), ov={...w.ov,...o}; Object.keys(ov).forEach(k=>{if(ov[k]==null) delete ov[k]}); if(Object.keys(ov).length) w.ov=ov; else delete w.ov};
+const LIM={lvl:[0,20000],msa:[0,20000],tas:[30,300],tc:[0,360],wca:[-90,90],mh:[0,360],gs:[10,400],dist:[.1,999],min:[1,999],l:[0,400]};
+/* Eingabe übernehmen; Ergebnis: Fehlertext oder '' */
+function setCell(k,g,txt){
+  const {q,p}=RT.cells[g], s=String(txt).trim().replace('−','-');
+  if(!s){ if(k==='wind') put(q,{wd:null,ws:null}); else if(k==='eta') p.forEach(x=>put(x.r,{min:null})); else (['dist','min','l'].includes(k)?p.map(x=>x.r):[q]).forEach(r=>put(r,{[k]:null})); return '' }
+  if(k==='wind'){const m=s.match(/^(\d{1,3})\s*[\/\- ]\s*(\d{1,3})$/); if(!m||+m[1]>360||+m[2]>=q.tas) return 'Wind bitte als Richtung/Stärke eintragen, z. B. 290/15.'; put(q,{wd:+m[1],ws:+m[2]}); return ''}
+  const other=x=>p.reduce((a,y)=>a+(y.r===q?0:y.r[x]),0); let v;
+  if(k==='eta'){const t=hhmmOf(s); if(!t) return 'ETA bitte als HH:MM in UTC eintragen.';
+    const [h,m]=t.split(':').map(Number), at=p[p.length-1].r.eta, start=at-p.reduce((a,x)=>a+x.r.min,0)*6e4, d=new Date(start); v=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,m)-start)/6e4); if(v<-720) v+=1440; k='min'; if(v<1) return `Die ETA liegt nicht nach dem Beginn des Abschnitts (${hhmm(start)} Z).`}
+  else v=/^(lvl|msa)$/.test(k)?lvlFt(s):/^[+-]?\d+([.,]\d+)?°?$/.test(s)?parseFloat(s.replace(',','.')):NaN;
+  const [a,b]=LIM[k]; if(!isFinite(v)||v<a||v>b) return `${LEGCOL[k]}: Bitte einen Wert von ${f(a,k==='dist'?1:0)} bis ${f(b)} eintragen.`;
+  if(k==='tc'||k==='mh') v%=360; if(k!=='dist'&&k!=='l') v=Math.round(v);
+  if(['dist','min','l'].includes(k)){ const o=other(k); if(v-o<=0&&(o>0||k!=='l')) return `${LEGCOL[k]}: Davon entfallen schon ${f(o,k==='min'?0:1)} auf die Platzrunde, der Wert muss größer sein.`; v=Math.round((v-o)*1000)/1000 }
+  put(q,{[k]:v}); return '';
+}
+function apply(k,g,txt){
+  const before=JSON.stringify(ROUTE), e=setCell(k,g,txt), x=document.activeElement, d=x&&x.dataset&&x.dataset.ov?{...x.dataset}:null;
+  $('legErr').textContent=e; if(before!==JSON.stringify(ROUTE)) commit(before); else all();
+  const y=document.querySelector(e?`#legTab [data-ov="${k}"][data-g="${g}"]`:d?`#legTab [data-ov="${d.ov}"][data-g="${d.g}"]`:'#none'); if(y){y.focus(); y.select()} // Tabelle ist neu gezeichnet
+}
+$('legTab').addEventListener('change',e=>{const d=e.target.dataset, v=e.target.value; if(d.ov) setTimeout(()=>apply(d.ov,+d.g,v),0)}); // erst wechselt der Fokus ins nächste Feld
+$('legTab').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ov) e.target.blur()});
+$('legTab').addEventListener('click',e=>{const b=e.target.closest('[data-rv]'); if(b) apply(b.dataset.rv,+b.dataset.g,'')});
+
 $('legEdit').addEventListener('change',e=>{
   const d=e.target.dataset;
-  if(d.msa!=null){const v=parseFloat(e.target.value), w=ROUTE.wps[+d.msa]; if(v>0) w.msa=v; else delete w.msa; commit(); return}
   if(d.pr==null) return;
   const main=RT.rows.filter(r=>!r.alt), k=+d.pr, {a,z}=legGroups(main), set=(j,v)=>{(ROUTE.wps?ROUTE.wps[j+1]:ROUTE.plog.legs[j]).pr=v}, before=JSON.stringify(ROUTE);
   if(e.target.checked) set(k,true); // beim Ausschalten auch die Punkte dahinter, sonst bliebe die Platzrunde lückenhaft
@@ -98,6 +128,7 @@ $('legEdit').addEventListener('click',e=>{
   if(act==='rep'||act==='ins'){form={i,ins:act==='ins'}; err=''; drawLegEdit(); $('leWo').focus(); return}
   if(act==='no'){form=null; err=''; return drawLegEdit()}
   if(act==='undo'){ROUTE=JSON.parse(hist.pop()); form=null; return commit()}
+  if(act==='vals'){const b4=JSON.stringify(ROUTE); clearOv(); $('legErr').textContent=''; return commit(b4)}
   if(act==='orig'){routeOrig(); hist=[]; if(window.retSetAlt&&ROUTE.ret&&ROUTE.ret.abgeleitet) retSetAlt(); else all(); return}
   if(act==='ok'){
     const wo=$('leWo').value, name=$('leName').value.trim(), p=place(wo), fail=t=>{err=t; drawLegEdit(); $('leWo').value=wo; $('leName').value=name; $('leWo').focus()};

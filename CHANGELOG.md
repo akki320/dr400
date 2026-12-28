@@ -9,6 +9,7 @@
 ### Neu
 - Route: Punkte der Platzrunde erscheinen weder im Navigationsplan noch im Flugdurchführungsplan. Strecke und Zeit zählen beim nächsten sichtbaren Punkt mit, am Ziel beim letzten Abschnitt; Kurs, Wind und GS gelten für das Teilstück außerhalb der Platzrunde
 - Route: „Bearbeiten“ am Navigationsplan. Je Punkt „Platzrunde“ ein- und ausschalten sowie Punkte entfernen, ersetzen und einfügen (`abschnitte.js`). Folgewerte werden neu gerechnet; die MSA neuer Abschnitte bleibt leer, bis sie eingetragen ist
+- Route: alle Werte im Navigationsplan sind unter „Bearbeiten“ von Hand änderbar. Abhängige Werte rechnen sich neu, geänderte Werte sind blau markiert und einzeln oder zusammen zurücksetzbar; Liter je Abschnitt gehen in den Kraftstoffbedarf ein
 ### Geändert
 - Automatisch zur Platzrunde zählen auch Punkte bis 5 NM Flugweg vom Platz, deren Name mit der Platzkennung beginnt („EDKL PL“)
 

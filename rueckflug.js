@@ -52,7 +52,7 @@ function reverseRoute(){
   if(!ROUTE||!ROUTE.wps) return;
   const hin=JSON.parse(JSON.stringify(planObject())); // ruft all() auf, RT und WB sind danach aktuell
   const W=ROUTE.wps, di=destIdx(), P=ROUTE.plog, aligned=routeAlign(), etaHin=RT.eta;
-  const wps=W.slice(0,di+1).reverse().map(({msa,lvl,neu,...w})=>w);
+  const wps=W.slice(0,di+1).reverse().map(({msa,lvl,neu,ov,...w})=>w);
   let plog=P||null;
   if(P){
     const L=aligned?P.legs.slice(0,di):[];
