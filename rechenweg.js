@@ -4,13 +4,13 @@ const examOn=()=>$('exam').checked;
 const EXAM_KEY='efmd_exam'; // Einstellung des Geräts, nicht Teil der Pläne
 
 /* ---------- Prüfungsmodus: Tabellenzeile wählen ----------
-   Höhe und Temperatur: der nächstgelegene Tabellenwert, genau in der Mitte der höhere. Masse: der nächsthöhere, Wind: die nächstniedrigere Stufe. */
+   Masse, Höhe und Temperatur: der nächstgelegene Tabellenwert, genau in der Mitte der höhere. Wind: die nächstniedrigere Stufe. */
 const nearest=(xs,x)=>xs.reduce((j,v,i)=>Math.abs(v-x)<=Math.abs(xs[j]-x)?i:j,0); // xs aufsteigend
 const PA_TOL=10; // ft. QNH gibt es nur ganzzahlig: 1013 statt 1013,25 hPa sind schon 7 ft
 function examCell(T,mass,A){
   const [m0,m1]=T.masses, top=T.alts[T.alts.length-1], o={err:null};
   if(mass>m1+1e-9){o.err=`Masse ${f(mass,1)} kg liegt über der größten Tabellenmasse ${m1} kg`; return o}
-  o.m=mass<=m0?m0:m1;
+  o.m=T.masses[nearest(T.masses,mass)];
   if(A.pa>top+PA_TOL){o.err=`Druckhöhe ${f(A.pa)} ft liegt über der größten Tabellenhöhe ${f(top)} ft`; return o}
   if(A.oat>A.isa+20.1){o.err=`Temperatur ${f(A.oat,1)} °C liegt mehr als 20 °C über der Standardtemperatur, dort endet die Tabelle`; return o}
   o.h=T.alts[nearest(T.alts,A.pa)]; const ts=T.temps[o.h]; o.i=nearest(ts,A.oat);
@@ -101,10 +101,10 @@ const RW=(()=>{
     const hTxt=Math.abs(A.pa-c.h)<.5?'steht so in der Tabelle':A.pa<0?'unter 0 ft: niedrigste Tabellenhöhe':'nächstgelegene Tabellenhöhe', tTxt=A.oat===c.t?'steht so in der Tabelle':'nächstgelegene Temperatur dieser Höhe';
     const ai=T.alts.indexOf(c.h), hs=A.pa>c.h&&ai<T.alts.length-1?[c.h,T.alts[ai+1]]:[T.alts[ai-1],c.h].filter(h=>h!=null);
     S.push(['row','Gewählte Tabellenzeile',null,FHB(L.src),`<table class="steps"><tr><th></th><th>tatsächlich</th><th>Tabelle</th></tr>
-      <tr><td>Masse<div class="note">${m===c.m?'steht so in der Tabelle':m<m0?'kleinste Tabellenmasse':'nächsthöhere Tabellenmasse'}</div></td><td>${f(m,1)} kg</td><td><b>${c.m} kg</b></td></tr>
+      <tr><td>Masse<div class="note">${m===c.m?'steht so in der Tabelle':m<m0?'kleinste Tabellenmasse':'nächstgelegene Tabellenmasse'}</div></td><td>${f(m,1)} kg</td><td><b>${c.m} kg</b></td></tr>
       <tr><td>Druckhöhe<div class="note">${hTxt}</div></td><td>${f(A.pa)} ft</td><td><b>${f(c.h)} ft</b></td></tr>
       <tr><td>Temperatur<div class="note">${tTxt}</div></td><td>${f(A.oat,1)} °C</td><td><b>${deg(c.t)}</b></td></tr></table>`
-      +p('Es wird nicht interpoliert. Bei Höhe und Temperatur gilt der nächstgelegene Tabellenwert, genau in der Mitte der höhere (bei der Höhe also ab 2000 ft die Zeile für 4000 ft). Bei der Masse gilt der nächsthöhere Wert, beim Gegenwind die nächstniedrigere Stufe. Diese Auswahlregel ist unsere Vorgabe, das FHB nennt keine.')
+      +p('Es wird nicht interpoliert. Bei Masse, Höhe und Temperatur gilt der nächstgelegene Tabellenwert, genau in der Mitte der höhere (hier also ab '+f((m0+m1)/2)+' kg die Spalte für '+f(m1)+' kg und ab 2000 ft die Zeile für 4000 ft). Beim Gegenwind gilt die nächstniedrigere Stufe. Diese Auswahlregel ist unsere Vorgabe, das FHB nennt keine.')
       +`<div class="ab">Zum Vergleich: interpoliert, mit Wind</div>`+D.map(([l,k])=>ln(l,`Tabelle ${f(o.exact[1-k])} m, interpoliert ${f(o.lin[1-k])} m, Unterschied`,sgn(Math.round(o.exact[1-k])-Math.round(o.lin[1-k]))+' m')).join('')+(o.short?p('<b>Der Tabellenwert ist hier kürzer als der interpolierte</b> ('+shortTxt(o)+'), weil die Zeile für günstigere Bedingungen gilt als die tatsächlichen. Für die Flugentscheidung zählt der längere Wert.'):'')
       +`<div class="ab">Umliegende Handbuchwerte, ${c.m} kg, ${rough?L.rough:L.hard}</div><table class="steps"><tr><th>Zeile</th><th>über 15 m</th><th>Rollstrecke</th></tr>${hs.flatMap(h=>T.temps[h].map((t,i)=>`<tr${h===c.h&&i===c.i?' class="tot hl"':''}><td>${f(h)} ft, ${deg(t)}</td><td>${v(h,i,col)} m</td><td>${v(h,i,col+1)} m</td></tr>`)).join('')}</table>`]);
     const zeile=(h,t)=>`${f(h)} ft, ${deg(t)}`, dif=(a,b)=>D.map(([l,k])=>ln(l,`${a[k]} − ${b[k]}`,sgn(a[k]-b[k])+' m')).join(''), g=(h,i,k)=>[v(h,i,k),v(h,i,k+1)];

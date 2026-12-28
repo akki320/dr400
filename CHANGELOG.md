@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.9.1] – 2026-12-28
+### Geändert
+- Prüfungsmodus: Auch bei der Masse gilt jetzt der nächstgelegene Tabellenwert, wie bei Höhe und Temperatur. Bei der Landung gilt also unter 945 kg die Spalte für 845 kg, beim Start unter 1000 kg die für 900 kg. Ist der Tabellenwert kürzer als der interpolierte, steht wie bisher eine Warnung dabei.
+
 ## [2.9.0] – 2026-12-28
 ### Neu
 - Wetter & NOTAM: Das Eingabefeld erkennt TAF, einzeln oder zusammen mit dem METAR (`taf.js`). Angezeigt wird der Zustand zur Abflug- bzw. Ankunftszeit: Grundvorhersage samt abgeschlossener BECMG und FM, dazu laufende Übergänge, TEMPO und PROB
