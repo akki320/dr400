@@ -161,7 +161,8 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 #drop{border:2px dashed var(--sep);text-align:center;padding:36px 20px;margin-bottom:16px}#impHead{margin-top:22px}
 .msgs:empty{display:none}.quiet{margin:0 0 16px}.rest{order:10;margin-top:16px}.rest:empty{display:none}.more>summary{cursor:pointer;color:var(--text2);font-size:13px;padding:4px}.more[open]>summary{margin-bottom:6px}.more .msg+.msg{margin-top:8px}
 #legTab:not(.full) :is(th,td):nth-child(3),#legTab:not(.full) :is(th,td):nth-child(4),#legTab:not(.full) :is(th,td):nth-child(5),#legTab:not(.full) :is(th,td):nth-child(6),#legTab:not(.full) :is(th,td):nth-child(12){display:none}
-#legTab td:not(:first-child){white-space:nowrap}
+#legTab td:not(:first-child){white-space:nowrap}#legTab small{display:block;color:var(--text2);font-size:12px;font-weight:400}
+#legEdit:not(:empty){margin-top:12px}#legEdit .row{flex-wrap:wrap}#legEdit .lab{min-width:150px}#legEdit .hid .lab{color:var(--text2)}#legEdit .btn{padding:7px 11px;font-size:13px}.lpr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)}.lbt,.lend{display:flex;gap:6px;flex-wrap:wrap}.lform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px}.lform input{flex:1 1 200px;text-align:left}.lform>div{flex-basis:100%;font-size:13px}
 .airac{margin:-6px 0 14px;font-size:14px;font-weight:500}.airac[hidden],.dfs[hidden]{display:none}.dfs summary small{display:block;color:var(--text2);font-size:12px}#dfsLow:not(:empty){border-top:.5px solid var(--sep);margin-left:16px}#dfsLow .row{padding-left:0}.dfs h4{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--text2)}.dfs p{margin:4px 0;overflow-wrap:anywhere}.dfs a,#dfsInfo a{color:var(--blue)}#dfsMsgs:not(:empty){padding:0 16px 14px}#dfsTop[hidden]{display:none}
 .chips{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:10px;vertical-align:middle}.chips:empty{display:none}.chips button{appearance:none;border:0;background:var(--fill);color:var(--blue);font:inherit;font-size:13px;border-radius:99px;padding:6px 11px;cursor:pointer}.chips button.on{background:var(--blue);color:#fff}
 #depName,#dstName{font-weight:500}
@@ -332,15 +333,16 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         </div>
       </div>
     </div>
-    <div class="hrow"><h3>Navigationsplan</h3><button class="link noprint" type="button" id="legAll">Alle Spalten</button></div>
+    <div class="hrow"><h3>Navigationsplan</h3><button class="link noprint" type="button" id="legAll">Alle Spalten</button><button class="link noprint" type="button" id="legEditBtn" aria-controls="legEdit" aria-expanded="false">Bearbeiten</button></div>
     <div class="card tight" style="overflow-x:auto"><table id="legTab"></table></div>
+    <div id="legEdit" class="noprint"></div>
     <div class="list" style="margin-top:16px">
       <details class="fold"><summary><span class="lab">Frequenzen</span><span class="val" id="sumFreq"></span></summary><div class="in">
         <div class="row"><div class="lab">INFO Startflugplatz</div><input type="text" id="bFreqDep" class="w" aria-label="INFO Startflugplatz"></div>
         <div class="row"><div class="lab">INFO Zielflugplatz</div><input type="text" id="bFreqDst" class="w" aria-label="INFO Zielflugplatz"></div>
         <div class="grid g3 inner" id="freqs"></div></div></details>
       <details class="fold"><summary><span class="lab">Navlog im PDF</span><span class="val">Bemerkungen</span></summary><div class="in"><div style="overflow-x:auto"><table id="navTab"></table></div>
-        <p class="note">Platzrundenpunkte ohne Namen (bis 5 NM vom Platz) werden mit dem nächsten benannten Punkt zusammengefasst.</p></div></details>
+        <p class="note">Punkte der Platzrunde fehlen hier, ihre Strecke und Zeit zählen beim nächsten Punkt mit. Welche Punkte dazugehören, stellst du oben unter „Bearbeiten“ ein.</p></div></details>
       <details class="fold"><summary><span class="lab">Abgleich mit PLOG</span><span class="val" id="sumPlog"></span></summary><div class="in"><div style="overflow-x:auto"><table id="plogCmp"></table></div>
         <p class="note">Kurse rechtweisend als Großkreis-Anfangskurs, Steuerkurs und Grundgeschwindigkeit aus dem Winddreieck. Steig- und Sinkflug sind nicht getrennt gerechnet.</p></div></details>
     </div>
@@ -1227,6 +1229,7 @@ async function importFiles(fl){
       else IMPLOG.push(['warn',`${file.name}: Dateityp nicht erkannt (erwartet .flightplan, .gpx oder .pdf).`]);
     }catch(e){IMPLOG.push(['bad',`${file.name}: ${e.message}`])}
   }
+  if(fp||gpx||plog&&plog.legs.length) dropEdits();
   // GPX nachgereicht: ergänzt den schon geladenen Flugplan derselben Strecke
   if(gpx&&!fp&&ROUTE&&ROUTE.src==='SkyDemon-Flugplan'&&!(ROUTE.ret&&ROUTE.ret.abgeleitet)&&gpx.wps.length>ROUTE.di&&ROUTE.wps.slice(0,ROUTE.di+1).every((w,i)=>samePt(w,gpx.wps[i]))){
     const {name,wps,di,src,kind,creator,load}=ROUTE; fp={name,wps:[...wps],di,src,kind,creator,load}}
@@ -1234,8 +1237,11 @@ async function importFiles(fl){
     if(!gpx&&!plog&&(fp.wps.slice(0,fp.di+1).some(w=>!w.name&&!w.icao)||[fp.wps[0],fp.wps[fp.di]].some(w=>w.eleFt==null&&!(window.dfsElev&&dfsElev(w.icao)!=null)))) IMPLOG.push(['info','SkyDemon speichert im Flugplan keine Wegpunktnamen und Platzhöhen. Beides kommt dazu, sobald du auch die GPX-Datei oder den PLOG lädst.'])}
   applyImport(fp||gpx,plog);
 }
+/* Neue Dateien beziehen sich auf die geladene Route, nicht auf die hier geänderte */
+function dropEdits(){if(window.routeOrig&&routeOrig()) IMPLOG.push(['warn','Neue Datei geladen: Deine Änderungen an den Routenabschnitten (entfernte, ersetzte oder eingefügte Punkte) wurden dabei zurückgenommen.'])}
 function applyImport(gpx,plog){
   if(!gpx&&!plog){impMsg(IMPLOG);return}
+  dropEdits(); if(gpx&&ROUTE&&window.copyPr) gpx.wps=copyPr(ROUTE.wps,gpx.wps);
   const R=ROUTE&&!gpx?ROUTE:(ROUTE&&gpx?{...ROUTE,load:null,...gpx,plog:ROUTE.plog}:{...gpx});
   if(gpx&&ROUTE&&ROUTE.plog&&!plog) IMPLOG.push(['info','Vorhandener PLOG bleibt verknüpft. Passt er nicht zur neuen Route, beide Dateien neu laden.']);
   if(plog) R.plog=plog;
@@ -1244,7 +1250,7 @@ function applyImport(gpx,plog){
   ROUTE=R; prefillFromRoute(!!gpx,!!plog); localStorage.setItem('efmd_route',JSON.stringify(ROUTE)); all();
 }
 const ssAuto=()=>(ROUTE&&ROUTE.plog&&ROUTE.plog.ss)||(window.retSunset?retSunset():''); // Sonnenuntergang am Ziel: PLOG, beim Rückflug berechnet
-function routeAlign(){const P=ROUTE&&ROUTE.plog, W=ROUTE&&ROUTE.wps; return !!(P&&W&&(P.legs.length===W.length-1||ROUTE.src==='SkyDemon-Flugplan'&&P.legs.length===ROUTE.di))} // PLOG ohne Ausweichstrecke passt auch
+function routeAlign(){const P=ROUTE&&ROUTE.plog, W=ROUTE&&ROUTE.wps; return !!(P&&W&&!ROUTE.fremd&&(P.legs.length===W.length-1||ROUTE.src==='SkyDemon-Flugplan'&&P.legs.length===ROUTE.di))} // PLOG ohne Ausweichstrecke passt auch
 function destIdx(){ // Index des Zielflugplatzes in der Route; Punkte danach = Ausweichplatz
   const P=ROUTE.plog, W=ROUTE.wps; if(!W) return null;
   if(routeAlign()&&P.mainLegs<P.legs.length) return P.mainLegs;
@@ -1309,7 +1315,7 @@ function calcRoute(){
     if(L.alt){aMin+=min;aTot+=L.dist;aFuel+=lph*min/60} else {tMin+=min;tot+=L.dist;fuel+=lph*min/60}
     const t=L.alt?tMin+aMin:tMin;
     return {...L,tas,lalt,wd:lwd,ws:lws,wca:w.wca,th,mh,gs,min,eta:etd!=null?etd+t*60000:null}});
-  const mainRows=rows.filter(r=>!r.alt);
+  const mainRows=rows.filter(r=>!r.alt), grp=mainRows.length?legGroups(mainRows).groups:[];
   const effHw=tMin>0?mainRows.reduce((s,r)=>s+r.tas*r.min,0)/tMin-tot/(tMin/60):0;
   RT={rows,exact,di,tot,tMin,fuel,effHw,etd,eta:etd!=null?etd+tMin*60000:null,aTot,aMin,aFuel};
   const dep=W?W[0]:null, dst=W?W[di]:null, altAp=W&&di<W.length-1?W[W.length-1]:null;
@@ -1317,6 +1323,8 @@ function calcRoute(){
   const depEl=(P&&P.depElev!=null?P.depElev:dep&&dep.eleFt)??dfsEl(dep), dstEl=(P&&P.dstElev!=null?P.dstElev:dst&&dst.eleFt)??dfsEl(dst);
   if(altAp) msgs.push(['info',`Ausweichplatz erkannt: ${[altAp.icao,altAp.name].filter(Boolean).join(' ')} (${f(aTot)} NM nach dem Ziel). Ziel für Strecke, Zeit, Landung und Sonnenuntergang ist ${[dst.icao,dst.name].filter(Boolean).join(' ')}.`]);
   if(P&&W&&P.legs.length&&!routeAlign()) msgs.push(['warn',`PLOG (${P.legs.length} Teilstrecken) und Route (${W.length-1}) passen nicht zusammen. Wind und Höhen je Teilstrecke werden deshalb nicht aus dem PLOG übernommen.`]);
+  if(ROUTE.orig){const o=ROUTE.wps.slice(1,di+1).filter(w=>w.neu&&w.msa==null).length;
+    msgs.push([o?'warn':'info',`Route hier geändert, sie weicht vom geladenen Plan ab. Bitte Luftraum, Hindernisse, Höhen und Frequenzen für den neuen Weg prüfen.${o?` Für ${o===1?'einen neuen Abschnitt':o+' neue Abschnitte'} ist die Mindesthöhe (MSA) unbekannt und bleibt leer, bis du sie unter „Bearbeiten“ einträgst.`:''}`])}
   if(P&&P.noWind&&ws===0) msgs.push(['warn','Im PLOG ist kein Wind gesetzt (000/00). Die Rechnung nimmt Windstille an, bis du oben den Wind einträgst.']);
   if(rows.some(r=>!isFinite(r.gs)||r.gs<=0)) msgs.push(['bad','Wind stärker als TAS: Winddreieck nicht lösbar.']);
   // Kopplung
@@ -1334,7 +1342,7 @@ function calcRoute(){
     dayMsg=diff>=0?['ok',`Ankunft ${f(diff)} min vor Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]:['bad',`Ankunft nach Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]}
   if(dayMsg) msgs.push(dayMsg); RT.dayMsg=dayMsg;
   $('routeStats').innerHTML=[
-    ['Strecke',f(tot),'NM',`${f(tot*1.852)} km · ${mainRows.length} Teilstrecke${mainRows.length==1?'':'n'}${aTot?` · + ${f(aTot)} NM Ausweich`:''}`,''],
+    ['Strecke',f(tot),'NM',`${f(tot*1.852)} km · ${grp.length} Teilstrecke${grp.length==1?'':'n'}${aTot?` · + ${f(aTot)} NM Ausweich`:''}`,''],
     ['Flugzeit',hm2(tMin),'h',`GS Ø ${f(tMin?tot/(tMin/60):0)} kt · Wind ${plogWind?'aus PLOG':p3(wd)+'/'+String(ws).padStart(2,'0')}`,''],
     ['Ankunft',etaTxt,'',RT.etd!=null?`Abflug ${hhmm(RT.etd)} Z`:'Abflugzeit eintragen',dayMsg?(dayMsg[0]==='ok'?'':'bad'):'na'],
     ['Streckenkraftstoff',f(fuel,1),'L',`${f(lph)} L/h · ${$('pwr').value} %${aFuel?` · Ausweich ${f(aFuel,1)} L`:''}`,''],
@@ -1342,18 +1350,21 @@ function calcRoute(){
   // Tabelle
   let h='<tr><th>Teilstrecke</th><th>Höhe</th><th>TAS</th><th>KüG rw</th><th>Wind</th><th>WCA</th><th>MH</th><th>GS</th><th>NM</th><th>min</th><th>ETA</th><th>L</th></tr>';
   const nm=(p,pl)=>p.icao?`<b>${p.icao}</b> <span class="note">${p.name||''}</span>`:(p.name||(pl&&pl.to)||(W&&W.indexOf(p)>0?'Wegpunkt '+W.indexOf(p):'Wegpunkt'));
-  const row=(r,i)=>`<tr${r.alt?' style="color:var(--text2)"':''}><td>${nm(r.from,i>0?rows[i-1].pl:null)} → ${nm(r.to,r.pl)}</td><td>${f(r.lalt)}</td><td>${f(r.tas)}</td><td>${p3(r.tc)}°</td><td>${p3(r.wd)}/${String(r.ws).padStart(2,'0')}</td><td>${Math.round(r.wca)>0?'+':''}${f(Math.round(r.wca)||0)}°</td><td><b>${p3(r.mh)}°</b></td><td>${f(r.gs)}</td><td>${f(r.dist,1)}</td><td>${f(r.min)}</td><td>${r.eta!=null?hhmm(r.eta):'–'}</td><td>${f(lph*r.min/60,1)}</td></tr>`;
-  rows.forEach((r,i)=>{if(!r.alt) h+=row(r,i)});
+  const row=(r,i,sub='')=>`<tr${r.alt?' style="color:var(--text2)"':''}><td>${nm(r.from,i>0?rows[i-1].pl:null)} → ${nm(r.to,r.pl)}${sub&&`<small>${sub}</small>`}</td><td>${f(r.lalt)}</td><td>${f(r.tas)}</td><td>${p3(r.tc)}°</td><td>${p3(r.wd)}/${String(r.ws).padStart(2,'0')}</td><td>${Math.round(r.wca)>0?'+':''}${f(Math.round(r.wca)||0)}°</td><td><b>${p3(r.mh)}°</b></td><td>${f(r.gs)}</td><td>${f(r.dist,1)}</td><td>${f(r.min)}</td><td>${r.eta!=null?hhmm(r.eta):'–'}</td><td>${f(lph*r.min/60,1)}</td></tr>`;
+  // Platzrunde: ein Abschnitt mit summierter Strecke und Zeit; Kurs, Wind und GS vom Teilstück außerhalb der Platzrunde
+  grp.forEach(g=>{const p=g.p, l=p[p.length-1], q=(g.k==='dep'?l:p[0]).r, sum=k=>p.reduce((s,x)=>s+x.r[k],0), via=k=>esc(p[k]&&p[k].name)||'Platzrunde';
+    h+=row({...q,from:p[0].r.from,to:l.r.to,pl:l.r.pl,dist:sum('dist'),min:sum('min'),eta:l.r.eta},p[0].i,p.length>1?`inkl. Platzrunde, Kurs ${g.k==='dep'?'ab '+via(p.length-2):'bis '+via(0)}`:'')});
   h+=`<tr class="tot"><td>Summe bis Ziel</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${f(tot,1)}</td><td>${hm2(tMin)}</td><td>${RT.eta!=null?hhmm(RT.eta):'–'}</td><td>${f(fuel,1)}</td></tr>`;
   if(rows.some(r=>r.alt)){h+=`<tr><td colspan="12" style="text-align:left;font-weight:600;background:var(--card2)">Ausweichplatz</td></tr>`; rows.forEach((r,i)=>{if(r.alt) h+=row(r,i)});
     h+=`<tr class="tot" style="color:var(--text2)"><td>Summe Ausweichstrecke</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${f(aTot,1)}</td><td>${hm2(aMin)}</td><td></td><td>${f(aFuel,1)}</td></tr>`}
   $('legTab').innerHTML=h;
   // PLOG-Abgleich
   if(P&&P.abgeleitet) $('plogCmp').innerHTML='<tr><td class="note">Rückflug aus dem Hinflug abgeleitet, dafür gibt es keinen eigenen PLOG. Kurse, Steuerkurse, Geschwindigkeiten und Zeiten sind neu gerechnet. MSA, Höhe, TAS und Wind je Teilstrecke stammen vom Hinflug.</td></tr>';
-  else if(P){const pl=P.legs[0]||{}; const cmp=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  else if(P){const O=ROUTE.orig&&ROUTE.orig.plog||P, pl=O.legs[0]||{}; const cmp=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
     let c='<tr><th>Größe</th><th>PLOG (SkyDemon)</th><th>Dashboard</th></tr>';
-    c+=cmp('Strecke bis Ziel',P.totDist!=null?f(P.totDist)+' NM':'–',f(tot)+' NM');
-    c+=cmp('Flugzeit',P.totMin!=null?hm2(P.totMin)+' h':'–',hm2(tMin)+' h');
+    if(ROUTE.orig) c+='<tr><td colspan="3" class="note">Route hier geändert: Links stehen die Werte des geladenen PLOG.</td></tr>';
+    c+=cmp('Strecke bis Ziel',O.totDist!=null?f(O.totDist)+' NM':'–',f(tot)+' NM');
+    c+=cmp('Flugzeit',O.totMin!=null?hm2(O.totMin)+' h':'–',hm2(tMin)+' h');
     c+=cmp('TAS / Wind (1. Teilstrecke)',pl.tas?`${pl.tas} kt · ${p3(pl.wd)}/${String(pl.ws).padStart(2,'0')}`:'–',rows[0]?`${f(rows[0].tas)} kt · ${p3(rows[0].wd)}/${String(rows[0].ws).padStart(2,'0')}`:'–');
     c+=cmp('Steuerkurs mw (1. Teilstrecke)',pl.mh!=null?p3(pl.mh)+'°':'–',rows[0]?p3(rows[0].mh)+'°':'–');
     c+=cmp('Mindestkraftstoff',P.minFuel!=null?f(P.minFuel,1)+' '+P.fuelUnit:'–',FUEL.minReq!=null?f(FUEL.minReq,1)+' L':'–');
@@ -1361,7 +1372,7 @@ function calcRoute(){
     c+=cmp('Höchstflugdauer',P.endurMin!=null?hm2(P.endurMin)+' h':'–',FUEL.endur!=null?hm2(FUEL.endur*60)+' h':'–');
     c+=cmp('Abflug / Ankunft',`${P.etd?P.etd.slice(11)+' Z':'–'} / ${P.eta?P.eta.slice(11)+' Z':'–'}`,`${RT.etd!=null?hhmm(RT.etd)+' Z':'–'} / ${etaTxt}`);
     c+=cmp('Platzhöhe Abflug / Ziel',`${P.depElev??'–'} / ${P.dstElev??'–'} ft`,`${dep&&dep.eleFt!=null?f(dep.eleFt):'–'} / ${dst&&dst.eleFt!=null?f(dst.eleFt):'–'} ft (${ROUTE.src||'GPX'})`);
-    if(P.mainLegs<P.legs.length) c+=cmp('Ausweichstrecke',f(P.legs.slice(P.mainLegs).reduce((a,l)=>a+l.dist,0),1)+' NM',f(aTot,1)+' NM');
+    if(O.mainLegs<O.legs.length) c+=cmp('Ausweichstrecke',f(O.legs.slice(O.mainLegs).reduce((a,l)=>a+l.dist,0),1)+' NM',f(aTot,1)+' NM');
     $('plogCmp').innerHTML=c;
     if(P.fob!=null&&Math.abs(P.fob-(WB.totL||0))>2) msgs.push(['warn',`Kraftstoffvorrat im PLOG (${f(P.fob,1)} L) weicht von den Tanks im Schritt Kraftstoff (${f(WB.totL||0,1)} L) ab. Bitte die Tanks dort anpassen.`]);
     if(P.minFuel!=null) msgs.push(['info','SkyDemon rechnet den Mindestkraftstoff mit seinem eigenen Flugzeugprofil. Das Dashboard rechnet mit FHB 5.4 und den Zuschlägen im Schritt Kraftstoff.']);
@@ -1373,7 +1384,7 @@ function calcRoute(){
     $('freqs').innerHTML=fh;
   } else $('freqs').innerHTML='<div class="note">Keine Frequenzen (PLOG-PDF laden).</div>';
   impMsg(msgs);
-  drawRoute(W,di);
+  drawRoute(W,di); if(window.drawLegEdit) drawLegEdit();
 }
 function drawRoute(W,di){ if(W&&di==null) di=W.length-1;
   if(!W){$('routeMap').innerHTML='<p class="note">Karte braucht den Flugplan oder die GPX-Datei.</p>';return}
@@ -1418,19 +1429,27 @@ const rawLines=id=>{const l=$(id).value.split(/\r?\n/); return Array.from({lengt
 const isCoord=s=>!s||/^[NS]\d{4,6}\s*[EW]\d{5,7}$/.test(s)||/^Platzrunde/i.test(s);
 const shortAp=s=>String(s||'').split('/')[0].trim();
 const nmFmt=x=>f(x,x<9.95?1:0);
-/* Navlog für das Formular. Platzrunden-Regel: Punkte ohne Namen bis 5 NM vom Platz gehen im nächsten
-   benannten Abschnitt auf. Beim Abflug gelten Kurs, Wind und GS des letzten, beim Anflug des ersten Teilstücks. */
+const legName=r=>{const a=r.pl&&r.pl.to; return a&&!isCoord(a)?a:(r.to&&r.to.name)||''};
+/* Platzrunden-Regel: Punkte der Platzrunde gehen im nächsten sichtbaren Abschnitt auf, am Ziel im letzten.
+   Beim Abflug gelten Kurs, Wind und GS des letzten, beim Anflug des ersten Teilstücks. Von Hand gesetzt (pr) geht vor;
+   sonst zählen Punkte bis 5 NM Flugweg vom Platz ohne Namen oder mit der Platzkennung am Anfang („EDKL PL“).
+   Ergebnis: a = Punkte der Platzrunde beim Abflug, ab z die beim Anflug */
+function legGroups(main){
+  const W=ROUTE.wps, n=main.length, total=main.reduce((a,r)=>a+r.dist,0), ap=[W&&W[0].icao,W&&main[n-1].to.icao]; let run=0;
+  const pts=main.map((r,i)=>{run+=r.dist; const last=i===n-1, name=legName(r), u=last?false:(W?W[i+1]:r.pl||{}).pr, own=k=>!!ap[k]&&!r.to.icao&&name.startsWith(ap[k]);
+    const at=(d,k)=>d<=5&&(isCoord(name)||own(k)); return {r,i,name,run,pr:last?false:u??(at(run,0)||at(total-run,1))}});
+  let a=0; while(a<n-1&&pts[a].pr) a++;
+  let z=n-1; while(z>a&&pts[z-1].pr) z--;
+  const groups=[]; pts.forEach((p,i)=>{ if(i<=a){(groups[0]=groups[0]||{p:[],k:'dep'}).p.push(p)} else if(i>=z){const g=groups[groups.length-1]; if(i>z&&g.k==='arr') g.p.push(p); else groups.push({p:[p],k:'arr'})} else groups.push({p:[p]}) });
+  return {pts,groups,a,z,total};
+}
+/* Navlog für das Formular */
 function navlog(){
   if(!ROUTE||!RT.rows||!RT.rows.length) return null;
   const W=ROUTE.wps, main=RT.rows.filter(r=>!r.alt), altR=RT.rows.filter(r=>r.alt); if(!main.length) return null;
   const apName=(w,pl)=>w&&w.icao?(w.icao+' '+shortAp(w.name)).trim():shortAp(pl&&pl.to||w&&w.name);
-  const nm=r=>{const a=r.pl&&r.pl.to; return a&&!isCoord(a)?a:(r.to&&r.to.name)||''};
-  const total=main.reduce((a,r)=>a+r.dist,0), n=main.length; let run=0, tCum=0;
-  const pts=main.map((r,i)=>{run+=r.dist; const last=i===n-1; const name=last?apName(r.to,r.pl):nm(r); const c0=tCum; tCum+=r.min;
-    return {r,i,name,run,near:!last&&isCoord(name)&&(run<=5?'dep':total-run<=5?'arr':false),t0:Math.round(c0),t1:Math.round(tCum)}});
-  let a=0; while(a<n-1&&pts[a].near==='dep') a++;
-  let z=n-1; while(z>a&&pts[z-1].near==='arr') z--;
-  const groups=[]; pts.forEach((p,i)=>{ if(i<=a){(groups[0]=groups[0]||{p:[],k:'dep'}).p.push(p)} else if(i>=z){const g=groups[groups.length-1]; if(i>z&&g.k==='arr') g.p.push(p); else groups.push({p:[p],k:'arr'})} else groups.push({p:[p]}) });
+  const {pts,groups,total}=legGroups(main), n=main.length; let tCum=0;
+  pts.forEach(p=>{p.t0=Math.round(tCum); tCum+=p.r.min; p.t1=Math.round(tCum)}); pts[n-1].name=apName(main[n-1].to,main[n-1].pl);
   const vr=num('rVar'), P=ROUTE.plog, dOf=r=>RT.exact&&r.pl?r.pl.dist:r.dist;
   const mk=(r,o)=>{const tc=Math.round(norm360(r.tc))%360, mc=Math.round(norm360(tc-vr))%360, mh=Math.round(norm360(r.mh))%360;
     const m=r.pl&&isFinite(lvlFt(r.pl.msa))?lvlFt(r.pl.msa):r.to&&r.to.msa!=null?r.to.msa:null;
@@ -1670,6 +1689,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.6.0',d:'28.12.2026',items:['Navigationsplan und Flugdurchführungsplan zeigen die Punkte der Platzrunde nicht mehr einzeln. Ihre Strecke und Zeit zählen beim nächsten Punkt mit. Unter „Bearbeiten“ lässt sich je Punkt festlegen, ob er zur Platzrunde gehört.','Punkte der Route lassen sich entfernen, ersetzen und einfügen. Kurse, Strecken, Zeiten und Kraftstoff werden neu gerechnet, die geladene Route lässt sich wiederherstellen.']},
   {v:'2.5.1',d:'28.12.2026',items:['PLOG-Import erkennt jetzt auch PLOGs ohne Spalte „Level“. SkyDemon lässt sie weg, wenn die Höhe auf allen Teilstrecken gleich ist, und nennt sie nur unter der Tabelle. Bisher fehlten dadurch Teilstrecken, und die Mindestsicherheitshöhe (MSA) wurde als Reiseflughöhe übernommen. Betroffene PLOGs bitte neu laden.']},
   {v:'2.5.0',d:'27.12.2026',items:['Neue Anmeldeseite „Konto“: Gespeicherte Pläne liegen nach der Anmeldung dauerhaft im eigenen Konto und werden zwischen den Geräten abgeglichen. Ohne Netz und ohne Anmeldung läuft das Dashboard wie bisher.','Auf zwei Geräten geändert: Beide Fassungen bleiben erhalten.']},
   {v:'2.4.1',d:'27.12.2026',items:['PLOG-Import erkennt jetzt auch PLOGs ohne Spalte „TAS“. SkyDemon lässt sie weg, wenn die Eigengeschwindigkeit auf allen Teilstrecken gleich ist, und nennt sie nur einmal unter der Tabelle.']},
@@ -1719,6 +1739,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 <script src="rueckflug.js"></script>
 <script src="assets/dfs-platzdaten.js"></script>
 <script src="platzdaten.js"></script>
+<script src="abschnitte.js"></script>
 <script src="ablauf.js"></script>
 <script src="abgleich.js"></script>
 <script src="vendor/firebase.min.js"></script>
