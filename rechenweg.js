@@ -45,7 +45,7 @@ const RW=(()=>{
       +p('Die Faustformel (30 ft je hPa) dient nur zur Kontrolle im Kopf. Das FHB schreibt über die Spalte nur „Höhe feet“. Wir lesen sie als Druckhöhe: Die Tabellentemperaturen sind in jeder Höhe die Standardtemperatur und ±20 °C.')
       +`<b>Standardtemperatur in dieser Höhe</b>${OWN('Standardatmosphäre, nicht im FHB')}`+fx('T<sub>ISA</sub> = 15 °C − 1,98 °C × Druckhöhe / 1000 ft')+ln('eingesetzt',`15 − 1,98 × ${par(A.pa)} / 1000`,f(A.isa,1)+' °C')+ln('Abweichung',`${f(A.oat,1)} − ${par(A.isa,1)}`,sgn(A.oat-A.isa,1)+' °C')
       +`<b>${A.hw>=0?'Gegenwind':'Rückenwind'}</b>${OWN('Winkelrechnung, nicht im FHB')}`+fx('Gegenwind = Windstärke × cos (Windrichtung − Bahnrichtung)')
-      +ln('eingesetzt',`${f(A.ws)} × cos (${f(A.wdir)}° − ${f(A.off,A.off%1?1:0)}°)`,f(A.hw,1)+' kt')+(A.off!==A.rwy?p(`Bahnrichtung ${f(A.rwy)}° missweisend mit Missweisung auf ${f(A.off,1)}° rechtweisend umgerechnet, weil der METAR-Wind rechtweisend gemeldet wird.`):'');
+      +ln('eingesetzt',`${f(A.ws)} × cos (${f(A.wdir)}° − ${f(A.off,A.off%1?1:0)}°)`,f(A.hw,1)+' kt')+(A.off!==A.rwy?p(`Bahnrichtung ${f(A.rwy)}° missweisend mit Missweisung auf ${f(A.off,1)}° rechtweisend umgerechnet, weil der Wind aus METAR und TAF rechtweisend gemeldet wird.`):'');
   }
 
   /* ----- normaler Modus: alle Zwischenschritte der Interpolation ----- */

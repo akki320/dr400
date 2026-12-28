@@ -161,7 +161,7 @@ h1{margin:26px 0 18px;line-height:1.1}h3{text-transform:none;letter-spacing:0;fo
 .fold .in{padding:0 16px 16px}.fold .in .row{padding-left:0;padding-right:0}.fold .in .row+.row::before{left:0}.fold .in p.note{margin-bottom:0}
 .sub-list{background:color-mix(in srgb,var(--fill) 45%,transparent)}.in.lines .row{padding:5px 0!important}.in.lines .row+.row::before{display:none}
 .inner .card{background:var(--fill);box-shadow:none;margin-top:12px}.inner th{background:none}
-.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 4px;display:grid;grid-template-columns:repeat(4,1fr)}.kpi .stat{background:none;box-shadow:none;border-radius:0;padding:0 16px}.kpi .stat+.stat{border-left:.5px solid var(--sep)}.kpi .dot{top:4px}.kpi .dot:not(.bad){display:none}.metnew{float:right;margin:0 0 6px 12px}
+.kpi{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 4px;display:grid;grid-template-columns:repeat(4,1fr)}.kpi .stat{background:none;box-shadow:none;border-radius:0;padding:0 16px}.kpi .stat+.stat{border-left:.5px solid var(--sep)}.kpi .dot{top:4px}.kpi .dot:not(.bad){display:none}.metnew{float:right;margin:0 0 6px 12px}.taf{margin-top:14px}.taf summary{cursor:pointer;color:var(--blue);margin-top:10px}.taf .tg{margin-top:8px}.taf details{font-size:14px}
 .bigs{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap}.bigs .big+.x{}.st2{font-size:14px;margin-top:8px}.t-ok{color:var(--green)}.t-warn{color:var(--orange)}.t-bad{color:var(--red)}
 @media (prefers-color-scheme:light){.t-ok{color:#1f7a37}.t-warn{color:#a85b00}.no.ok{color:#fff;background:#248a3d}}
 section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-route>*{min-width:0}#p-route.has #impBox{order:9}#p-route.has #drop,#p-route:not(.has) #impHead,#p-route:not(.has) #impRow{display:none}
@@ -366,14 +366,14 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <div class="grid g2">
     <div><h3>Abflug <span id="wxName"></span></h3>
       <div class="list">
-        <div class="row" style="display:block"><button class="btn sec metnew" id="metHead" type="button" data-met="" hidden>Neu einfügen</button><textarea class="f" id="met" rows="2" aria-label="METAR Abflug" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="METAR hier einfügen, z. B. METAR EDDK 261120Z 24008KT …"></textarea><input type="hidden" id="metA"><div id="metOut" aria-live="polite"></div></div>
+        <div class="row" style="display:block"><button class="btn sec metnew" id="metHead" type="button" data-met="" hidden>Neu einfügen</button><textarea class="f" id="met" rows="2" aria-label="METAR und TAF Abflug" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="METAR und TAF hier einfügen, z. B. TAF EDDK 281100Z 2812/2918 28013KT …"></textarea><input type="hidden" id="metA"><input type="hidden" id="tafA"><div id="metOut" aria-live="polite"></div></div>
         <div class="row"><div class="lab">Wind aus / Stärke</div><input type="number" id="wdir" value="270" min="0" max="360" step="10" style="width:70px" aria-label="Windrichtung Abflug"><span class="unit">°</span><input type="number" id="wspd" value="0" min="0" step="1" style="width:64px" aria-label="Windstärke Abflug"><span class="unit">kt</span></div>
         <div class="row"><div class="lab">Temperatur</div><input type="number" id="oat" value="15" step="1" aria-label="Temperatur Abflug"><span class="unit">°C</span></div>
         <div class="row"><div class="lab">QNH</div><input type="number" id="qnh" value="1013" step="1" aria-label="QNH Abflug"><span class="unit">hPa</span></div>
       </div></div>
     <div><h3>Ziel <span id="dwxName"></span></h3>
       <div class="list">
-        <div class="row" style="display:block"><button class="btn sec metnew" id="dmetHead" type="button" data-met="d" hidden>Neu einfügen</button><textarea class="f" id="dmet" rows="2" aria-label="METAR Ziel" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="METAR hier einfügen, z. B. METAR EDDL 261120Z 24008KT …"></textarea><input type="hidden" id="dmetA"><div id="dmetOut" aria-live="polite"></div></div>
+        <div class="row" style="display:block"><button class="btn sec metnew" id="dmetHead" type="button" data-met="d" hidden>Neu einfügen</button><textarea class="f" id="dmet" rows="2" aria-label="METAR und TAF Ziel" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="METAR und TAF hier einfügen, z. B. TAF EDDL 281100Z 2812/2918 28013KT …"></textarea><input type="hidden" id="dmetA"><input type="hidden" id="dtafA"><div id="dmetOut" aria-live="polite"></div></div>
         <div class="row"><div class="lab">Wind aus / Stärke</div><input type="number" id="dwdir" value="270" min="0" max="360" step="10" style="width:70px" aria-label="Windrichtung Ziel"><span class="unit">°</span><input type="number" id="dwspd" value="0" min="0" step="1" style="width:64px" aria-label="Windstärke Ziel"><span class="unit">kt</span></div>
         <div class="row"><div class="lab">Temperatur</div><input type="number" id="doat" value="15" step="1" aria-label="Temperatur Ziel"><span class="unit">°C</span></div>
         <div class="row"><div class="lab">QNH</div><input type="number" id="dqnh" value="1013" step="1" aria-label="QNH Ziel"><span class="unit">hPa</span></div>
@@ -636,8 +636,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="rechenweg.js?v=2.8.1"></script>
-<script src="hoehenwind.js?v=2.8.1"></script>
+<script src="rechenweg.js?v=2.9.0"></script>
+<script src="hoehenwind.js?v=2.9.0"></script>
+<script src="taf.js?v=2.9.0"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -824,7 +825,7 @@ function apt(pre){
   const g=k=>num(pre+k);
   const elev=g('elev'),qnh=g('qnh'),oat=g('oat');
   const pa=pressAlt(elev,qnh), da=densAlt(pa,oat), isa=isaT(pa);
-  const M=metarWind(pre), off=g('rwy')+(M?num('rVar'):0); // METAR-Wind ist rechtweisend, die Bahnrichtung missweisend
+  const M=metarWind(pre), off=g('rwy')+(M?num('rVar'):0); // Wind aus METAR und TAF ist rechtweisend, die Bahnrichtung missweisend
   const ang=(g('wdir')-off)*Math.PI/180, ws=g('wspd');
   const A={elev,qnh,oat,pa,da,isa,ws,wdir:g('wdir'),rwy:g('rwy'),off,hw:ws*Math.cos(ang),xw:ws*Math.sin(ang)};
   if(M&&(M.vrb||M.gust||M.from!=null)){ // ungünstigster Fall aus Böen und Richtungsschwankung, nur für Warnungen
@@ -832,6 +833,9 @@ function apt(pre){
     for(let i=0;i<=n;i++){const w=(a+i-off)*Math.PI/180; h=Math.min(h,v*Math.cos(w)); x=Math.max(x,Math.abs(v*Math.sin(w)))}
     A.hwMin=h; A.xwMax=x; A.vrb=M.vrb;
   }
+  A.src=M&&M===tafWind(pre)?'TAF':'METAR';
+  A.taf=tafWinds(pre).map(({l,w})=>{ // ungünstigster Fall je TAF-Gruppe, nur für Warnungen
+    const v=w.gust||w.spd, o=(w.dir-g('rwy')-num('rVar'))*Math.PI/180; return {l,s:windStr(w),hw:w.vrb?-v:v*Math.cos(o),xw:w.vrb?v:Math.abs(v*Math.sin(o))}});
   return A;
 }
 function aptChecks(A,lbl,msgs){
@@ -839,16 +843,20 @@ function aptChecks(A,lbl,msgs){
   const tlo=isaT(Math.max(0,Math.min(8000,A.pa)))-20;
   if(!examOn()&&(A.oat<tlo-0.5||A.oat>tlo+40.5)) msgs.push(['warn',`${lbl}: Temperatur außerhalb ISA ±20 °C der Tabellen. Werte extrapoliert.`]);
   if(A.hw<-0.5) msgs.push(['bad',`${lbl}: Rückenwind ${f(-A.hw,1)} kt. Das FHB enthält keine Rückenwindkorrektur. Werte gelten nur für Windstille.`]);
-  else if(A.hwMin<-0.5) msgs.push(['warn',`${lbl}: ${A.vrb?'Wind umlaufend, ohne Windanteil gerechnet. ':''}Laut METAR ist zeitweise Rückenwind bis ${f(-A.hwMin,1)} kt möglich. Das FHB enthält keine Rückenwindkorrektur.`]);
+  else if(A.hwMin<-0.5) msgs.push(['warn',`${lbl}: ${A.vrb?'Wind umlaufend, ohne Windanteil gerechnet. ':''}Laut ${A.src} ist zeitweise Rückenwind bis ${f(-A.hwMin,1)} kt möglich. Das FHB enthält keine Rückenwindkorrektur.`]);
   if(A.hw>30) msgs.push(['warn',`${lbl}: Gegenwind über 30 kt, Faktor 0,56 (Tabellenende) verwendet.`]);
   const xm=A.xwMax>Math.abs(A.xw)+0.05?A.xwMax:0;
-  if(xm>22&&Math.abs(A.xw)<=22) msgs.push(['bad',`${lbl}: Seitenwind laut METAR (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt, über der erprobten Grenze von 22 kt (FHB 5.1).`]);
-  else if(xm>15&&Math.abs(A.xw)<=15) msgs.push(['warn',`${lbl}: Seitenwind laut METAR (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
+  if(xm>22&&Math.abs(A.xw)<=22) msgs.push(['bad',`${lbl}: Seitenwind laut ${A.src} (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt, über der erprobten Grenze von 22 kt (FHB 5.1).`]);
+  else if(xm>15&&Math.abs(A.xw)<=15) msgs.push(['warn',`${lbl}: Seitenwind laut ${A.src} (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
   if(Math.abs(A.xw)>22) msgs.push(['bad',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt über der erprobten Grenze von 22 kt (FHB 5.1).`]);
   else if(Math.abs(A.xw)>15) msgs.push(['warn',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
+  // TAF nur melden, wenn er ungünstiger ist als der gerechnete Wind (einschließlich Böen)
+  const hw0=Math.min(A.hw,A.hwMin??A.hw,0), xw0=Math.max(Math.abs(A.xw),A.xwMax||0,15);
+  (A.taf||[]).forEach(t=>{const p=[t.xw>xw0+.05&&`Seitenwind bis ${f(t.xw,1)} kt (erprobt bis 22 kt, FHB 5.1)`,t.hw<hw0-.5&&`Rückenwind bis ${f(-t.hw,1)} kt (keine Korrektur im FHB)`].filter(Boolean);
+    if(p.length) msgs.push(['warn',`${lbl}: Laut TAF ${t.l} (${t.s}) ${p.join(' und ')}.`])});
 }
 /* ======================= METAR-IMPORT ======================= */
-/* Liest eingefügten METAR-Text (auch mehrere Meldungen). Fehlende Werte bleiben null. TAF wird übergangen. */
+/* Liest eingefügten METAR-Text (auch mehrere Meldungen). Fehlende Werte bleiben null. TAF liest taf.js. */
 function metarTime(dd,hh,mi,now){ // METAR nennt nur den Tag: den Monat nehmen, der am nächsten an "jetzt" liegt
   const n=new Date(now); let best=null;
   for(let k=-1;k<=1;k++){const d=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+k,dd,hh,mi)); if(d.getUTCDate()===dd&&(best==null||Math.abs(d-now)<Math.abs(best-now))) best=+d}
@@ -881,7 +889,8 @@ function metarApplied(pre){try{const m=JSON.parse($(pre+'metA').value); return m
 /* Welche übernommenen Werte stehen noch unverändert in den Feldern? */
 function metarState(pre){const m=metarApplied(pre); if(!m) return null; const w=m.wind, same=(id,v)=>$(pre+id).value!==''&&num(pre+id)===v;
   return {m,wind:!!w&&(w.vrb?same('wspd',0):same('wdir',w.dir)&&same('wspd',w.spd)),qnh:m.qnh!=null&&same('qnh',m.qnh),oat:m.oat!=null&&same('oat',m.oat)}}
-function metarWind(pre){const s=metarState(pre); return s&&s.wind?s.m.wind:null}
+/* Wind aus METAR oder TAF, solange er unverändert in den Feldern steht */
+function metarWind(pre){const s=metarState(pre); return s&&s.wind?s.m.wind:tafWind(pre)}
 function applyMetar(pre,m){
   if(m.qnh!=null) $(pre+'qnh').value=m.qnh;
   if(m.oat!=null) $(pre+'oat').value=m.oat;
@@ -892,26 +901,35 @@ function applyMetar(pre,m){
 }
 const METHTML={};
 const metarWhen=t=>{const d=new Date(t).toISOString(); return `${d.slice(8,10)}.${d.slice(5,7)}. ${d.slice(11,16)} UTC`};
+/* METAR und TAF aus dem eingefügten Text, je Platz ein Eintrag */
+function wxReports(txt){
+  const by={}, add=k=>m=>{(by[m.icao]=by[m.icao]||{icao:m.icao})[k]=m}; parseMetar(txt).forEach(add('metar')); parseTaf(txt).forEach(add('taf')); return Object.values(by);
+}
 function drawMetar(pre){
   const txt=$(pre+'met').value.trim(), msg=(c,h)=>`<div class="msg ${c}" style="margin-top:8px"><div>${h}</div></div>`; let h='';
   if(txt){
-    const L=parseMetar(txt);
-    h+=L.map(m=>`<div style="display:flex;gap:12px;align-items:center;margin-top:10px"><div style="flex:1;min-width:0"><b>${esc(m.icao)}</b> · ${metarWhen(m.time)}<div class="note">Wind ${m.wind?windStr(m.wind)+' kt':'fehlt'} · ${m.oat!=null?f(m.oat)+' °C':'Temperatur fehlt'} · ${m.qnh!=null?'QNH '+m.qnh:'QNH fehlt'}</div></div><button type="button" class="btn" data-metar="${esc(m.icao)}">Übernehmen</button></div>`).join('')
-      ||msg('warn','Kein METAR erkannt. Erwartet wird Text wie „EDDK 261120Z 24008KT 9999 SCT030 05/01 Q1023“. Ein TAF kann nicht übernommen werden.');
+    const L=wxReports(txt);
+    h+=L.map(({icao,metar:m,taf:t})=>`<div style="display:flex;gap:12px;align-items:center;margin-top:10px"><div style="flex:1;min-width:0"><b>${esc(icao)}</b>${m?` · METAR ${metarWhen(m.time)}<div class="note">Wind ${m.wind?windStr(m.wind)+' kt':'fehlt'} · ${m.oat!=null?f(m.oat)+' °C':'Temperatur fehlt'} · ${m.qnh!=null?'QNH '+m.qnh:'QNH fehlt'}</div>`:''}${t?`${m?'<div>':' · '}TAF ${tafShort(t)}${m?'</div>':''}`:''}</div><button type="button" class="btn" data-metar="${esc(icao)}">Übernehmen</button></div>`).join('')
+      ||msg('warn','Kein METAR oder TAF erkannt. Erwartet wird Text wie „EDDK 261120Z 24008KT 9999 SCT030 05/01 Q1023“ oder „TAF EDDK 281100Z 2812/2918 28013KT 9999 BKN020“.');
   }
   const s=metarState(pre);
   if(s){
     const m=s.m, N=navlog(), ap=icaoOf(N&&N[pre?'dst':'dep']), etd=parseEtd($('rEtd').value), gap=((etd??Date.now())-m.time)/36e5;
-    const miss=[!m.wind&&'Wind',m.oat==null&&'Temperatur',m.qnh==null&&'QNH'].filter(Boolean), chg=[m.wind&&!s.wind&&'Wind',m.oat!=null&&!s.oat&&'Temperatur',m.qnh!=null&&!s.qnh&&'QNH'].filter(Boolean);
+    const miss=[!m.wind&&'Wind',m.oat==null&&'Temperatur',m.qnh==null&&'QNH'].filter(Boolean), tw=!s.wind&&tafWind(pre), chg=[m.wind&&!s.wind&&!tw&&'Wind',m.oat!=null&&!s.oat&&'Temperatur',m.qnh!=null&&!s.qnh&&'QNH'].filter(Boolean);
     h+=`<div style="margin-top:10px"><b>Übernommen: METAR ${esc(m.icao)}</b> · ${metarWhen(m.time)}<div class="note" style="overflow-wrap:anywhere">${esc(m.raw)}</div>${s.wind&&!m.wind.vrb&&m.wind.spd?`<div class="note">Wind rechtweisend, Bahnrichtung als missweisend gerechnet (Missweisung ${f(num('rVar'),1)}°).</div>`:''}</div>`;
     if(ap&&ap!==m.icao) h+=msg('info',`Die Werte stammen von ${esc(m.icao)}, nicht vom Flugplatz ${esc(ap)}.`);
     if(Math.abs(gap)>2) h+=msg('warn',etd!=null?`Das METAR liegt ${f(Math.abs(gap),0)} h ${gap>0?'vor':'nach'} der geplanten Abflugzeit.`:`Das METAR ist ${gap>0?f(gap,0)+' h alt':'mit einer Zeit in der Zukunft versehen'}.`);
     if(miss.length) h+=msg('warn',`Im METAR fehlt: ${miss.join(', ')}. Hier gilt weiter der bisherige Wert im Feld.`);
     if(chg.length) h+=msg('info',`Danach von Hand geändert: ${chg.join(', ')}.`);
+    if(tw&&m.wind) h+=msg('info','Der Wind stammt aus dem TAF, nicht aus diesem METAR.');
   }
+  h+=tafHtml(pre,msg);
   if(METHTML[pre]!==h) $(pre+'metOut').innerHTML=METHTML[pre]=h; // nur bei Änderung, sonst geht der Klick auf „Übernehmen“ verloren
 }
-['','d'].forEach(pre=>$(pre+'metOut').addEventListener('click',e=>{const k=e.target.dataset.metar; if(!k) return; const m=parseMetar($(pre+'met').value).find(x=>x.icao===k); if(m) applyMetar(pre,m)}));
+['','d'].forEach(pre=>$(pre+'metOut').addEventListener('click',e=>{const k=e.target.dataset.metar, a=e.target.dataset.taf;
+  if(a==='wind') return setTafWind(pre); if(a==='del'){applyTaf(pre,null); return all()}
+  const r=k&&wxReports($(pre+'met').value).find(x=>x.icao===k); if(!r) return;
+  if(r.taf) applyTaf(pre,r.taf); if(r.metar) applyMetar(pre,r.metar); else{$(pre+'met').value=''; all()}}));
 
 let TLX={};
 /* Rechenschritte für Formular und Nachweis: [Bezeichnung, Rollstrecke, Strecke 15 m, Erklärung].
@@ -1753,6 +1771,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.9.0',d:'28.12.2026',items:['Wetter: Das Feld erkennt jetzt auch TAF, einzeln oder zusammen mit dem METAR. Angezeigt wird, was zur geplanten Abflug- oder Ankunftszeit gilt, dazu Übergänge und zeitweise Änderungen (BECMG, TEMPO, PROB, FM).','Der vorhergesagte Wind lässt sich mit einem Knopf für Start & Landung einsetzen. Seitenwind über 15 kt und Rückenwind aus dem TAF, auch aus Böen und zeitweisen Gruppen, werden dort gemeldet.','Hinweise bei Gewitter, gefrierendem Niederschlag, Sicht unter 5 km, Hauptwolkenuntergrenze unter 1500 ft und wenn der TAF zur Flugzeit nicht gilt.']},
   {v:'2.8.1',d:'28.12.2026',items:['Nach einem Update passen alle Teile des Dashboards sofort zusammen. Bisher konnte der Browser einige Minuten lang alte Dateien weiterverwenden; dadurch fehlte zum Beispiel das Eingabefeld für den DWD-Höhenwind.']},
   {v:'2.8.0',d:'28.12.2026',items:['Route: Höhenwind aus dem DWD-Bericht. Unter „Höhenwind“ den Windabschnitt der Flugwetterübersicht oder der Segelflugvorhersage einfügen, auch mehrere GAFOR-Gebiete. Je Teilstrecke gilt der Wind in der geplanten Höhe zur nächstliegenden Uhrzeit.','Das GAFOR-Gebiet je Teilstrecke wählst du selbst. Fehlen im Text Datum, Uhrzeit oder Einheit, weist das Dashboard darauf hin.']},
   {v:'2.7.2',d:'28.12.2026',items:['PLOG-Import richtet sich jetzt nach der Kopfzeile der Tabelle. Zusätzliche, fehlende oder umgestellte Spalten (zum Beispiel missweisender Kurs, FuelR und FuelM) stören nicht mehr; Fehlendes rechnet das Dashboard selbst.','Wird eine PLOG-Tabelle nicht erkannt, nennt die Meldung den Grund und den Weg ohne PLOG.','Route ohne PLOG: Ein Hinweis erinnert daran, dass Höhenwind, Mindesthöhen und Frequenzen fehlen. Bisher wurde stillschweigend mit Windstille gerechnet.']},
@@ -1786,7 +1805,7 @@ function buildVersions(){
 }
 
 /* ======================= Persistenz & Init ======================= */
-const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rDw','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
+const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','tafA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dtafA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rDw','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
 const DEFAULTS={}; IDS.forEach(i=>{const e=$(i); DEFAULTS[i]=e.type==='checkbox'?e.checked:e.value}); // vor load(): Vorgaben aus dem HTML
 function save(){const o={_vorgaben:'1.3.1'};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
 function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
@@ -1802,18 +1821,18 @@ $('exam').checked=localStorage.getItem(EXAM_KEY)==='1'; $('exam').addEventListen
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/pdf-lib.min.js?v=2.8.1"></script>
-<script src="assets/lba-formular.js?v=2.8.1"></script>
-<script src="pdf-export.js?v=2.8.1"></script>
-<script src="assets/flugplaetze.js?v=2.8.1"></script>
-<script src="rueckflug.js?v=2.8.1"></script>
-<script src="assets/dfs-platzdaten.js?v=2.8.1"></script>
-<script src="platzdaten.js?v=2.8.1"></script>
-<script src="abschnitte.js?v=2.8.1"></script>
-<script src="ablauf.js?v=2.8.1"></script>
-<script src="abgleich.js?v=2.8.1"></script>
-<script src="vendor/firebase.min.js?v=2.8.1"></script>
-<script src="firebase/config.js?v=2.8.1"></script>
-<script src="konto.js?v=2.8.1"></script>
+<script src="vendor/pdf-lib.min.js?v=2.9.0"></script>
+<script src="assets/lba-formular.js?v=2.9.0"></script>
+<script src="pdf-export.js?v=2.9.0"></script>
+<script src="assets/flugplaetze.js?v=2.9.0"></script>
+<script src="rueckflug.js?v=2.9.0"></script>
+<script src="assets/dfs-platzdaten.js?v=2.9.0"></script>
+<script src="platzdaten.js?v=2.9.0"></script>
+<script src="abschnitte.js?v=2.9.0"></script>
+<script src="ablauf.js?v=2.9.0"></script>
+<script src="abgleich.js?v=2.9.0"></script>
+<script src="vendor/firebase.min.js?v=2.9.0"></script>
+<script src="firebase/config.js?v=2.9.0"></script>
+<script src="konto.js?v=2.9.0"></script>
 </body>
 </html>

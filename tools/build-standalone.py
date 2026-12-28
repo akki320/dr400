@@ -11,5 +11,5 @@ if any(v != version for v in stale) or re.search(r'<script src="[^"?]+"', html):
 def inline(m):
     js = (root / m.group(1)).read_text(encoding='utf-8').replace('</script', '<\\/script')
     return '<script>\n' + js + '\n</script>'
-html = re.sub(r'<script src="((?:vendor|assets|firebase)/[^"?]+|(?:rechenweg|hoehenwind|pdf-export|rueckflug|platzdaten|abschnitte|ablauf|abgleich|konto)\.js)(?:\?v=[^"]*)?"></script>', inline, html)
+html = re.sub(r'<script src="((?:vendor|assets|firebase)/[^"?]+|(?:rechenweg|hoehenwind|taf|pdf-export|rueckflug|platzdaten|abschnitte|ablauf|abgleich|konto)\.js)(?:\?v=[^"]*)?"></script>', inline, html)
 pathlib.Path(sys.argv[1]).write_text(html, encoding='utf-8')

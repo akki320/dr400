@@ -28,6 +28,7 @@ function sig(s){
   const N=navlog(), x=[];
   if(s==='route') x.push(ROUTE&&[ROUTE.wps,ROUTE.plog,ROUTE.ret&&ROUTE.ret.alt],BR.rem);
   if(s==='wx') x.push(N&&[N.dep,N.dst]);
+  if(s==='wx'||s==='tl'){const t=['tafA','dtafA'].map(val); if(t.some(Boolean)) x.push(t)} // nur mit TAF, damit alte Haken gültig bleiben
   if(s==='fuel') x.push(FUEL.minReq);
   if(s==='wb') x.push(f(WB.tom,1),f(WB.lm,1),f(WB.tcg,3),f(WB.lcg,3));
   if(s==='tl') x.push(f(WB.tom,1),f(WB.lm,1),adData(N).map(a=>[a.key,BR.ad[a.key]]),BR.day);
@@ -53,8 +54,9 @@ function state(s){
     const mm=metMissing(), notam=$('bPib').value.trim()||rawLines('bNotam').some(Boolean), ms=['','d'].map(metarApplied).filter(Boolean).map(m=>m.icao);
     if(mm.length) S.hint.push(`METAR fehlt (${mm.join(', ')})`);
     if(!$('bGafor').checked) S.hint.push('GAFOR nicht eingeholt'); if(!notam) S.hint.push('NOTAM-Angaben fehlen');
-    if($('metOut').querySelector('.msg.warn')||$('dmetOut').querySelector('.msg.warn')) S.hint.push('METAR-Hinweis beachten');
-    S.sum=[ms.length?'METAR '+[...new Set(ms)].join(', '):mm.length===2?'kein METAR':'Werte von Hand',$('bGafor').checked?'GAFOR'+(hhmmOf($('bWxUntil').value)?` bis ${hhmmOf($('bWxUntil').value)} Z`:''):'GAFOR offen',!notam?'NOTAM offen':$('bNoNotam').checked?'keine relevanten NOTAMs':'NOTAM eingetragen'].join(' · ');
+    if($('metOut').querySelector('.msg.warn')||$('dmetOut').querySelector('.msg.warn')) S.hint.push('Hinweis bei METAR/TAF beachten');
+    const tf=['','d'].map(tafApplied).filter(m=>m&&!m.cnl).map(m=>m.icao);
+    S.sum=[ms.length?'METAR '+[...new Set(ms)].join(', '):mm.length===2?'kein METAR':'Werte von Hand',tf.length&&'TAF '+[...new Set(tf)].join(', '),$('bGafor').checked?'GAFOR'+(hhmmOf($('bWxUntil').value)?` bis ${hhmmOf($('bWxUntil').value)} Z`:''):'GAFOR offen',!notam?'NOTAM offen':$('bNoNotam').checked?'keine relevanten NOTAMs':'NOTAM eingetragen'].filter(Boolean).join(' · ');
     S.ok='METAR, GAFOR und NOTAM eingetragen';
   }
   if(s==='fuel'){S.bad=bads(FUEL.msgs); S.bad.push(...bads(WB.msgs).filter(t=>/tank|Tanks|Verbrauch/i.test(t)));
@@ -120,7 +122,7 @@ window.drawFlow=()=>{
   // Rückflug: angelegt wird er am Ende, danach steht er beim Schritt Route
   const slot=$(ROUTE&&ROUTE.ret?'retRoute':'retFin'); if($('retBox').parentNode!==slot) slot.append($('retBox'));
   // 2 Wetter
-  ['','d'].forEach(k=>{const t=$(k+'met'), hide=!!metarApplied(k)&&!metOpen[k]&&!t.value.trim(); t.hidden=hide; $(k+'metHead').hidden=!hide; 
+  ['','d'].forEach(k=>{const t=$(k+'met'), ma=!!metarApplied(k), ta=!!tafApplied(k), hide=(ma||ta)&&!metOpen[k]&&!t.value.trim(); t.hidden=hide; $(k+'metHead').hidden=!hide; $(k+'metHead').textContent=ma&&ta?'Neu einfügen':ma?'TAF einfügen':'METAR einfügen';
     set(k+'wxName',N?esc(ap(k?N.dst:N.dep)):'')});
   const cnt=(id,n)=>{const c=rawLines(id).slice(0,n).filter(Boolean).length; return c?`${c} von ${n} Zeilen`:'leer'};
   set('sumWx',cnt('bWx',6)); set('sumNotam',cnt('bNotam',$('bPib').value.trim()?5:6)); set('sumInfo',cnt('bInfo',4));

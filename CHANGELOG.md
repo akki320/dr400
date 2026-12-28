@@ -5,6 +5,13 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.9.0] – 2026-12-28
+### Neu
+- Wetter & NOTAM: Das Eingabefeld erkennt TAF, einzeln oder zusammen mit dem METAR (`taf.js`). Angezeigt wird der Zustand zur Abflug- bzw. Ankunftszeit: Grundvorhersage samt abgeschlossener BECMG und FM, dazu laufende Übergänge, TEMPO und PROB
+- „Wind aus TAF einsetzen“ übernimmt den vorherrschenden Wind für Start & Landung, rechtweisend gerechnet. Ohne den Knopf bleibt der Wind unverändert
+- Start & Landung: Warnung, wenn der TAF zur Flugzeit mehr als 15 kt Seitenwind oder Rückenwind erwarten lässt und das ungünstiger ist als der gerechnete Wind
+- Hinweise bei Gewitter/CB/TCU, gefrierendem Niederschlag, Sicht unter 5 km oder Hauptwolkenuntergrenze unter 1500 ft (Kontrollzone, SERA.5005) und bei einer Flugzeit außerhalb der Gültigkeit
+
 ## [2.8.1] – 2026-12-28
 ### Behoben
 - Nach einem Update konnte der Browser bis zu etwa 10 Minuten alte Skripte mit der neuen Seite mischen; dadurch fehlte das Eingabefeld für den DWD-Höhenwind. Skripte tragen jetzt die Version in der Adresse (`?v=`), und `sw.js` prüft eigene Dateien immer beim Server. `tools/build-standalone.py` bricht ab, wenn die Versionen nicht zusammenpassen
