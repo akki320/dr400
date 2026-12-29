@@ -8,6 +8,7 @@
 ## [2.12.0] – 2026-12-29
 ### Neu
 - Route: VFR-Karte von open flightmaps mit der geplanten Strecke (`vfrkarte.js`, Leaflet 1.9.4 in `vendor/`). Kacheln kommen online von nwy-tiles-api.prod.newaydata.com, dem Server, den auch openflightmaps.org nutzt. Angezeigt wird der heute gültige AIRAC-Zyklus, mit Hinweis, wenn am Flugtag ein anderer gilt
+- Höchste vom Kartenserver angebotene Auflösung (Zoomstufe 12, 512 Pixel je Kachel); weiter lässt sich nicht hineinzoomen, damit die Karte scharf bleibt
 - Ohne Internet und im Ausdruck bleibt die bisherige Skizze; „Skizze“ schaltet auch von Hand um
 
 ## [2.11.0] – 2026-12-29

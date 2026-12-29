@@ -20,13 +20,14 @@ async function probe(){
   if(st==='ok'&&p!==path){path=p; if(map) tiles()}
   draw();
 }
+/* Stufe 12 mit 512 Pixeln je Kachel ist die feinste, die der Server hat (13 ist leer). Weiter hinein wäre nur unscharf vergrößert */
 function tiles(){
-  layers.forEach(l=>l.remove()); const o={minNativeZoom:7,maxNativeZoom:12,minZoom:6,maxZoom:13,attribution:OFM};
+  layers.forEach(l=>l.remove()); const o={minNativeZoom:7,maxNativeZoom:12,minZoom:6,maxZoom:12,attribution:OFM};
   layers=[L.tileLayer(`${HOST}{z}/{x}/{y}.jpg?path=${path}/base/latest`,o),L.tileLayer(`${HOST}{z}/{x}/{y}.png?path=${path}/aero/latest`,o)];
   layers.forEach(l=>l.addTo(map));
 }
 function create(){
-  map=L.map('vfrMap',{zoomControl:false,minZoom:6,maxZoom:13,scrollWheelZoom:false,dragging:!L.Browser.mobile});
+  map=L.map('vfrMap',{zoomControl:false,minZoom:6,maxZoom:12,scrollWheelZoom:false,dragging:!L.Browser.mobile});
   map.attributionControl.setPrefix(false);
   L.control.zoom({zoomInTitle:'Vergrößern',zoomOutTitle:'Verkleinern'}).addTo(map); L.control.scale({imperial:false,position:'topleft'}).addTo(map);
   tiles(); line=L.layerGroup().addTo(map); labels=L.layerGroup().addTo(map); map.on('zoomend',label);
