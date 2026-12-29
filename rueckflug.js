@@ -25,7 +25,7 @@ window.retSunset=()=>{const m=$('rEtd').value.match(/(\d{4})-(\d{2})-(\d{2})/); 
 function restFuel(q){ // Tankinhalt beim Start des Rückflugs
   const t=drain(q.tanks,Math.max(0,q.burn),q.from); let a=Math.max(0,q.refuel||0);
   const put=(k,cap)=>{const x=Math.max(0,Math.min(a,cap-t[k])); t[k]+=x; a-=x};
-  put('rear',AC.cap.rear); const half=a/2; let l=Math.max(0,Math.min(half,AC.cap.fl-t.fl)); t.fl+=l; a-=l; put('fr',AC.cap.fr); put('fl',AC.cap.fl);
+  put('rear',AC.cap.rear??0); const half=a/2; let l=Math.max(0,Math.min(half,AC.cap.fl-t.fl)); t.fl+=l; a-=l; put('fr',AC.cap.fr); put('fl',AC.cap.fl);
   t.rear+=a; // passt nicht mehr: Masse & Schwerpunkt meldet den überfüllten Tank
   const soll=r1(sumL(t)); Object.keys(t).forEach(k=>t[k]=r1(t[k])); const k=Object.keys(t).reduce((x,y)=>t[y]>t[x]&&y!=='rear'||x==='rear'&&t[y]>0?y:x,'rear');
   t[k]=r1(t[k]+soll-sumL(t)); return t; // Rundungsrest, damit die Summe stimmt

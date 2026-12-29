@@ -201,6 +201,10 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   .feats{grid-template-columns:1fr;gap:10px}.feats button{flex-direction:row;align-items:center;gap:16px;padding:14px 16px}.feats svg{flex:none;width:76px;height:41px;margin:0;stroke-width:2.6}.feats .a{stroke-width:4}
 }
 @media print{.foot{display:none!important}}
+/* Flugzeugauswahl */
+.brand .acl{display:flex;align-items:center;gap:8px;min-width:0}#acSel{appearance:none;-webkit-appearance:none;border:0;border-radius:7px;color:var(--blue);font:inherit;font-weight:500;width:auto;padding:2px 20px 2px 7px;margin:1px 0 0 -7px;cursor:pointer;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' fill='none' stroke='%23007aff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m1 1 3.500 3.500L8 1'/%3E%3C/svg%3E") no-repeat right 7px center}#acSel:hover{background-color:var(--fill)}#acSel option{color:#1d1d1f;background:#fff}
+@media (max-width:760px){header.top .brand{flex:1 1 0;min-width:0}.brand b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand .acl{flex-wrap:wrap;gap:0 8px}header.top .btn{padding:8px 10px}}
+#acNote{margin:16px 0 0}#acNote .link{margin:0;padding:0}
 /* VFR-Karte */
 #vfrCard{position:relative;isolation:isolate}#vfrMap{height:420px;background:#e9ecef;font-family:inherit}#vfrMap .leaflet-control-attribution{font-size:10px}#vfrNote{margin:0;padding:10px 16px}#vfrOff .link{margin:0;padding:0}
 #vfrBig{position:absolute;top:10px;right:10px;z-index:1100;background:#fff;color:#0060df;box-shadow:0 1px 5px rgba(0,0,0,.35)}
@@ -214,7 +218,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <body>
 <header class="top"><div class="wrap">
   <button class="btn sec noprint" type="button" id="homeBtn" data-go="home" aria-label="Startseite"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 10 3l7.5 6.5M4.7 8v8.5h10.6V8M8.3 16.5v-4.7h3.4v4.7"/></svg></button>
-  <div class="brand"><b id="hdRoute">Neuer Flug</b><span id="hdSub"></span></div>
+  <div class="brand"><b id="hdRoute">Neuer Flug</b><span class="acl"><select id="acSel" aria-label="Flugzeug"></select><span id="hdSub"></span></span></div>
   <button class="btn sec noprint" type="button" data-go="plans">Pläne</button>
   <button class="btn sec noprint" type="button" id="lookBtn" aria-haspopup="true" aria-expanded="false">Nachschlagen</button>
   <div id="lookMenu" class="noprint" hidden>
@@ -228,11 +232,12 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div></header>
 
 <div class="wrap" id="pages">
+<div class="msg warn" id="acNote" hidden><div><b>Flugzeugdaten ungeprüft.</b> <span id="acNoteT"></span> <button class="link" type="button" data-go="src">Offene Punkte</button></div></div>
 
 <!-- ================= STARTSEITE ================= -->
 <section class="page noprint" id="p-home">
-  <h1>Flugvorbereitung für die D-EFMD</h1>
-  <p class="lead">Vom SkyDemon-Flugplan zum fertigen Flugdurchführungsplan, gerechnet mit den Handbuchwerten der Robin DR 400/180.</p>
+  <h1 data-ac="h1">Flugvorbereitung für die D-EFMD</h1>
+  <p class="lead" data-ac="lead">Vom SkyDemon-Flugplan zum fertigen Flugdurchführungsplan, gerechnet mit den Handbuchwerten der Robin DR 400/180.</p>
   <div id="homeNow"></div>
   <h2>In sechs Schritten zum Flug</h2>
   <div class="feats">
@@ -341,7 +346,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
           <div class="row" id="rDwBox" style="display:block" hidden><textarea class="f" id="rDwTxt" rows="4" aria-label="Höhenwind aus dem DWD-Bericht" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Höhenwind hier einfügen, aus der DWD-Flugwetterübersicht oder der Segelflugvorhersage. Mehrere Gebiete nacheinander gehen auch."></textarea><input type="hidden" id="rDw"><div id="rDwOut" aria-live="polite"></div></div>
           <details class="fold"><summary><span class="lab">Weitere Einstellungen</span></summary><div class="sub-list">
             <div class="row"><div class="lab">Missweisung<small id="rVarSrc">+ Ost, − West</small></div><input type="number" id="rVar" value="3.4" step="0.1" aria-label="Missweisung"><span class="unit">°</span></div>
-            <div class="row"><div class="lab">Eigengeschwindigkeit</div><select id="rTas" aria-label="TAS-Quelle"><option value="fhb">Handbuch (FHB 5.4)</option><option value="plog">aus PLOG</option></select></div>
+            <div class="row"><div class="lab">Eigengeschwindigkeit</div><select id="rTas" aria-label="TAS-Quelle"><option value="fhb" data-ac="rTas">Handbuch (FHB 5.4)</option><option value="plog">aus PLOG</option></select></div>
             <div class="row"><div class="lab">Sonnenuntergang am Ziel<small>leer: Vorschlag übernehmen</small></div><input type="text" id="bSS" aria-label="Sonnenuntergang in UTC"><span class="unit">Z</span></div>
             <div class="row"><div class="lab">Route mit den übrigen Schritten koppeln<small>Entfernung, Höhe, Wind, Platzhöhen, Verbrauch</small></div><label class="sw"><input type="checkbox" id="rCouple" checked aria-label="Route koppeln"><span></span></label></div>
           </div></details>
@@ -413,8 +418,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <div class="msgs quiet" id="fuelMsgs"></div>
   <div class="grid g2">
     <div>
+      <div id="wahlBox" hidden><h3>Ausführung</h3><div class="list" id="wahlList"></div><p class="note" style="margin:8px 0 0 16px">Steht nicht in den Unterlagen. Deine Auswahl gilt auch für die nächsten Flüge mit diesem Flugzeug.</p></div><input type="hidden" id="acVar">
       <h3>Tanken</h3>
-      <div class="note" id="retFuelNote" style="margin:-4px 0 8px 16px"></div>
+      <div class="note" id="retFuelNote" style="margin:-4px 0 8px 16px"></div><div class="note" id="tankNote" style="margin:-4px 0 8px 16px" hidden></div>
       <div class="list">
         <div class="row"><div class="lab">Haupttank hinten<small>110 L</small></div><input type="number" id="fr" value="110" min="0" step="1" aria-label="Haupttank hinten"><span class="unit">L</span></div>
         <div class="row"><div class="lab">Vorne links<small>40 L</small></div><input type="number" id="ffl" value="0" min="0" step="1" aria-label="Tank vorne links"><span class="unit">L</span></div>
@@ -441,8 +447,8 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
       <h3>Bedarf</h3>
       <div class="list"><div id="needList"></div>
         <details class="fold"><summary><span class="lab">Zuschläge ändern</span><span class="val" id="sumAdd"></span></summary><div class="sub-list">
-          <div class="row"><div class="lab">Rollen / Anlassen<small>Annahme, nicht im FHB</small></div><input type="number" id="taxi" value="3" min="0" step="1" aria-label="Rollen und Anlassen"><span class="unit">L</span></div>
-          <div class="row"><div class="lab">Steigflug<small>Annahme, FHB-Seite 5.3 fehlt</small></div><input type="number" id="climbAdd" value="7" min="0" step="1" aria-label="Steigflug-Zuschlag"><span class="unit">L</span></div>
+          <div class="row"><div class="lab">Rollen / Anlassen<small data-ac="taxi">Annahme, nicht im FHB</small></div><input type="number" id="taxi" value="3" min="0" step="1" aria-label="Rollen und Anlassen"><span class="unit">L</span></div>
+          <div class="row"><div class="lab">Steigflug<small data-ac="climb">Annahme, FHB-Seite 5.3 fehlt</small></div><input type="number" id="climbAdd" value="7" min="0" step="1" aria-label="Steigflug-Zuschlag"><span class="unit">L</span></div>
           <div class="row"><div class="lab">An- und Abflug<small>LBA-Formular: mindestens 10 min</small></div><input type="number" id="apL" value="7" min="0" step="0.5" aria-label="An- und Abflug"><span class="unit">L</span></div>
           <div class="row"><div class="lab">Unvorhergesehenes<small>vom Streckenkraftstoff</small></div><input type="number" id="cont" value="5" min="0" step="1" aria-label="Unvorhergesehenes"><span class="unit">%</span></div>
           <div class="row"><div class="lab">Endreserve<small>Tag-VFR üblich 30 min, Part-NCO prüfen</small></div><input type="number" id="resMin" value="30" min="0" step="5" aria-label="Endreserve"><span class="unit">min</span></div>
@@ -467,8 +473,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="row"><div class="lab">Hinten links</div><input type="number" id="rl" value="0" min="0" step="1" aria-label="Rückbank links"><span class="unit">kg</span></div>
         <div class="row"><div class="lab">Hinten rechts</div><input type="number" id="rr" value="0" min="0" step="1" aria-label="Rückbank rechts"><span class="unit">kg</span></div>
         <div class="row"><div class="lab">Gepäck<small>höchstens 60 kg</small></div><input type="number" id="bag" value="0" min="0" step="1" aria-label="Gepäck"><span class="unit">kg</span></div>
+        <div class="row" style="display:none"><div class="lab">Gepäckraum 2</div><input type="number" id="bag2" value="0" min="0" step="1" aria-label="Gepäckraum 2"><span class="unit">kg</span></div>
         <div class="row"><div class="lab">Kraftstoff<small id="wbFuelNote"></small></div><span class="val" id="wbFuel"></span><span class="unit">kg</span></div>
-        <div class="row"><div class="lab">Leermasse<small>Rüstbericht 20.10.2021</small></div><span class="val">635,9</span><span class="unit">kg</span></div>
+        <div class="row"><div class="lab">Leermasse<small data-ac="leerS">Rüstbericht 20.10.2021</small></div><span class="val" data-ac="leerV">635,9</span><span class="unit">kg</span></div>
       </div>
       <h3>Ergebnis</h3>
       <div class="list" id="wbRes"></div>
@@ -479,7 +486,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="legend"><span><i style="background:var(--blue)"></i>Start</span><span><i style="background:var(--orange)"></i>Landung</span><span><i style="background:var(--text2)"></i>Ohne Kraftstoff</span></div></div>
       <div class="list" style="margin-top:16px">
         <details class="fold"><summary><span class="lab">Beladungsrechnung</span><span class="val">Momente</span></summary><div class="in"><div style="overflow-x:auto"><table id="wbTable"></table></div>
-          <p class="note">Ladediagramm nach FHB 2.2/2.3. N = Normal, U = Utility. Die U-Vordergrenze ist aus der Grafik abgelesen. Bezugsebene: Vorderkante des rechteckigen Flügelteils.</p></div></details>
+          <p class="note" data-ac="wbNote">Ladediagramm nach FHB 2.2/2.3. N = Normal, U = Utility. Die U-Vordergrenze ist aus der Grafik abgelesen. Bezugsebene: Vorderkante des rechteckigen Flügelteils.</p></div></details>
       </div>
     </div>
   </div>
@@ -549,15 +556,15 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 <!-- ================= NACHSCHLAGEN ================= -->
 <section class="page" id="p-lim">
   <h1>Geschwindigkeiten &amp; Limits</h1>
-  <p class="sub">Alle Geschwindigkeiten IAS. Das FHB gibt km/h an; Knoten sind umgerechnet (÷ 1,852) <span class="src dv">abgeleitet</span>.</p>
+  <p class="sub" data-ac="limSub">Alle Geschwindigkeiten IAS. Das FHB gibt km/h an; Knoten sind umgerechnet (÷ 1,852) <span class="src dv">abgeleitet</span>.</p>
   <div class="grid g2">
-    <div><h3>Betriebsgeschwindigkeiten <span class="src">FHB 2.1</span></h3><div class="card tight"><table id="vTab"></table></div>
-      <h3>Verfahrensgeschwindigkeiten <span class="src">FHB 4.7–4.9</span></h3><div class="card tight"><table id="vpTab"></table></div></div>
-    <div><h3>Überziehgeschwindigkeiten bei Gesamtmasse <span class="src">FHB 5.1</span></h3><div class="card tight"><table id="vsTab"></table></div>
+    <div><h3 data-ac="lim1">Betriebsgeschwindigkeiten <span class="src">FHB 2.1</span></h3><div class="card tight"><table id="vTab"></table></div>
+      <h3 data-ac="lim2">Verfahrensgeschwindigkeiten <span class="src">FHB 4.7–4.9</span></h3><div class="card tight"><table id="vpTab"></table></div></div>
+    <div><h3 data-ac="lim3">Überziehgeschwindigkeiten bei Gesamtmasse <span class="src">FHB 5.1</span></h3><div class="card tight"><table id="vsTab"></table></div>
       <h3>Massen, Lastvielfache, Wind</h3><div class="card tight"><table id="mTab"></table></div></div>
   </div>
   <div class="grid g2">
-    <div><h3>Triebwerk <span class="src">FHB 2.4 / 2.5</span></h3><div class="card tight"><table id="eTab"></table></div></div>
+    <div><h3 data-ac="lim4">Triebwerk <span class="src">FHB 2.4 / 2.5</span></h3><div class="card tight"><table id="eTab"></table></div></div>
     <div><h3>Kraftstoff &amp; Betrieb</h3><div class="card tight"><table id="oTab"></table></div></div>
   </div>
 </section>
@@ -567,16 +574,17 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
     <div class="card tight" style="overflow-x:auto"><table id="toTab"></table></div>
     <div class="card tight" style="overflow-x:auto"><table id="ldTab"></table></div>
   </div>
-  <p class="note">Erste Zahl: Strecke bis bzw. aus 15 m Höhe; in Klammern: Rollstrecke. Start mit Klappen „Start“, Abheben bei 1,1 V<sub>S1</sub>, 15 m bei 1,3 V<sub>S1</sub>. Landung mit 2. Klappenstellung, Anflug 1,3 V<sub>S0</sub>. Gegenwind: ×0,81 (10 kt), ×0,67 (20 kt), ×0,56 (30 kt) <span class="src">FHB 5.2/5.5</span>. Die farbigen Spalten mit Ø stehen nicht im Handbuch: Sie sind der Mittelwert der beiden anderen Massen, auf ganze Meter aufgerundet <span class="src dv">berechnet</span>.</p>
-  <h3>Reiseleistungstabelle <span class="src">FHB 5.4</span></h3>
+  <p class="note" data-ac="tabNote">Erste Zahl: Strecke bis bzw. aus 15 m Höhe; in Klammern: Rollstrecke. Start mit Klappen „Start“, Abheben bei 1,1 V<sub>S1</sub>, 15 m bei 1,3 V<sub>S1</sub>. Landung mit 2. Klappenstellung, Anflug 1,3 V<sub>S0</sub>. Gegenwind: ×0,81 (10 kt), ×0,67 (20 kt), ×0,56 (30 kt) <span class="src">FHB 5.2/5.5</span>. Die farbigen Spalten mit Ø stehen nicht im Handbuch: Sie sind der Mittelwert der beiden anderen Massen, auf ganze Meter aufgerundet <span class="src dv">berechnet</span>.</p>
+  <h3 data-ac="tabCr">Reiseleistungstabelle <span class="src">FHB 5.4</span></h3>
   <div class="card tight" style="overflow-x:auto"><table id="cruiseTab"></table></div>
-  <p class="note">„Korrigierte Geschwindigkeit“ des FHB wird hier als wahre Eigengeschwindigkeit (TAS) gelesen <span class="src as">Auslegung</span>. Reichweiten im FHB ohne Kraftstoffreserve. Die letzten 10 L des Haupttanks nur im Horizontalflug verwenden <span class="src">FHB 1.12</span>.</p>
+  <p class="note" data-ac="crNote">„Korrigierte Geschwindigkeit“ des FHB wird hier als wahre Eigengeschwindigkeit (TAS) gelesen <span class="src as">Auslegung</span>. Reichweiten im FHB ohne Kraftstoffreserve. Die letzten 10 L des Haupttanks nur im Horizontalflug verwenden <span class="src">FHB 1.12</span>.</p>
+  <div data-ac="tabX"></div>
 </section>
 <section class="page" id="p-pre">
   <h1>Vorgaben</h1>
   <p class="sub">Werte, die du selten änderst. Sie gelten für jeden neuen Flug weiter.</p>
   <div class="list">
-    <div class="row"><div class="lab">Dichte AVGAS<small>Annahme, nicht im FHB</small></div><input type="number" id="rho" value="0.75" min="0.6" max="0.8" step="0.01" aria-label="Dichte AVGAS"><span class="unit">kg/L</span></div>
+    <div class="row"><div class="lab">Dichte Kraftstoff<small data-ac="rho">Annahme, nicht im FHB</small></div><input type="number" id="rho" value="0.75" min="0.6" max="0.8" step="0.01" aria-label="Dichte Kraftstoff"><span class="unit">kg/L</span></div>
     <div class="row"><div class="lab">Zusatztank eingebaut<small>50 L, Arm 1,61 m (FHB 8.8), Einbau prüfen</small></div><label class="sw"><input type="checkbox" id="auxOn" checked aria-label="Zusatztank eingebaut"><span></span></label></div>
     <div class="row"><div class="lab">Sicherheitszuschlag Start und Landung<small>eigene Vorgabe, nicht im FHB</small></div><input type="number" id="sf" value="0" min="0" step="5" aria-label="Sicherheitszuschlag"><span class="unit">%</span></div>
   </div>
@@ -586,7 +594,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <h1>Quellen &amp; Unsicherheiten</h1>
   <p class="sub">Was aus welchem Dokument stammt und wo Annahmen getroffen wurden.</p>
   <div class="grid g2">
-    <div class="card"><h2>Dokumente</h2>
+    <div class="card" data-ac="docs"><h2>Dokumente</h2>
       <p><b>Flughandbuch DR 400/180</b> (Avions Pierre Robin, LBA-anerkannt; Ausgaben Nr. 1 vom 10.05.1972 bis Nr. 8 vom 28.06.1977), Datei <i>D-EFMD_FHB_Korr._S._4.1.pdf</i>, 62 gescannte Seiten.</p>
       <p><b>Rüstbericht</b> Porta Air Service, Auftrag 41961, 20.10.2021, Datei <i>D-EFMD_Ruestbericht_20.10.21_Korrektur.pdf</i>. Basis: Wägebericht vom 24.04.2020 (638,9 kg).</p>
       <p><b>Lage der Ausweichflugplätze</b> beim Rückflug: OurAirports (gemeinfrei), Stand 26.12.2026. Nicht amtlich, nur für Kurs und Entfernung.</p>
@@ -608,7 +616,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div>Tag-VFR (Hinweisschild)</div><div>2.3</div>
       </div>
     </div>
-    <div class="card"><h2>Unsicherheiten &amp; Annahmen</h2>
+    <div class="card" data-ac="offen"><h2>Unsicherheiten &amp; Annahmen</h2>
       <div class="msgs">
         <div class="msg warn"><div><b>Einheiten im Rüstbericht.</b> Die Spalten sind mit „cm“ und „cmkg“ beschriftet, die Werte passen aber nur in mm. Handschriftlich korrigiert auf 0,316 m und 201,053 mkg und so ins FHB S. 4.1 eingetragen (10.09.2026). Das Dashboard verwendet diese Werte.</div></div>
         <div class="msg warn"><div><b>Steigleistung fehlt.</b> Seite 5.3 (Steigleistungen) steht im Inhaltsverzeichnis, ist im Scan aber nicht enthalten. Steigraten und Steigkraftstoff können deshalb nicht berechnet werden.</div></div>
@@ -635,31 +643,28 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
   <div class="card tight"><table id="dataTab"></table></div>
   <h3>Änderungsprotokoll</h3>
   <div class="list" id="logList"></div>
-  <p class="note">Bei einem neuen Wäge- oder Rüstbericht oder einer FHB-Revision: Werte im Objekt <code>AC</code> anpassen, Eintrag in <code>VERSIONS</code> und <code>CHANGELOG.md</code> ergänzen, Versionsnummer erhöhen.</p>
+  <p class="note">Bei einem neuen Wäge- oder Rüstbericht oder einer FHB-Revision: Werte im Profil in <code>flugzeuge.js</code> anpassen, dort auch <code>stand</code> ändern, Eintrag in <code>VERSIONS</code> und <code>CHANGELOG.md</code> ergänzen, Versionsnummer erhöhen.</p>
 </section>
 <div id="planToast" class="noprint" role="status" hidden></div>
 <footer class="noprint">Eingaben werden lokal im Browser gespeichert · <a href="#" id="printBtn" style="color:var(--blue)">Drucken</a> · <a href="#" id="resetBtn" style="color:var(--blue)">Zurücksetzen</a></footer>
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="rechenweg.js?v=2.12.0"></script>
-<script src="hoehenwind.js?v=2.12.0"></script>
-<script src="taf.js?v=2.12.0"></script>
+<script src="flugzeuge.js?v=3.0.0"></script>
+<script src="rechenweg.js?v=3.0.0"></script>
+<script src="strecken.js?v=3.0.0"></script>
+<script src="hoehenwind.js?v=3.0.0"></script>
+<script src="taf.js?v=3.0.0"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
-const AC = {
-  empty:{m:635.85, arm:0.316, mom:201.053},           // Rüstbericht 20.10.2021 / FHB 4.1
-  arms:{front:0.41, rear:1.19, fuelRear:1.12, fuelFront:0.10, bag:1.90, aux:1.61}, // FHB 4.1, 8.8
-  mtom:1100, mlm:1045, utilMax:950, bagMax:60,          // FHB 2.2, 2.3
-  cap:{rear:110, fl:40, fr:40, aux:50},                  // FHB 2.5, 8.8
-  mac:1.71,                                              // FHB 2.2
-  aftLim:0.564
-};
-const fwdN = m => m<=750 ? 0.205 : 0.205 + (Math.min(m,1100)-750)*(0.428-0.205)/(1100-750);
-const fwdU = m => m<=750 ? 0.205 : 0.205 + (Math.min(m,950)-750)*(0.428-0.205)/(950-750);
+/* Das gewählte Flugzeug: AC (Profil aus flugzeuge.js), TO, LD, CRUISE. Umschalten mit setAC(). Die Tabellen hier gehören zur D-EFMD. */
+let AC=FZG['D-EFMD'];
+const istEF=()=>AC.id==='D-EFMD';
+const vorn=(P,m)=>{let i=P.findIndex(p=>m<=p[0]); if(i<0) return P[P.length-1][1]; return i?P[i-1][1]+(m-P[i-1][0])*(P[i][1]-P[i-1][1])/(P[i][0]-P[i-1][0]):P[0][1]};
+const fwdN=m=>vorn(AC.cgN,m), fwdU=m=>vorn(AC.cgU,m);
 
 // FHB 5.2 Startstrecken [Höhe ft][Temp °C] -> {1100:[Beton15m,Betonroll,Gras15m,Grasroll],900:[...]}
-const TO = {alts:[0,4000,8000], temps:{0:[-5,15,35],4000:[-13,7,27],8000:[-21,-1,19]}, masses:[900,1100],
+const TO_EF = {alts:[0,4000,8000], temps:{0:[-5,15,35],4000:[-13,7,27],8000:[-21,-1,19]}, masses:[900,1100],
   d:{1100:{0:[[550,280,645,375],[610,315,725,430],[675,350,810,485]],
             4000:[[735,375,900,540],[825,420,1025,620],[920,475,1155,710]],
             8000:[[1010,510,1310,810],[1140,580,1505,945],[1280,650,1730,1100]]},
@@ -667,7 +672,7 @@ const TO = {alts:[0,4000,8000], temps:{0:[-5,15,35],4000:[-13,7,27],8000:[-21,-1
           4000:[[475,240,550,315],[530,270,620,360],[585,300,690,405]],
           8000:[[635,320,765,450],[715,365,870,520],[795,410,980,595]]}}};
 // FHB 5.5 Landestrecken: [gebremst 15m, roll, ungebremst Gras 15m, roll]
-const LD = {alts:[0,4000,8000], temps:TO.temps, masses:[845,1045],
+const LD_EF = {alts:[0,4000,8000], temps:TO_EF.temps, masses:[845,1045],
   d:{1045:{0:[[500,230,620,350],[530,250,660,380],[560,270,695,405]],
             4000:[[550,260,685,395],[585,280,730,425],[620,300,770,450]],
             8000:[[610,295,755,440],[650,320,810,480],[690,340,860,510]]},
@@ -676,11 +681,13 @@ const LD = {alts:[0,4000,8000], temps:TO.temps, masses:[845,1045],
           8000:[[510,240,630,360],[545,260,670,385],[575,275,715,415]]}}};
 const WINDF=[[0,1],[10,0.81],[20,0.67],[30,0.56]]; // FHB 5.2 / 5.5
 // FHB 5.4 Reiseleistung (1100 kg, ISA)
-const CRUISE = {
+const CRUISE_EF = {
   full:{lph:null, alts:[0,4000,8000,12000], tas:[278,273,267,255], rpm:[null,null,null,null], rng:[null,null,null,null]},
   75:{lph:39, endur:'4 h 52', alts:[0,4000,8000], tas:[248,257,267], rpm:[2500,2600,2700], rng:[1200,1250,1300]},
   60:{lph:32, endur:'5 h 56', alts:[0,4000,8000,12000], tas:[228,235,242,249], rpm:[2310,2400,2490,2580], rng:[1350,1390,1430,1470]}
 };
+
+let TO=TO_EF, LD=LD_EF, CRUISE=CRUISE_EF;
 
 /* ======================= Helfer ======================= */
 const $=id=>document.getElementById(id);
@@ -693,6 +700,8 @@ function interp1(xs,ys,x){ // linear, extrapolierend
   for(let i=1;i<xs.length;i++) if(x<=xs[i]) return lerp(x,xs[i-1],xs[i],ys[i-1],ys[i]);
   const n=xs.length; return lerp(x,xs[n-2],xs[n-1],ys[n-2],ys[n-1]);
 }
+const cgv=v=>v==null||!isFinite(v)?'–':f(v*AC.cg.k,AC.cg.d), cgu=()=>AC.cg.u; // Hebelarm und Schwerpunkt in der Einheit des Handbuchs
+const momv=v=>v==null||!isFinite(v)?'–':f(v*AC.cg.k,AC.cg.k===1?2:0), momu=()=>AC.cg.k===1?'mkg':'kg·'+AC.cg.u;
 function isaT(pa){return 15-1.98*pa/1000}
 function pressAlt(elev,qnh){return elev+(1013-qnh)*27} // bewusst der Überschlag mit 27 ft je hPa, damit er im Kopf nachzurechnen ist
 function densAlt(pa,oat){return pa + 118.8*(oat-isaT(pa))}
@@ -717,67 +726,71 @@ function drain(L,burnL,from){ // Tankinhalt nach Entnahme von burnL Litern
   return rem;
 }
 function calcWB(){
-  const rho=num('rho')||0.75, auxOn=$('auxOn').checked;
+  const rho=num('rho')||0.75, auxOn=AC.cap.aux>0&&$('auxOn').checked;
   $('auxRow').style.display=auxOn?'':'none';
   const L={rear:num('fr'),fl:num('ffl'),fr:num('ffr'),aux:auxOn?num('fa'):0};
-  const st=[
-    ['Leermasse',AC.empty.m,AC.empty.arm,AC.empty.mom],
-    ['Pilot + Passagier vorne',num('pil')+num('cop'),AC.arms.front],
-    ['Rückbank',num('rl')+num('rr'),AC.arms.rear],
-    ['Gepäck',num('bag'),AC.arms.bag],
-  ];
-  const zfm=st.reduce((s,r)=>s+r[1],0), zmom=st.reduce((s,r)=>s+(r[3]??r[1]*r[2]),0);
-  const fuel=[
-    ['Kraftstoff hinten ('+f(L.rear)+' L)',L.rear*rho,AC.arms.fuelRear],
-    ['Kraftstoff vorne ('+f(L.fl+L.fr)+' L)',(L.fl+L.fr)*rho,AC.arms.fuelFront],
-  ];
-  if(auxOn) fuel.push(['Zusatztank ('+f(L.aux)+' L)',L.aux*rho,AC.arms.aux]);
+  // Zeile: Bezeichnung, Masse, Hebelarm, Moment, Kennung fürs PDF. Unbekannter Hebelarm: Moment NaN, Schwerpunkt „keine Daten“
+  const mom=r=>r[3]??(r[1]?r[2]==null?NaN:r[1]*r[2]:0);
+  const st=[['Leermasse',AC.empty.m,AC.empty.arm,AC.empty.mom,'leer'],...(AC.oel?[['Motoröl',AC.oel.m,AC.oel.arm,AC.oel.mom,'oel']]:[]),
+    ...AC.st.map(x=>[x.t,x.f.reduce((s,i)=>s+num(i),0),x.arm,undefined,x.z])];
+  const zfm=st.reduce((s,r)=>s+r[1],0), zmom=st.reduce((s,r)=>s+mom(r),0);
+  const tl=(q,t)=>t.k.reduce((s,k)=>s+q[k],0), T=AC.tanks.filter(t=>t.k[0]!=='aux'||auxOn);
+  const fuel=T.map(t=>[`${t.t} (${f(tl(L,t))} L)`,tl(L,t)*rho,t.arm,undefined,'fuel']);
   const all=st.concat(fuel);
-  const tom=all.reduce((s,r)=>s+r[1],0), tmom=all.reduce((s,r)=>s+(r[3]??r[1]*r[2]),0), tcg=tmom/tom;
+  const tom=all.reduce((s,r)=>s+r[1],0), tmom=all.reduce((s,r)=>s+mom(r),0), tcg=tmom/tom;
   // Landung
   let burnL=num('burn'); const totL=L.rear+L.fl+L.fr+L.aux; const from=$('burnFrom').value;
   const rem=drain(L,burnL,from);
-  const lfuel=[[rem.rear*rho,AC.arms.fuelRear],[(rem.fl+rem.fr)*rho,AC.arms.fuelFront],[rem.aux*rho,AC.arms.aux]];
-  const lm=zfm+lfuel.reduce((s,r)=>s+r[0],0), lmom=zmom+lfuel.reduce((s,r)=>s+r[0]*r[1],0), lcg=lmom/lm;
+  const lfuel=T.map(t=>['',tl(rem,t)*rho,t.arm]);
+  const lm=zfm+lfuel.reduce((s,r)=>s+r[1],0), lmom=zmom+lfuel.reduce((s,r)=>s+mom(r),0), lcg=lmom/lm;
   const zcg=zmom/zfm;
-  WB={tom,tcg,tmom,lm,lcg,lmom,zfm,zcg,zmom,totL,L,rem,burnL,rho,rows:all};
+  WB={tom,tcg,tmom,lm,lcg,lmom,zfm,zcg,zmom,totL,L,rem,burnL,rho,rows:all,mom};
 
   // Tabelle
-  let h='<tr><th>Station</th><th>Masse kg</th><th>Arm m</th><th>Moment mkg</th></tr>';
-  all.forEach(r=>{const mom=r[3]??r[1]*r[2]; h+=`<tr><td>${r[0]}</td><td>${f(r[1],1)}</td><td>${f(r[2],3)}</td><td>${f(mom,2)}</td></tr>`});
-  h+=`<tr class="tot hl"><td>Startmasse</td><td>${f(tom,1)}</td><td>${f(tcg,3)}</td><td>${f(tmom,2)}</td></tr>`;
-  h+=`<tr><td>– Verbrauch (${f(Math.min(burnL,totL))} L)</td><td>${f(lm-tom,1)}</td><td></td><td>${f(lmom-tmom,2)}</td></tr>`;
-  h+=`<tr class="tot"><td>Landemasse</td><td>${f(lm,1)}</td><td>${f(lcg,3)}</td><td>${f(lmom,2)}</td></tr>`;
-  h+=`<tr><td>Masse ohne Kraftstoff</td><td>${f(zfm,1)}</td><td>${f(zcg,3)}</td><td>${f(zmom,2)}</td></tr>`;
+  let h='<tr><th>Station</th><th>Masse kg</th><th>Arm '+cgu()+'</th><th>Moment '+momu()+'</th></tr>';
+  all.forEach(r=>{h+=`<tr><td>${r[0]}</td><td>${f(r[1],1)}</td><td>${r[2]==null?'keine Daten':cgv(r[2])}</td><td>${momv(mom(r))}</td></tr>`});
+  h+=`<tr class="tot hl"><td>Startmasse</td><td>${f(tom,1)}</td><td>${cgv(tcg)}</td><td>${momv(tmom)}</td></tr>`;
+  h+=`<tr><td>– Verbrauch (${f(Math.min(burnL,totL))} L)</td><td>${f(lm-tom,1)}</td><td></td><td>${momv(lmom-tmom)}</td></tr>`;
+  h+=`<tr class="tot"><td>Landemasse</td><td>${f(lm,1)}</td><td>${cgv(lcg)}</td><td>${momv(lmom)}</td></tr>`;
+  h+=`<tr><td>Masse ohne Kraftstoff</td><td>${f(zfm,1)}</td><td>${cgv(zcg)}</td><td>${momv(zmom)}</td></tr>`;
   $('wbTable').innerHTML=h;
 
   // Prüfungen
   const msgs=[]; const inN=(m,cg)=>cg>=fwdN(m)-1e-9&&cg<=AC.aftLim+1e-9;
-  const rearEmpty=num('rl')+num('rr')===0;
-  const inU=(m,cg)=>m<=AC.utilMax&&cg>=fwdU(m)-1e-9&&cg<=AC.aftLim+1e-9;
+  const rearEmpty=num('rl')+num('rr')===0&&(istEF()||num('bag')+num('bag2')===0), aft=cgv(AC.aftLim), MT=f(AC.mtom,AC.mtom%1?1:0).replace('.',''), ML=f(AC.mlm,AC.mlm%1?1:0).replace('.',''), pz=v=>AC.mac?` (${f(v/AC.mac*100,1)} %)`:'', cgKd=!isFinite(tcg)||!isFinite(lcg);
+  const inU=(m,cg)=>!!AC.cgU&&m<=AC.utilMax&&cg>=fwdU(m)-1e-9&&cg<=AC.aftU+1e-9;
   const tomOK=tom<=AC.mtom, lmOK=lm<=AC.mlm, tcgOK=inN(tom,tcg), lcgOK=inN(lm,lcg), zcgOK=inN(zfm,zcg);
-  msgs.push(tomOK?['ok',`Startmasse ${f(tom,1)} kg ≤ 1100 kg (Reserve ${f(AC.mtom-tom,1)} kg).`]:['bad',`Startmasse ${f(tom,1)} kg überschreitet 1100 kg um ${f(tom-AC.mtom,1)} kg.`]);
-  msgs.push(lmOK?['ok',`Landemasse ${f(lm,1)} kg ≤ 1045 kg.`]:['bad',`Landemasse ${f(lm,1)} kg überschreitet 1045 kg um ${f(lm-AC.mlm,1)} kg.`]);
-  msgs.push(tcgOK?['ok',`Schwerpunkt Start ${f(tcg,3)} m (${f(tcg/AC.mac*100,1)} %) im Bereich ${f(fwdN(tom),3)}–0,564 m.`]:['bad',`Schwerpunkt Start ${f(tcg,3)} m außerhalb ${f(fwdN(tom),3)}–0,564 m.`]);
-  msgs.push(lcgOK?['ok',`Schwerpunkt Landung ${f(lcg,3)} m im Bereich.`]:['bad',`Schwerpunkt Landung ${f(lcg,3)} m außerhalb ${f(fwdN(lm),3)}–0,564 m.`]);
-  if(!zcgOK) msgs.push(['warn',`Schwerpunkt ohne Kraftstoff ${f(zcg,3)} m liegt außerhalb. Bei leerfliegenden Tanks kritisch.`]);
-  if(num('bag')>AC.bagMax) msgs.push(['bad',`Gepäck ${f(num('bag'))} kg über 60 kg (Hinweisschild FHB 2.3).`]);
-  if(L.rear>AC.cap.rear) msgs.push(['bad','Haupttank hinten fasst 110 L.']);
-  if(L.fl>AC.cap.fl||L.fr>AC.cap.fr) msgs.push(['bad','Tanks vorne fassen je 40 L.']);
+  msgs.push(tomOK?['ok',`Startmasse ${f(tom,1)} kg ≤ ${MT} kg (Reserve ${f(AC.mtom-tom,1)} kg).`]:['bad',`Startmasse ${f(tom,1)} kg überschreitet ${MT} kg um ${f(tom-AC.mtom,1)} kg.`]);
+  msgs.push(lmOK?['ok',`Landemasse ${f(lm,1)} kg ≤ ${ML} kg.`]:['bad',`Landemasse ${f(lm,1)} kg überschreitet ${ML} kg um ${f(lm-AC.mlm,1)} kg.`]);
+  if(cgKd) msgs.push(['bad',AC.cgKd||'Schwerpunkt: keine Daten. Ohne die Ausführung (Schritt Kraftstoff) fehlt ein Hebelarm.']);
+  else{
+    msgs.push(tcgOK?['ok',`Schwerpunkt Start ${cgv(tcg)} ${cgu()}${pz(tcg)} im Bereich ${cgv(fwdN(tom))}–${aft} ${cgu()}.`]:['bad',`Schwerpunkt Start ${cgv(tcg)} ${cgu()} außerhalb ${cgv(fwdN(tom))}–${aft} ${cgu()}.`]);
+    msgs.push(lcgOK?['ok',`Schwerpunkt Landung ${cgv(lcg)} ${cgu()} im Bereich.`]:['bad',`Schwerpunkt Landung ${cgv(lcg)} ${cgu()} außerhalb ${cgv(fwdN(lm))}–${aft} ${cgu()}.`]);
+  }
+  if(!zcgOK&&isFinite(zcg)) msgs.push(['warn',`Schwerpunkt ohne Kraftstoff ${cgv(zcg)} ${cgu()} liegt außerhalb. Bei leerfliegenden Tanks kritisch.`]);
+  if(AC.mWarn&&Math.max(tom,lm)>AC.mWarn[0]&&tomOK) msgs.push(['warn',`Mehr als ${AC.mWarn[0]} kg sind ${AC.mWarn[1]}.`]);
+  if(num('bag')>AC.bagMax) msgs.push(['bad',`Gepäck ${f(num('bag'))} kg über ${AC.bagMax} kg (${istEF()?'Hinweisschild FHB 2.3':'Handbuch'}).`]);
+  if(!istEF()){
+    AC.pruef(num,WB).filter(Boolean).forEach(t=>msgs.push(['bad',t]));
+    AC.tanks.forEach(t=>{const c=AC.cap[t.k[0]]; if(c==null){if(tl(L,t)) msgs.push(['bad','Tankgröße: keine Daten. Bitte die Ausführung im Schritt Kraftstoff wählen.'])} else if(t.k.some(k=>L[k]>c)) msgs.push(['bad',`Tank${t.k.length>1?'s fassen je':' fasst'} ausfliegbar ${f(c,c%1?1:0)} L.`])});
+  }
+  if(istEF()&&L.rear>AC.cap.rear) msgs.push(['bad','Haupttank hinten fasst 110 L.']);
+  if(istEF()&&(L.fl>AC.cap.fl||L.fr>AC.cap.fr)) msgs.push(['bad','Tanks vorne fassen je 40 L.']);
   if(auxOn&&L.aux>AC.cap.aux) msgs.push(['bad','Zusatztank fasst 50 L.']);
   if(burnL>totL) msgs.push(['bad',`Verbrauch ${f(burnL)} L größer als Kraftstoff an Bord (${f(totL)} L).`]);
   const uT=inU(tom,tcg)&&rearEmpty;
-  msgs.push(uT?['info','Beladung erfüllt auch Kategorie U (≤ 950 kg, Rückbank leer). Erlaubt: Steilkurven, Lazy Eight, Chandelle, Überziehübungen (FHB 2.5a).']
+  if(!istEF()) msgs.push(['info',uT?AC.uText:AC.nText]);
+  else msgs.push(uT?['info','Beladung erfüllt auch Kategorie U (≤ 950 kg, Rückbank leer). Erlaubt: Steilkurven, Lazy Eight, Chandelle, Überziehübungen (FHB 2.5a).']
               :['info','Kategorie N. Kunstflug und Trudeln verboten (FHB 2.4).']);
   WB.msgs=msgs; WB.catU=uT;
   $('wbMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 
   const allOK=tomOK&&lmOK&&tcgOK&&lcgOK;
   $('wbStats').innerHTML=[
-    ['Startmasse',f(tom,1),'kg',`max. 1100 · Reserve ${f(AC.mtom-tom,1)} kg`,tomOK?'':'bad'],
-    ['Schwerpunkt Start',f(tcg,3),'m',`${f(tcg/AC.mac*100,1)} % · Grenzen ${f(fwdN(tom),3)}–0,564`,tcgOK?'':'bad'],
-    ['Landemasse',f(lm,1),'kg',`max. 1045 · SP ${f(lcg,3)} m`,lmOK&&lcgOK?'':'bad'],
-    ['Kraftstoff an Bord',f(totL),'L',`${f(totL*rho,1)} kg · Kategorie ${uT?'N / U':'N'}`,burnL>totL?'bad':''],
+    ['Startmasse',f(tom,1),'kg',`max. ${MT} · Reserve ${f(AC.mtom-tom,1)} kg`,tomOK?'':'bad'],
+    ['Schwerpunkt Start',cgv(tcg),cgu(),`${AC.mac?f(tcg/AC.mac*100,1)+' % · ':''}Grenzen ${cgv(fwdN(tom))}–${aft}`,tcgOK?'':'bad'],
+    ['Landemasse',f(lm,1),'kg',`max. ${ML} · SP ${cgv(lcg)} ${cgu()}`,lmOK&&lcgOK?'':'bad'],
+    ['Kraftstoff an Bord',f(totL),'L',`${f(totL*rho,1)} kg${AC.cgU?` · Kategorie ${uT?'N / U':'N'}`:''}`,burnL>totL?'bad':''],
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
   drawCG();
 }
@@ -785,27 +798,28 @@ function calcWB(){
 function drawCG(){ $('cgChart').innerHTML=cgSVG(false) }
 function cgSVG(detail){ // detail: Beschriftung mit Masse und Schwerpunkt (PDF)
   const W=560,H=380,pl=52,pr=16,pt=16,pb=40;
-  let x0=0.15,x1=0.62,y0=600,y1=1150;
-  if(detail){ // PDF: Achsen erweitern, damit auch unzulässige Punkte an ihrer wahren Stelle liegen
-    const c=[WB.tcg,WB.lcg,WB.zcg], m=[WB.tom,WB.lm,WB.zfm]; x0=Math.min(x0,Math.floor((Math.min(...c)-.01)*20)/20); x1=Math.max(x1,Math.max(...c)+.03); y1=Math.max(y1,Math.ceil((Math.max(...m)+20)/50)*50)}
+  const K=AC.chart, cgOk=isFinite(WB.tcg)&&isFinite(WB.lcg); let {x0,x1,y0,y1}=K;
+  if(detail&&cgOk){ // PDF: Achsen erweitern, damit auch unzulässige Punkte an ihrer wahren Stelle liegen
+    const c=[WB.tcg,WB.lcg,WB.zcg], m=[WB.tom,WB.lm,WB.zfm]; x0=Math.min(x0,Math.floor((Math.min(...c)-K.dx/5)/K.dx)*K.dx); x1=Math.max(x1,Math.max(...c)+K.dx*.6); y1=Math.max(y1,Math.ceil((Math.max(...m)+20)/50)*50)}
   const X=v=>pl+(v-x0)/(x1-x0)*(W-pl-pr), Y=v=>H-pb-(v-y0)/(y1-y0)*(H-pt-pb);
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schwerpunktdiagramm">`;
-  for(let m=600;m<=y1;m+=50){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--sep)" stroke-width="${m%100?0.5:1}"/>`; if(m%100===0) s+=`<text x="${pl-8}" y="${Y(m)+4}" text-anchor="end">${m}</text>`}
-  for(let c=x0;c<=x1+1e-9;c+=0.05){s+=`<line y1="${pt}" y2="${H-pb}" x1="${X(c)}" x2="${X(c)}" stroke="var(--sep)" stroke-width=".5"/><text x="${X(c)}" y="${H-pb+16}" text-anchor="middle">${c.toFixed(2).replace('.',',')}</text>`}
-  s+=`<text x="${(W+pl)/2}" y="${H-4}" text-anchor="middle">Schwerpunkt [m hinter Bezugsebene]</text>`;
+  for(let m=y0;m<=y1;m+=50){s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--sep)" stroke-width="${m%100?0.5:1}"/>`; if(m%100===0) s+=`<text x="${pl-8}" y="${Y(m)+4}" text-anchor="end">${m}</text>`}
+  for(let c=x0;c<=x1+1e-9;c+=K.dx){s+=`<line y1="${pt}" y2="${H-pb}" x1="${X(c)}" x2="${X(c)}" stroke="var(--sep)" stroke-width=".5"/><text x="${X(c)}" y="${H-pb+16}" text-anchor="middle">${AC.cg.k===1?c.toFixed(2).replace('.',','):Math.round(c*AC.cg.k)}</text>`}
+  s+=`<text x="${(W+pl)/2}" y="${H-4}" text-anchor="middle">Schwerpunkt [${cgu()} hinter Bezugsebene]</text>`;
   s+=`<text transform="translate(12 ${(H-pb+pt)/2}) rotate(-90)" text-anchor="middle">Masse [kg]</text>`;
-  const pN=[[0.205,600],[0.205,750],[0.428,1100],[0.564,1100],[0.564,600]];
-  const pU=[[0.205,600],[0.205,750],[0.428,950],[0.564,950],[0.564,600]];
+  const eck=(P,mx,aft)=>[[P[0][1],y0],...(P.length>1?P:[]).map(p=>[p[1],p[0]]),...(P.length>1?[]:[[P[0][1],mx]]),[aft,mx],[aft,y0]], pN=eck(AC.cgN,AC.mtom,AC.aftLim), pU=AC.cgU&&eck(AC.cgU,AC.utilMax,AC.aftU);
   const poly=(p,c,o)=>`<polygon points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="color-mix(in srgb,${c} ${o}%,transparent)" stroke="${c}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  s+=poly(pN,'var(--blue)',14)+poly(pU,'var(--teal)',22);
-  s+=`<line x1="${X(0.205)}" x2="${X(0.564)}" y1="${Y(1045)}" y2="${Y(1045)}" stroke="var(--orange)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${X(0.564)-4}" y="${Y(1045)-5}" text-anchor="end" style="fill:var(--orange)">MLM 1045</text>`;
-  s+=`<text x="${X(0.564)-4}" y="${Y(1100)-5}" text-anchor="end">MTOM 1100</text>`;
-  s+=`<text x="${X(0.52)}" y="${Y(1020)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--blue)">N</text><text x="${X(detail?0.545:0.52)}" y="${Y(detail?630:800)}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--teal)">U</text>`;
+  s+=poly(pN,'var(--blue)',14)+(pU?poly(pU,'var(--teal)',22):'');
+  const xv=X(AC.cgN[0][1]), xh=X(AC.aftLim), mz=v=>f(v,v%1?1:0).replace('.','');
+  if(AC.mlm<AC.mtom) s+=`<line x1="${xv}" x2="${xh}" y1="${Y(AC.mlm)}" y2="${Y(AC.mlm)}" stroke="var(--orange)" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${xh-4}" y="${Y(AC.mlm)-5}" text-anchor="end" style="fill:var(--orange)">MLM ${mz(AC.mlm)}</text>`;
+  s+=`<text x="${xh-4}" y="${Y(AC.mtom)-5}" text-anchor="end">MTOM ${mz(AC.mtom)}</text>`;
+  if(AC.cgU){const u=detail&&K.ud||K.u, n=detail&&K.nd||K.n; s+=`<text x="${X(n[0])}" y="${Y(n[1])}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--blue)">N</text><text x="${X(u[0])}" y="${Y(u[1])}" text-anchor="middle" style="font-size:14px;font-weight:600;fill:var(--teal)">U</text>`}
+  if(!cgOk) return s+`<text x="${X(K.n[0])}" y="${Y(K.n[1])}" text-anchor="middle" style="font-size:15px;font-weight:600">keine Daten</text></svg>`;
   const clampX=v=>Math.max(x0,Math.min(x1,v)), clampY=v=>Math.max(y0,Math.min(y1,v));
   const pts=[[WB.zcg,WB.zfm,'var(--text2)','ZFM'],[WB.lcg,WB.lm,'var(--orange)','LDG'],[WB.tcg,WB.tom,'var(--blue)','T/O']];
   s+=`<polyline points="${pts.map(p=>X(clampX(p[0]))+','+Y(clampY(p[1]))).join(' ')}" fill="none" stroke="var(--text2)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
   if(detail){ // Beschriftung rechts neben den Punkten, mit Mindestabstand
-    const nm={'T/O':'Start','LDG':'Landung','ZFM':'ohne Kraftstoff'}, L=pts.map(p=>({x:X(clampX(p[0])),y:Y(clampY(p[1])),c:p[2],t:`${nm[p[3]]}: ${f(p[1],1)} kg · ${f(p[0],3)} m`})).sort((a,b)=>a.y-b.y);
+    const nm={'T/O':'Start','LDG':'Landung','ZFM':'ohne Kraftstoff'}, L=pts.map(p=>({x:X(clampX(p[0])),y:Y(clampY(p[1])),c:p[2],t:`${nm[p[3]]}: ${f(p[1],1)} kg · ${cgv(p[0])} ${cgu()}`})).sort((a,b)=>a.y-b.y);
     let ly=-1e9; L.forEach(l=>{ly=Math.max(l.y+4,ly+15); l.ly=ly}); const over=Math.max(0,ly-(H-pb-4)); L.forEach(l=>l.ly-=over);
     L.forEach(l=>{const left=l.x>W-190; s+=`<text x="${l.x+(left?-12:12)}" y="${l.ly}" text-anchor="${left?'end':'start'}" style="font-size:12px;font-weight:600;fill:${l.c};paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">${l.t}</text>`});
     L.forEach(l=>{s+=`<circle cx="${l.x}" cy="${l.y}" r="6.5" fill="${l.c}" stroke="var(--card)" stroke-width="2"/>`});
@@ -843,20 +857,23 @@ function apt(pre){
   return A;
 }
 function aptChecks(A,lbl,msgs){
+  const lim=AC.xw[lbl==='Abflug'?'to':'ld'], w0=AC.xw.w, bis=`bis ${lim} kt (${AC.xw.src})`;
+  if(istEF()){
   if(A.pa>8000||A.pa<-500) msgs.push(['warn',`${lbl}: Druckhöhe ${f(A.pa)} ft außerhalb der Tabellen (0–8000 ft). ${A.pa<0?'Gerechnet mit der Zeile 0 ft':'Hochgerechnet'}, nicht durch das FHB gedeckt.`]);
   const tlo=isaT(Math.max(0,Math.min(8000,A.pa)))-20;
   if(A.oat<tlo-0.5||A.oat>tlo+40.5) msgs.push(['warn',`${lbl}: Temperatur außerhalb ISA ±20 °C der Tabellen. ${A.oat<tlo?'Gerechnet ohne Abzug für Kälte':'Hochgerechnet'}, nicht durch das FHB gedeckt.`]);
   if(A.hw<-0.5) msgs.push(['bad',`${lbl}: Rückenwind ${f(-A.hw,1)} kt. Das FHB enthält keine Rückenwindkorrektur. Werte gelten nur für Windstille.`]);
   else if(A.hwMin<-0.5) msgs.push(['warn',`${lbl}: ${A.vrb?'Wind umlaufend, ohne Windanteil gerechnet. ':''}Laut ${A.src} ist zeitweise Rückenwind bis ${f(-A.hwMin,1)} kt möglich. Das FHB enthält keine Rückenwindkorrektur.`]);
   if(A.hw>30) msgs.push(['warn',`${lbl}: Gegenwind über 30 kt, Faktor 0,56 (Tabellenende) verwendet.`]);
+  }
   const xm=A.xwMax>Math.abs(A.xw)+0.05?A.xwMax:0;
-  if(xm>22&&Math.abs(A.xw)<=22) msgs.push(['bad',`${lbl}: Seitenwind laut ${A.src} (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt, über der erprobten Grenze von 22 kt (FHB 5.1).`]);
-  else if(xm>15&&Math.abs(A.xw)<=15) msgs.push(['warn',`${lbl}: Seitenwind laut ${A.src} (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
-  if(Math.abs(A.xw)>22) msgs.push(['bad',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt über der erprobten Grenze von 22 kt (FHB 5.1).`]);
-  else if(Math.abs(A.xw)>15) msgs.push(['warn',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt. Erprobt bis 22 kt (FHB 5.1).`]);
+  if(xm>lim&&Math.abs(A.xw)<=lim) msgs.push(['bad',`${lbl}: Seitenwind laut ${A.src} (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt, über der erprobten Grenze von ${lim} kt (${AC.xw.src}).`]);
+  else if(xm>w0&&Math.abs(A.xw)<=w0) msgs.push(['warn',`${lbl}: Seitenwind laut ${A.src} (Böen oder wechselnde Richtung) bis ${f(xm,1)} kt. Erprobt ${bis}.`]);
+  if(Math.abs(A.xw)>lim) msgs.push(['bad',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt über der erprobten Grenze von ${lim} kt (${AC.xw.src}).`]);
+  else if(Math.abs(A.xw)>w0) msgs.push(['warn',`${lbl}: Seitenwind ${f(Math.abs(A.xw),1)} kt. Erprobt ${bis}.`]);
   // TAF nur melden, wenn er ungünstiger ist als der gerechnete Wind (einschließlich Böen)
-  const hw0=Math.min(A.hw,A.hwMin??A.hw,0), xw0=Math.max(Math.abs(A.xw),A.xwMax||0,15);
-  (A.taf||[]).forEach(t=>{const p=[t.xw>xw0+.05&&`Seitenwind bis ${f(t.xw,1)} kt (erprobt bis 22 kt, FHB 5.1)`,t.hw<hw0-.5&&`Rückenwind bis ${f(-t.hw,1)} kt (keine Korrektur im FHB)`].filter(Boolean);
+  const hw0=Math.min(A.hw,A.hwMin??A.hw,0), xw0=Math.max(Math.abs(A.xw),A.xwMax||0,w0);
+  (A.taf||[]).forEach(t=>{const p=[t.xw>xw0+.05&&`Seitenwind bis ${f(t.xw,1)} kt (erprobt bis ${lim} kt, ${AC.xw.src})`,t.hw<hw0-.5&&`Rückenwind bis ${f(-t.hw,1)} kt${istEF()?' (keine Korrektur im FHB)':''}`].filter(Boolean);
     if(p.length) msgs.push(['warn',`${lbl}: Laut TAF ${t.l} (${t.s}) ${p.join(' und ')}.`])});
 }
 /* ======================= METAR-IMPORT ======================= */
@@ -942,6 +959,7 @@ function calcTL(){
   $('atmo').innerHTML=`<div style="font-weight:600;grid-column:1/3">Abflug</div><div hidden></div>${col(D)}<div style="font-weight:600;grid-column:1/3;margin-top:8px">Ziel</div><div hidden></div>${col(Z)}`;
   const sf=1+num('sf')/100, msgs=[];
   aptChecks(D,'Abflug',msgs); aptChecks(Z,'Ziel',msgs);
+  if(!istEF()) return calcTLNeu(D,Z,sf,msgs);
   const tom=WB.tom, lm=WB.lm, grass=$('surfTO').value==='grass';
   if(tom>1100) msgs.push(['bad','Startmasse über 1100 kg: keine Tabellenwerte.']);
   if(lm>1045) msgs.push(['bad','Landemasse über 1045 kg: außerhalb der Tabelle und über MLM.']);
@@ -971,6 +989,7 @@ function calcTL(){
   $('tlMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 }
 function buildPerfTables(){
+  if(!istEF()) return buildPerfTablesNeu();
   [['toTab',TO,'Startstrecken [m] · FHB 5.2','Beton','Gras'],['ldTab',LD,'Landestrecken [m] · FHB 5.5','gebremst','ungebr. Gras']].forEach(([id,T,t,a,b])=>{
     const C=[...T.cols].reverse(), cl=m=>m===T.mid?' class="mid"':'';
     $(id).innerHTML=`<caption style="text-align:left;padding:10px 12px;font-weight:600">${t}</caption><tr><th>ft</th><th>°C</th>${C.map(m=>[a,b].map(x=>`<th${cl(m)}>${m===T.mid?'Ø ':''}${m} kg ${x}</th>`).join('')).join('')}</tr>`
@@ -980,21 +999,22 @@ function buildPerfTables(){
 /* ======================= REISE & KRAFTSTOFF ======================= */
 let FUEL={};
 function calcFuel(){
-  const p=$('pwr').value, C=CRUISE[p], alt=num('calt');
-  const msgs=[];
+  const p=$('pwr').value, alt=num('calt'), Q=crz(alt), C=Q.C, lph=Q.lph;
+  const msgs=[]; if(Q.kd) msgs.push(['bad',`Verbrauch und Geschwindigkeit: keine Daten (${Q.kd}).`]);
   const maxAlt=C.alts[C.alts.length-1];
-  if(alt>maxAlt) msgs.push(['warn',`Für ${p} % enthält das FHB Werte nur bis ${f(maxAlt)} ft. Extrapoliert.`]);
+  if(alt>maxAlt&&!Q.kd) msgs.push(['warn',`Für ${Q.l} enthält das ${AC.hbName||(istEF()?'FHB':'Handbuch')} Werte nur bis ${f(maxAlt)} ft. Extrapoliert.`]);
   if(alt<0) msgs.push(['warn','Höhe unter 0 ft: extrapoliert.']);
-  const tasKmh=interp1(C.alts,C.tas,alt), rpm=interp1(C.alts,C.rpm,alt);
+  if(alt>=0&&alt<C.alts[0]&&!istEF()) msgs.push(['info',`Die Reisetabelle beginnt bei ${f(C.alts[0])} ft, darunter ist linear weitergerechnet.`]);
+  const tasKmh=Q.tas, rpm=Q.rpm;
   const tasKt=kt(tasKmh), gs=tasKt-num('hw');
   const coupled=!!ROUTE&&$('rCouple').checked&&RT.tMin>0, r1=v=>Math.round(v*10)/10;
   const dist=num('dist'), tH=coupled?RT.tMin/60:gs>0?dist/gs:NaN;
-  const trip=r1(coupled&&RT.fMan?RT.fuel:C.lph*tH), cont=r1(trip*num('cont')/100), res=r1(C.lph*num('resMin')/60), taxi=r1(num('taxi')), clb=r1(num('climbAdd')), ap=r1(num('apL')), apMin=ap/C.lph*60;
-  const altD=num('altDist'), altH=coupled?RT.aMin/60:altD>0&&gs>0?altD/gs:0, altF=r1(coupled&&RT.aMan?RT.aFuel:C.lph*altH);
+  const trip=r1(coupled&&RT.fMan?RT.fuel:lph*tH), cont=r1(trip*num('cont')/100), res=r1(lph*num('resMin')/60), taxi=r1(num('taxi')), clb=r1(num('climbAdd')), ap=r1(num('apL')), apMin=ap/lph*60;
+  const altD=num('altDist'), altH=coupled?RT.aMin/60:altD>0&&gs>0?altD/gs:0, altF=r1(coupled&&RT.aMan?RT.aFuel:lph*altH);
   const minReq=r1(taxi+clb+trip+ap+cont+altF+res);
   const onboard=WB.totL||0, extra=onboard-minReq;
-  const endur=onboard>0?(onboard-taxi)/C.lph:0;
-  FUEL={burn:r1(taxi+clb+trip+ap),minReq,endur,lph:C.lph,pct:p,tMin:tH*60,altMin:altH*60,trip,cont,res,taxi,clb,ap,apMin,altF,onboard,extra:r1(extra),msgs};
+  const endur=onboard>0?(onboard-taxi)/lph:0;
+  FUEL={burn:r1(taxi+clb+trip+ap),minReq,endur,lph,pct:p,l:Q.l,tMin:tH*60,altMin:altH*60,trip,cont,res,taxi,clb,ap,apMin,altF,onboard,extra:r1(extra),msgs};
   const hm=h=>isFinite(h)?`${Math.floor(h)} h ${String(Math.round((h%1)*60)).padStart(2,'0')} min`:'–';
   $('fuelStats').innerHTML=[
     ['TAS',f(tasKt),'kt',`${f(tasKmh)} km/h · ${f(rpm)} U/min`,''],
@@ -1002,21 +1022,25 @@ function calcFuel(){
     ['Mindestkraftstoff',f(minReq),'L',`an Bord ${f(onboard)} L`,extra>=0?'':'bad'],
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v" style="font-size:24px">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
   $('fuelKV').innerHTML=`<div>Rollen / Anlassen</div><div>${f(taxi,1)} L</div><div>Steigflug-Zuschlag</div><div>${f(clb,1)} L</div>
-    <div>Strecke (${coupled&&RT.fMan?'Liter je Abschnitt von Hand':`${f(C.lph)} L/h × ${hm(tH)}`})</div><div>${f(trip,1)} L</div><div>An- und Abflug (${f(apMin)} min)</div><div>${f(ap,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>${altD>0?`<div>Ausweichplatz (${f(altD)} NM)</div><div>${f(altF,1)} L</div>`:''}
+    <div>Strecke (${coupled&&RT.fMan?'Liter je Abschnitt von Hand':`${f(lph,lph%1?1:0)} L/h × ${hm(tH)}`})</div><div>${f(trip,1)} L</div><div>An- und Abflug (${f(apMin)} min)</div><div>${f(ap,1)} L</div><div>Unvorhergesehenes ${f(num('cont'))} %</div><div>${f(cont,1)} L</div>${altD>0?`<div>Ausweichplatz (${f(altD)} NM)</div><div>${f(altF,1)} L</div>`:''}
     <div>Endreserve ${f(num('resMin'))} min</div><div>${f(res,1)} L</div><div style="font-weight:600">Mindestens erforderlich</div><div style="font-weight:600">${f(minReq,1)} L</div>
     <div>An Bord</div><div>${f(onboard,1)} L</div><div style="font-weight:600">Zusatzkraftstoff</div><div style="font-weight:600;color:${extra>=0?'var(--green)':'var(--red)'}">${extra>=0?'+':''}${f(extra,1)} L</div>
     <div>Erwarteter Verbrauch bis Landung</div><div>${f(FUEL.burn,1)} L</div><div>Höchstflugdauer mit Bordkraftstoff</div><div>${hm(endur)}</div>`;
   $('fuelBar').style.width=Math.min(100,onboard?minReq/onboard*100:100)+'%';
   $('fuelBar').style.background=extra>=0?'var(--blue)':'var(--red)';
   $('fuelNote').textContent='Balken: Anteil des Mindestkraftstoffs am Kraftstoff an Bord.';
-  if(extra<0) msgs.push(['bad',`Es fehlen ${f(-extra,1)} L gegenüber dem Mindestkraftstoff.`]);
+  if($('steigTxt')&&AC.steig){const S=AC.steig, z=interp1(S.alts,S.l,Math.min(alt,S.alts[S.alts.length-1])), t=`${S.src}: ${f(z,1)} L bis ${f(alt)} ft`; $('steigTxt').textContent=t; if(clb<z-.05) msgs.push(['warn',`Steigflug: ${f(clb,1)} L eingetragen, nach ${t} nötig.`])}
+  if(Q.kd) msgs.push(['bad','Mindestkraftstoff: keine Daten.']);
+  else if(extra<0) msgs.push(['bad',`Es fehlen ${f(-extra,1)} L gegenüber dem Mindestkraftstoff.`]);
   else msgs.push(['ok',`Kraftstoff reicht, ${f(extra,1)} L über dem Minimum.`]);
   if(apMin<9.95) msgs.push(['warn',`An- und Abflug: ${f(ap,1)} L reichen nur für ${f(apMin)} min, das LBA-Formular verlangt mindestens 10 min.`]);
-  if(p==='75'&&alt>8000) msgs.push(['info','75 % Leistung ist laut Tabelle oberhalb von 8000 ft nicht angegeben.']);
-  msgs.push(['info','Leistungsdaten gelten für 1100 kg; bei geringerer Masse ist die Geschwindigkeit eher etwas höher (konservativ).']);
+  if(istEF()&&p==='75'&&alt>8000) msgs.push(['info','75 % Leistung ist laut Tabelle oberhalb von 8000 ft nicht angegeben.']);
+  if(!istEF()) msgs.push(['info',AC.reise.note]);
+  else msgs.push(['info','Leistungsdaten gelten für 1100 kg; bei geringerer Masse ist die Geschwindigkeit eher etwas höher (konservativ).']);
   $('fuelMsgs').innerHTML=msgs.map(m=>`<div class="msg ${m[0]}"><div>${m[1]}</div></div>`).join('');
 }
 function buildCruiseTab(){
+  if(!istEF()) return buildCruiseTabNeu();
   let h='<tr><th>Leistung · Verbrauch · Flugdauer</th><th>Höhe ft</th><th>TAS km/h</th><th>TAS kt</th><th>Drehzahl</th><th>Reichweite km</th></tr>';
   [['full','Vollgas'],['75','75 % · 39 L/h · 4 h 52'],['60','60 % · 32 L/h · 5 h 56']].forEach(([k,l])=>{const C=CRUISE[k];
     C.alts.forEach((a,i)=>h+=`<tr><td>${i?'':l}</td><td>${f(a)}</td><td>${C.tas[i]}</td><td>${f(kt(C.tas[i]))}</td><td>${C.rpm[i]??'–'}</td><td>${C.rng[i]??'–'}</td></tr>`)});
@@ -1025,6 +1049,7 @@ function buildCruiseTab(){
 
 /* ======================= LIMITS ======================= */
 function buildLimits(){
+  if(!istEF()) return buildLimitsNeu();
   const vr=(n,k,d,src)=>`<tr><td>${n}${src?` <span class="src">${src}</span>`:''}</td><td>${k}</td><td>${f(kt(k))}</td><td style="text-align:left;color:var(--text2)">${d||''}</td></tr>`;
   const hd='<tr><th></th><th>km/h</th><th>kt</th><th style="text-align:left">Bemerkung</th></tr>';
   $('vTab').innerHTML=hd+vr('V<sub>NE</sub>',308,'roter Strich')+vr('V<sub>NO</sub> / V<sub>C</sub>',260,'gelber Bogen 260–308: nur ruhige Luft')+vr('V<sub>A</sub>',215,'voller Ruderausschlag bis hier')+vr('V<sub>FE</sub>',170,'weißer Bogen 95–170')+vr('Grüner Bogen',105,'105–260 km/h');
@@ -1097,13 +1122,14 @@ function parseFlightplan(txt){
   const at=(e,n)=>e.getAttribute(n), wps=[pt(at(rt,'Start'),at(rt,'StartType'),at(rt,'Level'),true),...legs.map((e,i)=>pt(at(e,'To'),at(e,'ToType'),at(e,'Level'),i===legs.length-1))];
   const di=wps.length-1; if(alts.length) wps.push(pt(at(alts[0],'To'),at(alts[0],'ToType'),at(alts[0],'Level'),true));
   const ap=(w,t)=>w.name||w.icao||t;
-  return {src:'SkyDemon-Flugplan',name:ap(wps[0],'Start')+' - '+ap(wps[di],'Ziel'),wps,di,kind:'SkyDemon-Flugplan',creator:'',load:skdLoad(x),alts:alts.length};
+  return {src:'SkyDemon-Flugplan',name:ap(wps[0],'Start')+' - '+ap(wps[di],'Ziel'),wps,di,kind:'SkyDemon-Flugplan',creator:'',reg:skdReg(x),load:skdLoad(x),alts:alts.length};
 }
 /* Beladung: Zuordnung über die Hebelarme des Profils (mm), damit umbenannte Posten passen. Nur für D-EFMD in Litern und Kilogramm. */
+const skdReg=x=>{const a=x.getElementsByTagName('Aircraft')[0], r=a?(a.getAttribute('Registration')||'').replace(/\W/g,'').toUpperCase():''; return Object.keys(FZG).find(k=>k.replace('-','')===r)||''};
 function skdLoad(x){
   const ac=x.getElementsByTagName('Aircraft')[0], wb=x.getElementsByTagName('WeightBalance')[0]; if(!ac||!wb) return null;
   const A=n=>ac.getAttribute(n)||'';
-  if(A('Registration').replace(/\W/g,'').toUpperCase()!=='DEFMD'||A('FuelMeasurementType')!=='Volume'||A('FuelMeasurementVolumeType')!=='Litres'||A('FuelMeasurementMassType')!=='Kilograms') return null;
+  if(!istEF()||A('Registration').replace(/\W/g,'').toUpperCase()!=='DEFMD'||A('FuelMeasurementType')!=='Volume'||A('FuelMeasurementVolumeType')!=='Litres'||A('FuelMeasurementMassType')!=='Kilograms') return null;
   const free={410:['pil','cop'],1190:['rl','rr'],1900:['bag'],f1120:['fr'],f100:['ffl','ffr'],f1610:['fa']}, id={};
   [...ac.querySelectorAll('LoadingPoints > *')].forEach(e=>{const k=(e.tagName==='FuelLoadingPoint'?'f':'')+Math.round(+e.getAttribute('LeverArm')); const i=(free[k]||[]).shift(); if(i) id[e.getAttribute('Name')]=i});
   const o={}; for(const e of wb.getElementsByTagName('LoadingPoint')){const v=+e.getAttribute('Weight'), i=id[e.getAttribute('Name')]; if(!isFinite(v)||(!i&&v)) return null; if(i) o[i]=Math.round(v*10)/10} // unbekannter Posten: lieber nichts anbieten
@@ -1266,6 +1292,7 @@ async function importFiles(fl){
   // GPX nachgereicht: ergänzt den schon geladenen Flugplan derselben Strecke
   if(gpx&&!fp&&ROUTE&&ROUTE.src==='SkyDemon-Flugplan'&&!(ROUTE.ret&&ROUTE.ret.abgeleitet)&&gpx.wps.length>ROUTE.di&&ROUTE.wps.slice(0,ROUTE.di+1).every((w,i)=>samePt(w,gpx.wps[i]))){
     const {name,wps,di,src,kind,creator,load}=ROUTE; fp={name,wps:[...wps],di,src,kind,creator,load}}
+  if(fp&&fp.reg&&fp.reg!==AC.id) IMPLOG.push(['warn',`Der SkyDemon-Flugplan ist für die ${fp.reg} angelegt, ausgewählt ist die ${AC.id}. Das Flugzeug wechselst du oben links.`]);
   if(fp){fp=enrichPlan(fp,gpx); delete fp.alts;
     if(!gpx&&!plog&&(fp.wps.slice(0,fp.di+1).some(w=>!w.name&&!w.icao)||[fp.wps[0],fp.wps[fp.di]].some(w=>w.eleFt==null&&!(window.dfsElev&&dfsElev(w.icao)!=null)))) IMPLOG.push(['info','SkyDemon speichert im Flugplan keine Wegpunktnamen und Platzhöhen. Beides kommt dazu, sobald du auch die GPX-Datei oder den PLOG lädst.'])}
   applyImport(fp||gpx,plog);
@@ -1329,7 +1356,7 @@ function calcRoute(){
   COUPLED.forEach(i=>{$(i).readOnly=false;$(i).classList.remove('cpl')});
   if(!has){ if(!IMPLOG.length) impMsg([['info','Noch keine Route geladen. Aus SkyDemon passen der gespeicherte Flugplan (.flightplan) oder die Route als GPX; PLOG über Drucken → Als PDF sichern.']]); return }
   const P=ROUTE.plog, W=ROUTE.wps, alt=num('rAlt'), wd=num('rWdir'), ws=$('rWsrc').value==='dwd'?0:num('rWspd'), vr=num('rVar');
-  const C=CRUISE[$('pwr').value]; const fhbTas=kt(interp1(C.alts,C.tas,alt)); const lph=C.lph;
+  const Q=crz(alt), fhbTas=kt(Q.tas), lph=Q.lph;
   const usePlogTas=$('rTas').value==='plog'&&P&&P.legs.length;
   const msgs=[...IMPLOG];
   const di=W?destIdx():(P?P.mainLegs:0); const plogWind=$('rWsrc').value==='plog'&&P&&(routeAlign()||!W);
@@ -1343,7 +1370,7 @@ function calcRoute(){
     // ov = von Hand geänderte Tabellenwerte. Sie gehen vor; was davon abhängt, wird neu gerechnet statt aus dem PLOG genommen
     const ov=(W?L.to:L.pl).ov||{}, up=['tas','wd','tc','wca'].some(k=>ov[k]!=null);
     const lalt=ov.lvl??(L.to.lvl!=null?L.to.lvl:L.pl&&isFinite(lvlFt(L.pl.level))?lvlFt(L.pl.level):alt);
-    const tas=ov.tas??(usePlogTas&&L.pl&&L.pl.tas?L.pl.tas:kt(interp1(C.alts,C.tas,lalt)));
+    const tas=ov.tas??(usePlogTas&&L.pl&&L.pl.tas?L.pl.tas:kt(crz(lalt).tas));
     const dwi=dw?dwdWind(dwL[i],lalt,etd!=null?etd+(tMin+aMin)*60000:null):null; if(dwi&&ov.wd==null) dwU.push(dwi);
     const lwd=ov.wd??(dwi?dwi.d:plogWind&&L.pl?L.pl.wd:wd), lws=ov.ws??(dwi?dwi.s:plogWind&&L.pl?L.pl.ws:ws);
     if(exact&&L.pl) L.tc=L.pl.tt??L.tc; // Spalten, die der PLOG nicht hat, rechnet das Dashboard
@@ -1385,14 +1412,15 @@ function calcRoute(){
   const etaTxt=RT.eta!=null?hhmm(RT.eta)+' Z':'–';
   let dayMsg=null;
   const ssv=hhmmOf($('bSS').value)||ssAuto()||null;
-  if(RT.eta!=null&&ssv){const [h,mi]=ssv.split(':').map(Number); const d=new Date(RT.eta); const ssT=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,mi); const diff=(ssT-RT.eta)/60000;
-    dayMsg=diff>=0?['ok',`Ankunft ${f(diff)} min vor Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]:['bad',`Ankunft nach Sonnenuntergang am Ziel (SS ${ssv} Z). Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).`]}
+  if(isFinite(RT.eta??NaN)&&ssv){const [h,mi]=ssv.split(':').map(Number); const d=new Date(RT.eta); const ssT=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,mi); const diff=(ssT-RT.eta)/60000;
+    const tag=istEF()?'. Das FHB erlaubt nur Tag-VFR (Hinweisschild 2.3).':'.'+(AC.tag?' '+AC.tag:'');
+    dayMsg=diff>=0?['ok',`Ankunft ${f(diff)} min vor Sonnenuntergang am Ziel (SS ${ssv} Z)${tag}`]:['bad',`Ankunft nach Sonnenuntergang am Ziel (SS ${ssv} Z)${tag}`]}
   if(dayMsg) msgs.push(dayMsg); RT.dayMsg=dayMsg;
   $('routeStats').innerHTML=[
     ['Strecke',f(tot),'NM',`${f(tot*1.852)} km · ${grp.length} Teilstrecke${grp.length==1?'':'n'}${aTot?` · + ${f(aTot)} NM Ausweich`:''}`,''],
     ['Flugzeit',hm2(tMin),'h',`GS Ø ${f(tMin?tot/(tMin/60):0)} kt · Wind ${dw?'aus DWD-Bericht':plogWind?'aus PLOG':p3(wd)+'/'+String(ws).padStart(2,'0')}`,''],
     ['Ankunft',etaTxt,'',RT.etd!=null?`Abflug ${hhmm(RT.etd)} Z`:'Abflugzeit eintragen',dayMsg?(dayMsg[0]==='ok'?'':'bad'):'na'],
-    ['Streckenkraftstoff',f(fuel,1),'L',`${f(lph)} L/h · ${$('pwr').value} %${aFuel?` · Ausweich ${f(aFuel,1)} L`:''}`,''],
+    ['Streckenkraftstoff',f(fuel,1),'L',`${f(lph,lph%1?1:0)} L/h · ${Q.l}${aFuel?` · Ausweich ${f(aFuel,1)} L`:''}`,''],
   ].map(s=>`<div class="stat"><span class="dot ${s[4]}"></span><div class="l">${s[0]}</div><div class="v">${s[1]}<small>${s[2]}</small></div><div class="d">${s[3]}</div></div>`).join('');
   // Tabelle
   let h='<tr><th>Teilstrecke</th><th>Höhe</th><th>MSA</th><th>TAS</th><th>KüG rw</th><th>Wind</th><th>WCA</th><th>MH</th><th>GS</th><th>NM</th><th>min</th><th>ETA</th><th>L</th></tr>';
@@ -1431,7 +1459,7 @@ function calcRoute(){
     if(O.mainLegs<O.legs.length) c+=cmp('Ausweichstrecke',f(O.legs.slice(O.mainLegs).reduce((a,l)=>a+l.dist,0),1)+' NM',f(aTot,1)+' NM');
     $('plogCmp').innerHTML=c;
     if(P.fob!=null&&Math.abs(P.fob-(WB.totL||0))>2) msgs.push(['warn',`Kraftstoffvorrat im PLOG (${f(P.fob,1)} L) weicht von den Tanks im Schritt Kraftstoff (${f(WB.totL||0,1)} L) ab. Bitte die Tanks dort anpassen.`]);
-    if(P.minFuel!=null) msgs.push(['info','SkyDemon rechnet den Mindestkraftstoff mit seinem eigenen Flugzeugprofil. Das Dashboard rechnet mit FHB 5.4 und den Zuschlägen im Schritt Kraftstoff.']);
+    if(P.minFuel!=null) msgs.push(['info','SkyDemon rechnet den Mindestkraftstoff mit seinem eigenen Flugzeugprofil. Das Dashboard rechnet mit '+(istEF()?'FHB 5.4':AC.reise.src)+' und den Zuschlägen im Schritt Kraftstoff.']);
   } else $('plogCmp').innerHTML='<tr><td class="note">Kein PLOG geladen.</td></tr>';
   // Frequenzen
   if(P&&(P.freqs.length||P.navaids.length)){const g={}; P.freqs.forEach(x=>{(g[x.apt||'Strecke']=g[x.apt||'Strecke']||[]).push(x)});
@@ -1596,13 +1624,16 @@ function download(data,name,type){const u=URL.createObjectURL(new Blob([data],{t
 function flightId(){const N=navlog(), etd=parseEtd($('rEtd').value); const d=etd!=null?new Date(etd).toISOString():''; const c=s=>(icaoOf(s)||String(s||'').replace(/[^\wÄÖÜäöüß-]+/g,'_')||'XXXX');
   return {route:N?`${c(N.dep)}-${c(N.dst)}`:'ohne Route',date:d.slice(0,10)||'ohne Datum',time:d?d.slice(11,16).replace(':','')+'Z':''}}
 function planObject(){all(); return planData()}
-function planData(){const inputs={}; IDS.forEach(i=>{const e=$(i); inputs[i]=e.type==='checkbox'?e.checked:e.value}); Object.assign(inputs,COL); // eigene Wahl der Tabellenspalte, sonst fehlt das Feld
+function planData(){const inputs={}; IDS.forEach(i=>{const e=$(i); inputs[i]=e.type==='checkbox'?e.checked:e.value}); Object.assign(inputs,COL); if(istEF()){delete inputs.bag2; delete inputs.acVar} // eigene Wahl der Tabellenspalte, sonst fehlt das Feld
   const ad={}; adData(navlog()).forEach(a=>{if(BR.ad[a.key]) ad[a.key]=BR.ad[a.key]});
-  return {typ:'D-EFMD Flugplanung',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),inputs,route:ROUTE,briefing:{rem:BR.rem,day:BR.day,ad}}}
+  // Pläne anderer Flugzeuge tragen einen eigenen Typ, damit ältere Dashboards sie nicht mit den Werten der D-EFMD öffnen
+  return {...(istEF()?{typ:'D-EFMD Flugplanung',format:1}:{typ:'Flugplanung',format:2}),flugzeug:AC.id,stand:AC.stand,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),inputs,route:ROUTE,briefing:{rem:BR.rem,day:BR.day,ad}}}
+const planAc=o=>!o?'':o.typ==='D-EFMD Flugplanung'?'D-EFMD':o.typ==='Flugplanung'?String(o.flugzeug||''):''; // Pläne bis v2.12.0 gehören zur D-EFMD
 function applyPlan(o){
-  if(!o||o.typ!=='D-EFMD Flugplanung'||!o.inputs) throw new Error('Das ist keine Planungsdatei aus diesem Dashboard.');
-  if(!(o.format<=1)) throw new Error(`Die Datei stammt aus einer neueren Dashboard-Version (${esc(o.version)}).`);
+  const ac=planAc(o); if(!ac||!o.inputs) throw new Error('Das ist keine Planungsdatei aus diesem Dashboard.');
+  if(!(o.format<=(ac==='D-EFMD'?1:2))||!FZG[ac]) throw new Error(`Die Datei stammt aus einer neueren Dashboard-Version (${esc(o.version)}).`);
   if(o.route&&!Array.isArray(o.route.wps)&&!o.route.plog) throw new Error('Die Route in der Datei ist beschädigt.');
+  if(ac!==AC.id) merkeVor(); $('acVar').value=String(o.inputs.acVar||''); setAC(ac);
   // Felder, die ein älterer Plan noch nicht kennt (z. B. METAR), auf die Vorgabe setzen statt den Wert des vorigen Flugs zu behalten
   IDS.forEach(i=>{const e=$(i), v=i in o.inputs?o.inputs[i]:DEFAULTS[i]; if(e.type==='checkbox') e.checked=!!v; else e.value=v});
   setCols(o.inputs);
@@ -1610,6 +1641,7 @@ function applyPlan(o){
   ROUTE=o.route||null; IMPLOG=[]; if(ROUTE) localStorage.setItem('efmd_route',JSON.stringify(ROUTE)); else localStorage.removeItem('efmd_route');
   const b=o.briefing||{}; BR={rem:b.rem||{},day:b.day||{},ad:{...BR.ad,...(b.ad||{})}};
   BRMSG=[['ok',`Planung geladen (gespeichert ${esc(String(o.gespeichert||'').slice(0,16).replace('T',' '))} Z mit v${esc(o.version)}).`]];
+  if(o.stand&&o.stand!==AC.stand) BRMSG.push(['warn',`Der Plan wurde mit den Flugzeugdaten vom ${esc(o.stand)} gerechnet, jetzt gelten die vom ${AC.stand}. Alle Ergebnisse sind neu gerechnet.`]);
   if(o.version!==VERSIONS[0].v) BRMSG.push(['warn',`Die Datei wurde mit v${esc(o.version)} gespeichert, das Dashboard ist v${VERSIONS[0].v}. Bitte die Ergebnisse prüfen.`]);
   if(window.flowReset) flowReset(); all();
 }
@@ -1635,11 +1667,11 @@ const planLabel=()=>{const i=flightId(); return [i.route,i.date,i.time].filter(B
 const planTitle=p=>p.name||p.label;
 const planShort=p=>p.name||p.route||p.label; // Anzeige: Datum und ETD stehen in der zweiten Zeile
 const planWhen=p=>{const d=String(p.date||'').match(/^(\d{4})-(\d\d)-(\d\d)$/), t=String(p.label||'').match(/ (\d\d)(\d\d)Z$/);
-  return [p.name&&p.route&&!p.name.includes(p.route)?p.route:'',d?`${d[3]}.${d[2]}.${d[1]}`:'ohne Datum',t?`ETD ${t[1]}:${t[2]} Z`:''].filter(Boolean).join(' · ')};
+  return [planAc(p.plan)||AC.id,p.name&&p.route&&!p.name.includes(p.route)?p.route:'',d?`${d[3]}.${d[2]}.${d[1]}`:'ohne Datum',t?`ETD ${t[1]}:${t[2]} Z`:''].filter(Boolean).join(' · ')};
 const zTime=s=>{const m=String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/); return m?`${m[3]}.${m[2]}.${m[1]} ${m[4]} Z`:'–'};
 // Andere Strecke oder anderes Datum (z. B. Rückflug) ist ein anderer Flug: der geöffnete Plan darf dann nicht überschrieben werden
-function openPlan(){const c=cur(), p=c&&plans().find(x=>x.id===c.id); if(!p) return null; const i=flightId(); return {p,same:p.route===i.route&&p.date===i.date,dirty:c.sig!==planSig()}}
-function unsaved(){const o=openPlan(); if(o) return o.dirty; return !!ROUTE||IDS.some(i=>{if(i==='burn') return false; const e=$(i); return (e.type==='checkbox'?e.checked:e.value)!==DEFAULTS[i]})}
+function openPlan(){const c=cur(), p=c&&plans().find(x=>x.id===c.id); if(!p) return null; const i=flightId(); return {p,same:p.route===i.route&&p.date===i.date&&planAc(p.plan)===AC.id,dirty:c.sig!==planSig()}}
+function unsaved(){const o=openPlan(); if(o) return o.dirty; return !!ROUTE||IDS.some(i=>{if(i==='burn'||i==='acVar') return false; const e=$(i); return (e.type==='checkbox'?e.checked:e.value)!==DEFAULTS[i]})}
 function drawPlans(){
   const o=openPlan(), can=o&&o.same, i=flightId(), now={name:'',route:i.route,date:i.date,label:planLabel()}, any=!!o||unsaved()||Object.keys(BR.rem).length>0;
   const dots=(id,t)=>`<button class="btn sec dots" type="button" data-act="menu" data-id="${esc(id)}" aria-haspopup="true" aria-label="Weitere Aktionen: ${esc(t)}">•••</button>`;
@@ -1700,7 +1732,7 @@ async function giveFile(data,name){ // iPhone/iPad: Teilen-Menü (AirDrop, Datei
 const safeName=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
 function rowOf(o){ // Listeneintrag aus einer einzelnen Planungsdatei
   const m=String(o.inputs.rEtd||'').match(/^\d{4}-\d\d-\d\d/); return {id:String(o.id||'datei-'+(o.gespeichert||Date.now())),name:String(o.name||''),label:'',route:'',date:m?m[0]:'',saved:String(o.gespeichert||''),plan:o}}
-const okPlan=o=>!!o&&o.typ==='D-EFMD Flugplanung'&&!!o.inputs&&o.format<=1;
+const okPlan=o=>!!o&&!!o.inputs&&!!FZG[planAc(o)]&&o.format<=(planAc(o)==='D-EFMD'?1:2);
 function loadList(o){
   if(!(o.format<=1)||!Array.isArray(o.plaene)) throw new Error('Die Sicherungsdatei ist beschädigt oder stammt aus einer neueren Dashboard-Version.');
   const l=[...plans()]; let add=0, upd=0, keep=0, bad=0;
@@ -1718,7 +1750,7 @@ function loadOne(o){
   if(putPlans(have?plans().map(x=>x.id===p.id?p:x):[...plans(),p])) setCur(p.id);
 }
 (()=>{
-  $('planAll').onclick=()=>giveFile({typ:'D-EFMD Planliste',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),plaene:plans()},`D-EFMD Plaene ${new Date().toISOString().slice(0,10)}.json`);
+  $('planAll').onclick=()=>giveFile({typ:'D-EFMD Planliste',format:1,version:VERSIONS[0].v,gespeichert:new Date().toISOString(),plaene:plans()},`Flugplaene ${new Date().toISOString().slice(0,10)}.json`);
   $('planLoad').onclick=()=>$('planFile').click();
   $('planFile').onchange=async()=>{const fl=$('planFile').files[0]; $('planFile').value=''; if(!fl) return;
     try{const o=JSON.parse(await fl.text()); if(o&&o.typ==='D-EFMD Planliste') loadList(o); else loadOne(o)}catch(e){PLMSG=[['bad',e instanceof SyntaxError?'Die Datei ist kein gültiges JSON.':esc(e.message)]]} drawPlans()};
@@ -1746,6 +1778,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'3.0.0',d:'29.12.2026',items:['Flugzeugauswahl oben links: Neben der D-EFMD gibt es D-EVSC, D-EEVJ, D-EQCB, D-MBZR, D-MNKP, D-KGTF und D-MODL, jeweils mit eigenen Massen, Schwerpunktgrenzen, Tanks, Strecken, Reiseleistung, Limits, Handbuch-Tabellen und Quellen. Das PDF verwendet die Daten des gewählten Flugzeugs.','Beim Wechsel bleiben Route und Wetter erhalten. Tanks und Beladung trägst du neu ein, und Kraftstoff, Beladung sowie Start & Landung sind neu zu prüfen. Jeder Plan merkt sich Flugzeug und Datenstand; bisherige Pläne gehören zur D-EFMD.','Die neuen Flugzeuge sind als „ungeprüft“ gekennzeichnet, auch im PDF. Fehlt ein Wert in den Unterlagen, steht dort „keine Daten“. Offene Punkte stehen unter „Quellen & Annahmen“.','Neue Flugzeuge rechnen Start und Landung mit der nächsthöheren Tabellenzeile und den Korrekturen aus ihrem Handbuch. Die Berechnung der D-EFMD ist unverändert.']},
   {v:'2.12.0',d:'29.12.2026',items:['Route: Unter „Karte“ liegt die geplante Strecke auf der VFR-Karte von open flightmaps, zoombar und auf Knopfdruck bildschirmfüllend. Die Karte braucht Internet; ohne Netz und im Ausdruck bleibt die Skizze. Sie ist eine Ergänzung und ersetzt nicht die amtliche ICAO-Karte.']},
   {v:'2.11.0',d:'29.12.2026',items:['Die Temperaturkorrektur rechnet mit Prozentwerten: je °C wärmer als die Tabellentemperatur beim Start 0,7 % auf die Rollstrecke und 0,6 % auf die Strecke über 15 m, bei der Landung 0,4 % und 0,3 %. Ist es kälter, bleibt die Strecke unverändert.']},
   {v:'2.10.1',d:'28.12.2026',items:['Die Druckhöhe wird zur Vereinfachung mit 27 ft je hPa gerechnet: Platzhöhe + (1013 − QNH) × 27. Das gilt für Start, Landung, Dichtehöhe und PDF.']},
@@ -1779,13 +1812,61 @@ const VERSIONS=[
 ];
 function buildVersions(){
   $('verNo').textContent=VERSIONS[0].v;
-  $('dataTab').innerHTML='<tr><th>Daten</th><th>Wert</th><th>Quelle</th></tr>'+DATA_STAND.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="text-align:left;color:var(--text2)">${r[2]}</td></tr>`).join('');
+  const D=istEF()?DATA_STAND:[DATA_STAND[0],['Leermasse / Schwerpunkt',`${f(AC.empty.m,1)} kg · ${cgv(AC.empty.arm)} ${cgu()}`,AC.leer],...AC.docs.map(x=>['Unterlage',x,'von dir bereitgestellt'])];
+  $('dataTab').innerHTML='<tr><th>Daten</th><th>Wert</th><th>Quelle</th></tr>'+D.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="text-align:left;color:var(--text2)">${r[2]}</td></tr>`).join('');
   $('logList').innerHTML=VERSIONS.map(x=>`<div class="row" style="align-items:flex-start"><div style="min-width:90px"><b>v${x.v}</b><div class="note">${x.d}</div></div><div class="lab"><ul style="margin:0;padding-left:18px">${x.items.map(i=>`<li>${i}</li>`).join('')}</ul></div></div>`).join('');
 }
 
 /* ======================= Persistenz & Init ======================= */
-const IDS=['pil','cop','rl','rr','bag','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','tafA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dtafA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rDw','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
+const IDS=['pil','cop','rl','rr','bag','bag2','acVar','fr','ffl','ffr','fa','rho','burn','burnFrom','auxOn','elev','qnh','oat','rwy','wdir','wspd','met','metA','tafA','surfTO','brk','avail','sf','delev','dqnh','doat','drwy','dwdir','dwspd','dmet','dmetA','dtafA','dlda','dist','calt','pwr','hw','taxi','climbAdd','cont','resMin','rEtd','rAlt','rWsrc','rWdir','rWspd','rDw','rVar','rTas','rCouple','altDist','apL','bSS','bFreqDep','bFreqDst','bInfo','bPib','bPibTs','bNoNotam','bNotam','bGafor','bWxUntil','bWxHead','bWx'];
 const DEFAULTS={}; IDS.forEach(i=>{const e=$(i); DEFAULTS[i]=e.type==='checkbox'?e.checked:e.value}); // vor load(): Vorgaben aus dem HTML
+/* ---------- Flugzeug umschalten ---------- */
+const BASIS={...DEFAULTS}, KEEP=['rho','auxOn','sf','taxi','climbAdd','apL','cont','resMin','pwr','burnFrom','acVar']; // KEEP: Vorgaben, die je Flugzeug über den einzelnen Flug hinaus gelten
+const setVal=(i,v)=>{const e=$(i); if(e.type==='checkbox') e.checked=!!v; else e.value=v}, getVal=i=>{const e=$(i); return e.type==='checkbox'?e.checked:e.value};
+const TANKID={rear:'fr',fl:'ffl',fr:'ffr',aux:'fa'};
+const wahlVon=t=>Object.fromEntries(String(t||'').split(';').map(x=>x.split('=')).filter(x=>x.length===2));
+const vorKey=()=>'efmd_vor_'+AC.id;
+function merkeVor(){const o={}; KEEP.forEach(i=>o[i]=getVal(i)); localStorage.setItem(vorKey(),JSON.stringify(o))}
+/* Profil einsetzen und alles neu beschriften. Ändert keine Eingaben außer Auswahllisten, deren Wert es nicht mehr gibt. */
+function setAC(id){
+  const p=FZG[id]||FZG['D-EFMD'], W=wahlVon($('acVar').value), a={...p};
+  (p.wahl||[]).forEach(x=>{if(x.o.some(o=>o[0]===W[x.id])) x.set(a,W[x.id])});
+  AC=a; const ef=istEF(); TO=ef?TO_EF:a.to; LD=ef?LD_EF:a.ld; CRUISE=ef?CRUISE_EF:a.reise.e; localStorage.setItem('efmd_ac',a.id);
+  Object.assign(DEFAULTS,BASIS); if(!ef) Object.assign(DEFAULTS,{fr:'0',ffl:'0',ffr:'0',fa:'0',auxOn:false,...a.vor});
+  $('acSel').value=a.id;
+  const nd=ef?null:acTexte(); document.querySelectorAll('[data-ac]').forEach(e=>{if(e._o==null) e._o=e.innerHTML; e.innerHTML=nd?nd[e.dataset.ac]??'':e._o});
+  // Eingabezeilen: nur Plätze, Gepäckräume und Tanks, die das Flugzeug hat
+  const an=new Set([...a.st.flatMap(x=>x.f),...a.tanks.flatMap(t=>t.k).map(k=>TANKID[k])]);
+  ['pil','cop','rl','rr','bag','bag2','fr','ffl','ffr','fa'].forEach(i=>{const r=$(i).closest('.row'), l=r.querySelector('.lab'); if(l._o==null) l._o=l.innerHTML; r.style.display=an.has(i)?'':'none';
+    const q=a.felder&&a.felder[i]; l.innerHTML=q?q[0]+(q[1]?`<small>${q[1]}</small>`:''):l._o});
+  $('burnFrom').closest('.row').style.display=$('auxOn').closest('.row').style.display=ef?'':'none';
+  $('tankNote').hidden=!a.tankHinweis; $('tankNote').textContent=a.tankHinweis||'';
+  $('wahlBox').hidden=!p.wahl; $('wahlList').innerHTML=(p.wahl||[]).map(x=>`<div class="row"><div class="lab">${x.l}</div><select data-wahl="${x.id}" aria-label="Ausführung ${x.l}"><option value="">bitte wählen</option>${x.o.map(o=>`<option value="${o[0]}"${W[x.id]===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('');
+  const pw=$('pwr'), v=pw.value; if(pw._o==null) pw._o=pw.innerHTML;
+  pw.innerHTML=ef?pw._o:Object.entries(CRUISE).map(([k,C])=>`<option value="${k}">${C.l}${C.lph==null?'':` · ${Array.isArray(C.lph)&&C.lph.length>1?'':f(+C.lph,+C.lph%1?1:0)+' L/h'}`.replace(/ · $/,'')}</option>`).join('');
+  pw.value=v; if(pw.selectedIndex<0) pw.value=DEFAULTS.pwr;
+  const bk=$('brk'); if(bk._o==null) bk._o=bk.innerHTML; const bv=bk.value; bk.innerHTML=ef?bk._o:'<option value="brk">Beton / Asphalt</option><option value="nobrk">Gras</option>'; bk.value=bv; const bl=bk.closest('.row').querySelector('.lab'); if(bl._o==null) bl._o=bl.innerHTML; bl.innerHTML=ef?bl._o:'Belag';
+  for(const k in COLS){$(k).closest('.row').style.display=''; $(k).innerHTML=COLS[k]().cols.map(m=>`<option value="${m}">${ef?colName(COLS[k](),m):colText(COLS[k](),m)}</option>`).join('')}
+  $('acNote').hidden=!a.neu; $('acNoteT').textContent=`Vergleiche die Werte der ${a.id} vor dem Flug mit Flughandbuch und Wägebericht.`;
+  buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits();
+}
+/* Wechsel durch die Auswahl oben: Route und Wetter bleiben, Kraftstoff, Beladung und Start & Landung sind neu zu prüfen */
+function wechsleAC(id){
+  if(id===AC.id||!FZG[id]) return;
+  if(ROUTE&&ROUTE.ret){$('acSel').value=AC.id; return toast('Der Rückflug gehört zum Flugzeug des Hinflugs.','Neuer Flug',()=>$('newFlight').click())}
+  const von=AC.id, alt={}; IDS.forEach(i=>alt[i]=getVal(i)); const cols={...COL}, haken=localStorage.getItem('efmd_done');
+  merkeVor(); let V={}; try{V=JSON.parse(localStorage.getItem('efmd_vor_'+id)||'{}')||{}}catch(e){}
+  $('acVar').value=String(V.acVar||''); setAC(id); setCols();
+  KEEP.forEach(i=>setVal(i,V[i]??DEFAULTS[i])); if($('pwr').selectedIndex<0) $('pwr').value=DEFAULTS.pwr;
+  Object.values(TANKID).concat('burn').forEach(i=>setVal(i,DEFAULTS[i]));
+  const an=AC.st.flatMap(x=>x.f); ['rl','rr','bag','bag2'].forEach(i=>{if(!an.includes(i)) setVal(i,'0')});
+  $('rTas').value='fhb'; // Geschwindigkeiten im PLOG gehören zum bisherigen Flugzeug
+  flowReset(['fuel','wb','tl']); all();
+  toast(`${id} ausgewählt. Tanks und Beladung bitte neu eintragen.`,'Rückgängig',()=>{$('acVar').value=alt.acVar; setAC(von); IDS.forEach(i=>setVal(i,alt[i])); setCols(cols); flowReset(null,haken); all()});
+}
+$('acSel').innerHTML=Object.values(FZG).map(a=>`<option value="${a.id}">${a.id}</option>`).join('');
+$('acSel').onchange=e=>wechsleAC(e.target.value);
+$('wahlList').addEventListener('change',e=>{const k=e.target.dataset.wahl; if(!k) return; const W=wahlVon($('acVar').value); W[k]=e.target.value; $('acVar').value=Object.entries(W).filter(x=>x[1]).map(x=>x.join('=')).join(';'); setAC(AC.id); all()});
 function save(){const o={_vorgaben:'1.3.1'};IDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem('efmd_v1',JSON.stringify(o))}
 function load(){try{const o=JSON.parse(localStorage.getItem('efmd_v1')||'{}');
   if('rho' in o&&!('apL' in o)){if(+o.rho===0.72)o.rho='0.75'} // Stand vor v1.3.0: alte Vorgabewerte anheben, eigene Werte behalten
@@ -1795,25 +1876,26 @@ function all(){drawEtd();calcRoute();calcWB();calcFuel();if(ROUTE&&$('rCouple').
 IDS.forEach(i=>{$(i).addEventListener('input',all);$(i).addEventListener('change',all)});
 $('takeBurn').onclick=()=>{calcFuel();$('burn').value=FUEL.burn;all()};
 $('printBtn').onclick=e=>{e.preventDefault();window.print()};
-$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');localStorage.removeItem('efmd_cur');localStorage.removeItem('efmd_done');location.reload()};
+$('resetBtn').onclick=e=>{e.preventDefault();localStorage.removeItem('efmd_v1');localStorage.removeItem('efmd_brief');localStorage.removeItem('efmd_cur');localStorage.removeItem('efmd_done');localStorage.removeItem('efmd_ac');Object.keys(FZG).forEach(k=>localStorage.removeItem('efmd_vor_'+k));location.reload()};
 localStorage.removeItem('efmd_exam'); initCols();
-load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
+{let o={}; try{o=JSON.parse(localStorage.getItem('efmd_v1')||'{}')||{}}catch(e){} $('acVar').value=String(o.acVar||'')} setAC(localStorage.getItem('efmd_ac')); // erst die Auswahllisten des Flugzeugs, dann die gespeicherten Eingaben
+load(); if($('pwr').selectedIndex<0) $('pwr').value=DEFAULTS.pwr; all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/leaflet.min.js?v=2.12.0"></script>
-<script src="vfrkarte.js?v=2.12.0"></script>
-<script src="vendor/pdf-lib.min.js?v=2.12.0"></script>
-<script src="assets/lba-formular.js?v=2.12.0"></script>
-<script src="pdf-export.js?v=2.12.0"></script>
-<script src="assets/flugplaetze.js?v=2.12.0"></script>
-<script src="rueckflug.js?v=2.12.0"></script>
-<script src="assets/dfs-platzdaten.js?v=2.12.0"></script>
-<script src="platzdaten.js?v=2.12.0"></script>
-<script src="abschnitte.js?v=2.12.0"></script>
-<script src="ablauf.js?v=2.12.0"></script>
-<script src="abgleich.js?v=2.12.0"></script>
-<script src="vendor/firebase.min.js?v=2.12.0"></script>
-<script src="firebase/config.js?v=2.12.0"></script>
-<script src="konto.js?v=2.12.0"></script>
+<script src="vendor/leaflet.min.js?v=3.0.0"></script>
+<script src="vfrkarte.js?v=3.0.0"></script>
+<script src="vendor/pdf-lib.min.js?v=3.0.0"></script>
+<script src="assets/lba-formular.js?v=3.0.0"></script>
+<script src="pdf-export.js?v=3.0.0"></script>
+<script src="assets/flugplaetze.js?v=3.0.0"></script>
+<script src="rueckflug.js?v=3.0.0"></script>
+<script src="assets/dfs-platzdaten.js?v=3.0.0"></script>
+<script src="platzdaten.js?v=3.0.0"></script>
+<script src="abschnitte.js?v=3.0.0"></script>
+<script src="ablauf.js?v=3.0.0"></script>
+<script src="abgleich.js?v=3.0.0"></script>
+<script src="vendor/firebase.min.js?v=3.0.0"></script>
+<script src="firebase/config.js?v=3.0.0"></script>
+<script src="konto.js?v=3.0.0"></script>
 </body>
 </html>

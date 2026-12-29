@@ -1,5 +1,5 @@
 // Offline-Betrieb: Netz zuerst, sonst die zuletzt geladene Fassung
-const CACHE='efmd-v2.12.0', CORE=['./','index.html','rechenweg.js','hoehenwind.js','taf.js','pdf-export.js','rueckflug.js','platzdaten.js','abschnitte.js','ablauf.js','abgleich.js','vfrkarte.js','vendor/leaflet.min.js','vendor/leaflet.css','vendor/firebase.min.js','firebase/config.js','konto.js','assets/flugplaetze.js','assets/dfs-platzdaten.js','vendor/pdf-lib.min.js','assets/lba-formular.js'];
+const CACHE='efmd-v3.0.0', CORE=['./','index.html','flugzeuge.js','rechenweg.js','strecken.js','hoehenwind.js','taf.js','pdf-export.js','rueckflug.js','platzdaten.js','abschnitte.js','ablauf.js','abgleich.js','vfrkarte.js','vendor/leaflet.min.js','vendor/leaflet.css','vendor/firebase.min.js','firebase/config.js','konto.js','assets/flugplaetze.js','assets/dfs-platzdaten.js','vendor/pdf-lib.min.js','assets/lba-formular.js'];
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/';
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('efmd-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

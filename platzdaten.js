@@ -86,7 +86,7 @@ window.dfsAuto=(ic,role)=>{
 function choose(role,i){
   const ic=icao(role), d=dirs(ic)[i], o=ROLES[role]; if(!d) return;
   $(o.rwy).value=d.mg??''; $(o.len).value=d[o.k]??''; const hard=SURF[d.R.s]&&d.R.s!=='GRASS';
-  if(role==='dep') $('surfTO').value=hard?'hard':'grass'; else if(hard) $('brk').value='brk'; // unbekannter Belag: Gras ist die längere Strecke
+  if(role==='dep') $('surfTO').value=hard?'hard':'grass'; else if(hard) $('brk').value='brk'; else if(!istEF()) $('brk').value='nobrk'; // unbekannter Belag: Gras ist die längere Strecke
   BR.day[role]={...(BR.day[role]||{}),id:d.d,ap:ic}; if(window.retDone) retDone([o.rwy,o.len,role==='dep'&&'surfTO']); all();
 }
 /* Von Hand geänderte Richtung: die gemerkte Piste gilt dann nicht mehr */

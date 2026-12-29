@@ -5,6 +5,14 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [3.0.0] – 2026-12-29
+### Neu
+- Flugzeugauswahl oben links: Neben der D-EFMD gibt es D-EVSC, D-EEVJ, D-EQCB, D-MBZR, D-MNKP, D-KGTF und D-MODL, jeweils mit eigenen Massen, Schwerpunktgrenzen, Tanks, Strecken, Reiseleistung, Limits, Handbuch-Tabellen und Quellen. Das PDF verwendet die Daten des gewählten Flugzeugs.
+- Beim Wechsel bleiben Route und Wetter erhalten. Tanks und Beladung trägst du neu ein, und Kraftstoff, Beladung sowie Start & Landung sind neu zu prüfen. Jeder Plan merkt sich Flugzeug und Datenstand; bisherige Pläne gehören zur D-EFMD.
+- Die neuen Flugzeuge sind als „ungeprüft“ gekennzeichnet, auch im PDF. Fehlt ein Wert in den Unterlagen, steht dort „keine Daten“. Offene Punkte stehen unter „Quellen & Annahmen“.
+- Neue Flugzeuge rechnen Start und Landung mit der nächsthöheren Tabellenzeile und den Korrekturen aus ihrem Handbuch. Die Berechnung der D-EFMD ist unverändert.
+- Technik: Profile in `flugzeuge.js`, Strecken und Tabellen der neuen Flugzeuge in `strecken.js`. Pläne anderer Flugzeuge haben den Typ „Flugplanung“, Format 2; ältere Versionen öffnen sie nicht.
+
 ## [2.12.0] – 2026-12-29
 ### Neu
 - Route: VFR-Karte von open flightmaps mit der geplanten Strecke (`vfrkarte.js`, Leaflet 1.9.4 in `vendor/`). Kacheln kommen online von nwy-tiles-api.prod.newaydata.com, dem Server, den auch openflightmaps.org nutzt. Angezeigt wird der heute gültige AIRAC-Zyklus, mit Hinweis, wenn am Flugtag ein anderer gilt

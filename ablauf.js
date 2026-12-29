@@ -23,7 +23,7 @@ const plain=h=>{const d=document.createElement('div'); d.innerHTML=h; return d.t
 /* ---------- Prüfstand ---------- */
 let done={}; try{done=JSON.parse(localStorage.getItem('efmd_done')||'{}')||{}}catch(e){}
 const store=()=>localStorage.setItem('efmd_done',JSON.stringify(done));
-window.flowReset=()=>{done={}; store()};
+window.flowReset=(nur,alt)=>{if(nur) nur.forEach(s=>delete done[s]); else{done={}; if(alt) try{done=JSON.parse(alt)||{}}catch(e){}} store()};
 function sig(s){
   const N=navlog(), x=[];
   if(s==='route') x.push(ROUTE&&[ROUTE.wps,ROUTE.plog,ROUTE.ret&&ROUTE.ret.alt],BR.rem);
@@ -33,6 +33,7 @@ function sig(s){
   if(s==='wb') x.push(f(WB.tom,1),f(WB.lm,1),f(WB.tcg,3),f(WB.lcg,3));
   if(s==='tl') x.push(f(WB.tom,1),f(WB.lm,1),adData(N).map(a=>[a.key,BR.ad[a.key]]),BR.day);
   if(s==='tl') x.push('Spalte',$('mTO').value,$('mLD').value);
+  if(!istEF()) x.push(AC.id,AC.stand,s==='wb'||s==='fuel'||s==='tl'?[val('bag2'),val('acVar')]:0); // D-EFMD ohne Zusatz, damit alte Haken gültig bleiben
   return hash(JSON.stringify([FIELDS[s].map(val),x]));
 }
 const metMissing=()=>[['','Abflug'],['d','Ziel']].filter(([p])=>!$(p+'metA').value&&WX.slice(0,4).every(i=>$(p+i).value===DEFAULTS[p+i])).map(x=>x[1]);
@@ -62,9 +63,9 @@ function state(s){
   if(s==='fuel'){S.bad=bads(FUEL.msgs); S.bad.push(...bads(WB.msgs).filter(t=>/tank|Tanks|Verbrauch/i.test(t)));
     S.hint=(FUEL.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]); S.sum=`${f(FUEL.onboard,1)} L an Bord · ${f(FUEL.minReq,1)} L nötig`; S.ok=`Kraftstoff reicht, ${f(FUEL.extra,1)} L mehr als nötig`}
   if(s==='wb'){S.bad=bads(WB.msgs).filter(t=>!/tank|Tanks|Verbrauch/i.test(t)); S.hint=(WB.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]);
-    S.sum=`${f(WB.tom,1)} kg beim Start · Schwerpunkt ${f(WB.tcg,3)} m`; S.ok='Masse und Schwerpunkt im Bereich'}
+    S.sum=`${f(WB.tom,1)} kg beim Start · Schwerpunkt ${isFinite(WB.tcg)?`${cgv(WB.tcg)} ${cgu()}`:'keine Daten'}`; S.ok='Masse und Schwerpunkt im Bereich'}
   if(s==='tl'){S.bad=bads(TLX.msgs); [['elev','Abflug'],['delev','Ziel']].forEach(([i,n])=>{if(!$(i).value.trim()) S.miss.push(`Platzhöhe ${n} fehlt`)}); S.hint=(TLX.msgs||[]).filter(m=>m[0]==='warn').map(m=>m[1]);
-    S.sum=`Start ${f(TLX.to.exact[1])} von ${f(num('avail'))} m · Landung ${f(TLX.ld.exact[1])} von ${f(num('dlda'))} m`; S.ok='Beide Bahnen lang genug'}
+    S.sum=`Start ${TLX.to.kd?'keine Daten':f(TLX.to.exact[1])} von ${f(num('avail'))} m · Landung ${TLX.ld.kd?'keine Daten':f(TLX.ld.exact[1])} von ${f(num('dlda'))} m`; S.ok='Beide Bahnen lang genug'}
   const o=ROUTE&&ROUTE.ret?ROUTE.ret.open.filter(i=>(RETOPEN[s]||[]).includes(i)):[]; if(o.length) S.hint.unshift(`Noch vom Hinflug: ${o.map(i=>RETNAME[i]).join(', ')}`);
   S.bad=S.bad.map(plain); const stop=S.bad.length>0; S.bad.push(...S.miss); S.hint=S.hint.map(plain);
   S.done=!S.bad.length&&done[s]===sig(s); S.cls=S.done?'ok':stop?'bad':'';
@@ -98,8 +99,8 @@ window.drawFlow=()=>{
   if(PAGES.some(x=>x[0]===p)) last=p;
   const ap=s=>icaoOf(s)||shortAp(s);
   const home=p==='home'; $('homeBtn').toggleAttribute('aria-current',home);
-  set('hdRoute',home?'D-EFMD':N?`${esc(ap(N.dep))} → ${esc(ap(N.dst))}`:'Neuer Flug');
-  set('hdSub',home?'Robin DR 400/180':etd!=null?`${new Date(etd).toISOString().slice(0,10).split('-').reverse().join('.')} · ${hhmm(etd)} Z`:'D-EFMD');
+  set('hdRoute',home?'Flugplanung':N?`${esc(ap(N.dep))} → ${esc(ap(N.dst))}`:'Neuer Flug');
+  set('hdSub',home?AC.typ:etd!=null?`${new Date(etd).toISOString().slice(0,10).split('-').reverse().join('.')} · ${hhmm(etd)} Z`:'');
   // Startseite: angefangene Planung beim ersten offenen Schritt fortsetzen
   const nx=PAGES[ST.findIndex(s=>!s.done)]||PAGES[5], run=!!N||!!openPlan()||unsaved(), nP=plans().length;
   $('homeNow').className=run?'run':'';
@@ -129,16 +130,16 @@ window.drawFlow=()=>{
   // 3 Kraftstoff
   const U=FUEL, L=v=>f(v,1)+' L';
   set('fuelTop',big('An Bord',f(U.onboard,U.onboard%1?1:0),'L')+big('Mindestens nötig',f(U.minReq,1),'L',1)+big('Höchstflugdauer',hm2(U.endur*60),'h',1));
-  set('fuelLine',U.extra>=0?`<span class="t-ok">Reicht, ${L(U.extra)} über dem Minimum</span>`:`<span class="t-bad">Es fehlen ${L(-U.extra)}</span>`);
+  set('fuelLine',!isFinite(U.extra)?'<span class="t-bad">Bedarf: keine Daten</span>':U.extra>=0?`<span class="t-ok">Reicht, ${L(U.extra)} über dem Minimum</span>`:`<span class="t-bad">Es fehlen ${L(-U.extra)}</span>`);
   $('fuelBar').style.background=U.extra>=0?'var(--green)':'var(--red)';
   set('needList',r(`Strecke ${isFinite(U.tMin)?hm2(U.tMin)+' h':''}`,'',L(U.trip))+r('Rollen, Steigflug, An- und Abflug','',L(U.taxi+U.clb+U.ap))+r(`Unvorhergesehenes ${f(num('cont'))} %`,'',L(U.cont))+(U.altF>0?r(`Ausweichplatz ${f(num('altDist'))} NM`,'',L(U.altF)):'')+r(`Endreserve ${f(num('resMin'))} min`,'',L(U.res))+r('<b>Mindestens nötig</b>','',`<b>${L(U.minReq)}</b>`,'x'));
-  const C=CRUISE[$('pwr').value]; set('tasNote',`TAS ${f(kt(interp1(C.alts,C.tas,num('calt'))))} kt in ${f(num('calt'))} ft`);
+  set('tasNote',`TAS ${f(kt(crz(num('calt')).tas))} kt in ${f(num('calt'))} ft`);
   set('sumDist',`${f(num('dist'))} NM${coupled?' aus Schritt 1':''}`); set('sumBurn',L(num('burn'))); set('sumAdd',`${f(U.taxi,U.taxi%1?1:0)} + ${f(U.clb,U.clb%1?1:0)} + ${f(U.ap,U.ap%1?1:0)} L`); quiet('fuelMsgs');
   // 4 Beladung
   set('wbFuel',f(WB.totL*WB.rho,1)); set('wbFuelNote',`${f(WB.totL,WB.totL%1?1:0)} L aus Schritt 3`);
-  const inN=(m,c)=>c>=fwdN(m)-1e-9&&c<=AC.aftLim+1e-9, res=(l,s,v,ok)=>r(l,s,`<b>${v}</b>`,ok?'t-ok':'t-bad');
-  set('wbRes',res('Startmasse','höchstens 1100 kg',f(WB.tom,1)+' kg',WB.tom<=AC.mtom)+res('Landemasse','höchstens 1045 kg',f(WB.lm,1)+' kg',WB.lm<=AC.mlm)
-    +res('Schwerpunkt Start',`erlaubt ${f(fwdN(WB.tom),3)} bis 0,564 m`,f(WB.tcg,3)+' m',inN(WB.tom,WB.tcg))+res('Schwerpunkt Landung',`erlaubt ${f(fwdN(WB.lm),3)} bis 0,564 m`,f(WB.lcg,3)+' m',inN(WB.lm,WB.lcg))); quiet('wbMsgs');
+  const inN=(m,c)=>c>=fwdN(m)-1e-9&&c<=AC.aftLim+1e-9, MT=f(AC.mtom,AC.mtom%1?1:0).replace('.',''), ML=f(AC.mlm,AC.mlm%1?1:0).replace('.',''), sp=(m,c)=>[`erlaubt ${cgv(fwdN(m))} bis ${cgv(AC.aftLim)} ${cgu()}`,isFinite(c)?`${cgv(c)} ${cgu()}`:'keine Daten',inN(m,c)], res=(l,s,v,ok)=>r(l,s,`<b>${v}</b>`,ok?'t-ok':'t-bad');
+  set('wbRes',res('Startmasse','höchstens '+MT+' kg',f(WB.tom,1)+' kg',WB.tom<=AC.mtom)+res('Landemasse','höchstens '+ML+' kg',f(WB.lm,1)+' kg',WB.lm<=AC.mlm)
+    +res('Schwerpunkt Start',...sp(WB.tom,WB.tcg))+res('Schwerpunkt Landung',...sp(WB.lm,WB.lcg))); quiet('wbMsgs');
   // 5 Start & Landung
   const ad=adData(N); $('depName').textContent=N?'in '+ap(N.dep):''; $('dstName').textContent=N?'in '+ap(N.dst):'';
   ['','d'].forEach((k,n)=>{const A=k?TLX.Z:TLX.D, rw=String(ad[n].v.rwy||'').match(/\b\d{3}\b/g)||[];
@@ -182,8 +183,7 @@ $('stepNext').onclick=()=>{const k=STEPS.findIndex(x=>x[0]===page()); if(k<0) re
 $('swapFiles').onclick=()=>$('files').click();
 $('legAll').onclick=()=>{$('legAll').textContent=$('legTab').classList.toggle('full')?'Weniger Spalten':'Alle Spalten'};
 $('finSave').onclick=()=>{savePlan(false); if(PLMSG.some(m=>m[0]==='bad')) go('plans')};
-/* Neuer Flug: alles leeren außer Flugzeugwerten und Zuschlägen */
-const KEEP=['rho','auxOn','sf','taxi','climbAdd','apL','cont','resMin','pwr','burnFrom'];
+/* Neuer Flug: alles leeren außer Flugzeug, Flugzeugwerten und Zuschlägen (KEEP in index.html) */
 window.newFlight=()=>{setCols(); IDS.forEach(i=>{if(KEEP.includes(i)) return; const e=$(i); if(e.type==='checkbox') e.checked=DEFAULTS[i]; else e.value=DEFAULTS[i]});
   ROUTE=null; IMPLOG=[]; BRMSG=[]; PLMSG=[]; BR={rem:{},day:{},ad:BR.ad}; localStorage.removeItem('efmd_route'); setCur(null); flowReset(); all()};
 $('newFlight').onclick=()=>{if(unsaved()&&!confirm('Die aktuelle Planung hat ungespeicherte Änderungen. Trotzdem einen neuen Flug beginnen?')) return; newFlight(); go('route')};

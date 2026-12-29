@@ -10,11 +10,11 @@ const colName=(T,m)=>`${m} kg${m===T.mid?' (Mittelwert)':''}`;
 /* ---------- Auswahl der Massenspalte ----------
    COL enthält nur eine eigene Wahl; ohne sie gilt die nächstgelegene Spalte. Sie gehört zum Plan (inputs.mTO, inputs.mLD). */
 const COL_KEY='efmd_spalte', COLS={mTO:()=>TO,mLD:()=>LD}; let COL={};
-function setCols(o){COL={}; for(const k in COLS) if(o&&COLS[k]().cols.includes(+o[k])) COL[k]=+o[k]; localStorage.setItem(COL_KEY,JSON.stringify(COL))}
+function setCols(o){COL={}; for(const k in COLS) if(o&&o[k]!=null&&COLS[k]().cols.includes(+o[k])) COL[k]=+o[k]; localStorage.setItem(COL_KEY,JSON.stringify(COL))}
 function initCols(){
-  addMid(TO); addMid(LD); try{setCols(JSON.parse(localStorage.getItem(COL_KEY)||'{}'))}catch(e){setCols()}
-  for(const k in COLS){$(k).innerHTML=COLS[k]().cols.map(m=>`<option value="${m}">${colName(COLS[k](),m)}</option>`).join('');
-    $(k).addEventListener('change',()=>{setCols({...COL,[k]:+$(k).value===+$(k).dataset.auto?null:$(k).value}); all()})}
+  addMid(TO_EF); addMid(LD_EF); const ac=FZG[localStorage.getItem('efmd_ac')]; if(ac&&ac.id!=='D-EFMD'){TO=ac.to; LD=ac.ld} // Spalten des zuletzt gewählten Flugzeugs
+  try{setCols(JSON.parse(localStorage.getItem(COL_KEY)||'{}'))}catch(e){setCols()}
+  for(const k in COLS) $(k).addEventListener('change',()=>{setCols({...COL,[k]:+$(k).value===+$(k).dataset.auto?null:$(k).value}); all()}); // die Einträge füllt setAC()
 }
 function pickCol(k,mass){
   const T=COLS[k](), auto=T.cols[nearest(T.cols,mass)], m=COL[k]||auto; $(k).dataset.auto=auto; $(k).value=m;
