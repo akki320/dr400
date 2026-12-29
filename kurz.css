@@ -1,0 +1,8 @@
+/* Kurzversion: nur die Seite Route; alles übrige der Vollversion bleibt unsichtbar */
+section.page:not(#p-route),#homeBtn,header [data-go="plans"],#lookBtn,#lookMenu,#nav,#loadRow,#clearRoute,#retRoute{display:none!important}
+#p-route .g2>div:has(>#vfrCard),#p-route .g2>div:has(>.hrow>#mapSwitch),#routeStats .stat:nth-child(4),#legTab :is(th,td):nth-child(13){display:none!important}
+#p-route .kpi{grid-template-columns:repeat(3,1fr)}#p-route.has #impBox{order:0}#p-route.has>#kInfo{order:10;margin-top:16px}
+#p-route #impBox{margin-bottom:16px}
+#kLead{margin:-8px 0 18px;max-width:46em}#kSafe,#bSS{width:96px}#wahlBox h3{margin-left:16px}#wahlBox .list{box-shadow:none;border-radius:0;background:none}
+#navTab :is(th,td):nth-child(n+2):nth-child(-n+12){display:none}#navTab{width:100%}#navTab input{width:100%!important;min-width:160px}
+@media (max-width:760px){#rTas{max-width:170px}#kForm input.w{flex:0 1 58%;min-width:0}#p-route .kpi .stat{padding:0 12px;border-left:0}#p-route .kpi .v{font-size:24px}#p-route .kpi .stat+.stat{border-left:.5px solid var(--sep)}}

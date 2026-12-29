@@ -26,6 +26,8 @@ Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öf
 
 Konto: Nach der Anmeldung (Firebase, E-Mail und Passwort) werden gespeicherte Pläne mit dem eigenen Konto abgeglichen. Einrichtung: Web-Konfiguration in `firebase/config.js`, Zugriffsregeln aus `firebase/firestore.rules` mit eigener Nutzer-UID in der Firebase-Konsole eintragen. Steht dort `null`, ist die Anmeldung ausgeblendet. `vendor/firebase.min.js` baut `sh tools/build-firebase.sh`.
 
+Kurzversion: `kurz.html` ist eine einzelne Datei nur mit SkyDemon-Import, Wind und Seite 1 des Flugdurchführungsplans. Nicht von Hand ändern, sondern nach jeder Änderung am Dashboard mit `python3 tools/build-kurz.py` neu bauen (Quellen: `index.html`, `kurz.js`, `kurz.css`).
+
 Öffnen: `index.html` im Browser. Die Nebendateien (`vfrkarte.js`, `flugzeuge.js`, `rechenweg.js`, `strecken.js`, `hoehenwind.js`, `taf.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**

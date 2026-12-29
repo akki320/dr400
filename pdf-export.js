@@ -34,7 +34,7 @@ function formFields(B){
   const t2=t=>t?[pad(t.getUTCHours()),pad(t.getUTCMinutes())]:['','']; const eta=etd&&N?new Date(B.etd+N.totMin*60000):null, ss=B.ss?B.ss.split(':'):['',''];
   const [e1,e2]=t2(etd),[a1,a2]=t2(eta);
   [[1083,1113,246,266,e1],[1121,1153,246,266,e2],[1083,1113,276,296,a1],[1121,1153,276,296,a2],[1180,1212,246,266,''],[1220,1252,246,266,''],[1180,1212,276,296,''],[1220,1252,276,296,''],[1121,1153,305,325,ss[0]],[1159,1191,305,325,ss[1]]].forEach(v=>add(v[0],v[1],v[2],v[3],v[4],false,1));
-  const safe=FUEL.endur*60>30?hm(FUEL.endur*60-30).split(':'):['0','00'];
+  const safe=window.KURZ?KURZ.safe():FUEL.endur*60>30?hm(FUEL.endur*60-30).split(':'):['0','00'];
   add(995,1030,344,368,safe[0],true,1); add(1037,1070,344,368,safe[1],true,1);
   for(let i=0;i<12;i++){C(975,1023,454+30*i,484+30*i,'');C(1027,1066,454+30*i,484+30*i,'')} // ETO/ATO
   const f3=n=>pad3(n), dist=x=>x<9.95?de(x):th(x);
@@ -56,6 +56,7 @@ function formFields(B){
   C(975,1023,824,854,'');
   for(let i=0;i<12;i++) add(1074,1255,442+30*i,468+30*i,N&&N.secs[i]?N.secs[i].rem:'');
   add(1074,1255,826,852,N&&N.alt?N.alt.rem:'');
+  if(window.KURZ) return F; // Kurzversion (kurz.html): nur Seite 1
   // ---------- Seite 2 ----------
   pg=1;
   for(let i=0;i<6;i++) add(28,1254,92+22*i,112+22*i,B.notam[i]);
@@ -113,7 +114,8 @@ window.exportPDF=async function(){
 };
 async function buildPDF(){
   const {PDFDocument,StandardFonts,rgb,TextAlignment,PDFName}=PDFLib;
-  const doc=await PDFDocument.load(b64(LBA_FORM_B64));
+  let doc=await PDFDocument.load(b64(LBA_FORM_B64)); const kurz=!!window.KURZ;
+  if(kurz){const src=doc; doc=await PDFDocument.create(); doc.addPage((await doc.copyPages(src,[0]))[0])}
   const R=await doc.embedFont(StandardFonts.Helvetica), BO=await doc.embedFont(StandardFonts.HelveticaBold), clean=cleaner(R), cleanT=cleaner(R,true);
   const form=doc.getForm(), pages=doc.getPages(), BLUE=rgb(.05,.15,.55), RED=rgb(.8,.08,.08), INK=rgb(.11,.11,.12), GREY=rgb(.43,.43,.45), LINE=rgb(.82,.82,.85);
   // Schriften im Formular hinterlegen, damit Acrobat und Vorschau beim Bearbeiten dieselbe Schrift nehmen
@@ -132,7 +134,7 @@ async function buildPDF(){
   const strip=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'), bad=[...(AC.neu?['Flugzeugdaten ungeprüft']:[]),...badList().map(strip)];
   if(B.N&&B.N.secs.length>12) bad.push(`Navlog unvollständig: ${B.N.secs.length} Abschnitte, das Formular fasst 12.`);
   const wrap=(s,font,size,w)=>{const o=[]; let l=''; cleanT(s).split(' ').forEach(x=>{const n=l?l+' '+x:x; if(font.widthOfTextAtSize(n,size)>w&&l){o.push(l);l=x} else l=n}); if(l) o.push(l); return o};
-  if(bad.length){ [[0,20,566,800],[1,18,581,515]].forEach(([p,x,y,w])=>{const all=wrap('WARNUNG: '+bad.join(' · '),BO,7,w), cap=p?2:3, ls=all.slice(0,cap); if(all.length>cap) ls[cap-1]=ls[cap-1].slice(0,p?88:165).replace(/\s+\S*$/,'')+' ... (alle auf Seite 4)'; ls.forEach((l,i)=>T(pages[p],x,y+i*8.5,l,{size:7,font:BO,color:RED}))}) }
+  if(bad.length){ [[0,20,566,800],[1,18,581,515]].slice(0,kurz?1:2).forEach(([p,x,y,w])=>{const all=wrap('WARNUNG: '+bad.join(' · '),BO,7,w), cap=p?2:3, ls=all.slice(0,cap); if(all.length>cap) ls[cap-1]=ls[cap-1].slice(0,p?88:165).replace(/\s+\S*$/,'')+(kurz?' ...':' ... (alle auf Seite 4)'); ls.forEach((l,i)=>T(pages[p],x,y+i*8.5,l,{size:7,font:BO,color:RED}))}) }
 
   const id=flightId(), date=B.etd!=null?id.date.split('-').reverse().join('.'):'', flug=B.N?`${B.N.dep} – ${B.N.dst}`:'', tail=[flug,date].filter(Boolean).join(', ');
   const hline=(p,x,y,w,c=LINE,t=.6)=>p.drawLine({start:{x,y:PH-y},end:{x:x+w,y:PH-y},thickness:t,color:c});
@@ -141,6 +143,7 @@ async function buildPDF(){
       let cx=x; c.forEach((s,k)=>{const o={size:hd?size-1:size,font:fo,color:hd?GREY:r.red?RED:INK}; if(k===0||(r.left&&k===r.left)) T(p,cx+3,y+1.5+lh/2-2,s,o); else T(p,cx+ws[k]-3,y+1.5+lh/2-2,s,{...o,right:true}); cx+=ws[k]});
       y+=lh; hline(p,x,y-4,ws.reduce((a,b)=>a+b,0))}); return y};
 
+  if(!kurz){
   // ---------- Seite 3: Schwerpunkt im Layout des Dashboards ----------
   const p3=doc.addPage([PW,PH]); T(p3,40,42,`Schwerpunktberechnung ${AC.id}${tail?' – '+tail:''}`,{size:13,font:BO});
   const img=await doc.embedPng(await chartPng()); p3.drawImage(img,{x:34,y:PH-62-326,width:480,height:480*380/560});
@@ -173,6 +176,7 @@ async function buildPDF(){
   let y3=Math.max(y1,y2)+16; T(p4,40,y3,'Druckhöhe = Platzhöhe + (1013 - QNH) × 27 ft. '+(!istEF()?'Strecken: nächsthöhere Tabellenzeile für Druckhöhe und Temperatur, Korrekturen nur aus dem Handbuch dieses Flugzeugs.':'Strecken sind Näherungswerte: Höhe linear interpoliert, Temperatur mit Prozentwerten je °C wärmer, nächstniedrigere Windstufe. Ø = Mittelwert der beiden Handbuchspalten.'),{size:7.5,color:GREY}); y3+=16;
   if(bad.length) bad.forEach(b=>wrap('WARNUNG: '+b,BO,8.5,760).forEach(l=>{T(p4,40,y3,l,{size:8.5,font:BO,color:RED});y3+=11.5}));
   T(p4,40,574,`Erstellt mit Dashboard ${istEF()?'D-EFMD ':''}v${VERSIONS[0].v}. Maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.`,{size:7.5,color:GREY});
+  }
 
   doc.setTitle(`Flugdurchführungsplan ${AC.id} ${tail}`); doc.setCreator('Dashboard Flugplanung'); doc.setAuthor('');
   const bytes=await doc.save({updateFieldAppearances:false});

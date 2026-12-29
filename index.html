@@ -650,11 +650,11 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="flugzeuge.js?v=3.0.0"></script>
-<script src="rechenweg.js?v=3.0.0"></script>
-<script src="strecken.js?v=3.0.0"></script>
-<script src="hoehenwind.js?v=3.0.0"></script>
-<script src="taf.js?v=3.0.0"></script>
+<script src="flugzeuge.js?v=3.1.0"></script>
+<script src="rechenweg.js?v=3.1.0"></script>
+<script src="strecken.js?v=3.1.0"></script>
+<script src="hoehenwind.js?v=3.1.0"></script>
+<script src="taf.js?v=3.1.0"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 /* Das gewählte Flugzeug: AC (Profil aus flugzeuge.js), TO, LD, CRUISE. Umschalten mit setAC(). Die Tabellen hier gehören zur D-EFMD. */
@@ -1778,6 +1778,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'3.1.0',d:'29.12.2026',items:['Neue Kurzversion für erfahrene Flieger (kurz.html): SkyDemon-Import, Höhenwind und Navigationsplan auf einer Seite, als PDF nur Seite 1 des Flugdurchführungsplans. Kraftstoff, Beladung, Start- und Landestrecke, Wetter und NOTAM entfallen dort. Dieses Dashboard ist unverändert.']},
   {v:'3.0.0',d:'29.12.2026',items:['Flugzeugauswahl oben links: Neben der D-EFMD gibt es D-EVSC, D-EEVJ, D-EQCB, D-MBZR, D-MNKP, D-KGTF und D-MODL, jeweils mit eigenen Massen, Schwerpunktgrenzen, Tanks, Strecken, Reiseleistung, Limits, Handbuch-Tabellen und Quellen. Das PDF verwendet die Daten des gewählten Flugzeugs.','Beim Wechsel bleiben Route und Wetter erhalten. Tanks und Beladung trägst du neu ein, und Kraftstoff, Beladung sowie Start & Landung sind neu zu prüfen. Jeder Plan merkt sich Flugzeug und Datenstand; bisherige Pläne gehören zur D-EFMD.','Fehlt ein Wert in den Unterlagen eines Flugzeugs, steht dort „keine Daten“. Unstimmigkeiten in den Unterlagen stehen unter „Quellen & Annahmen“.','Neue Flugzeuge rechnen Start und Landung mit der nächsthöheren Tabellenzeile und den Korrekturen aus ihrem Handbuch. Die Berechnung der D-EFMD ist unverändert.']},
   {v:'2.12.0',d:'29.12.2026',items:['Route: Unter „Karte“ liegt die geplante Strecke auf der VFR-Karte von open flightmaps, zoombar und auf Knopfdruck bildschirmfüllend. Die Karte braucht Internet; ohne Netz und im Ausdruck bleibt die Skizze. Sie ist eine Ergänzung und ersetzt nicht die amtliche ICAO-Karte.']},
   {v:'2.11.0',d:'29.12.2026',items:['Die Temperaturkorrektur rechnet mit Prozentwerten: je °C wärmer als die Tabellentemperatur beim Start 0,7 % auf die Rollstrecke und 0,6 % auf die Strecke über 15 m, bei der Landung 0,4 % und 0,3 %. Ist es kälter, bleibt die Strecke unverändert.']},
@@ -1882,20 +1883,20 @@ localStorage.removeItem('efmd_exam'); initCols();
 load(); if($('pwr').selectedIndex<0) $('pwr').value=DEFAULTS.pwr; all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/leaflet.min.js?v=3.0.0"></script>
-<script src="vfrkarte.js?v=3.0.0"></script>
-<script src="vendor/pdf-lib.min.js?v=3.0.0"></script>
-<script src="assets/lba-formular.js?v=3.0.0"></script>
-<script src="pdf-export.js?v=3.0.0"></script>
-<script src="assets/flugplaetze.js?v=3.0.0"></script>
-<script src="rueckflug.js?v=3.0.0"></script>
-<script src="assets/dfs-platzdaten.js?v=3.0.0"></script>
-<script src="platzdaten.js?v=3.0.0"></script>
-<script src="abschnitte.js?v=3.0.0"></script>
-<script src="ablauf.js?v=3.0.0"></script>
-<script src="abgleich.js?v=3.0.0"></script>
-<script src="vendor/firebase.min.js?v=3.0.0"></script>
-<script src="firebase/config.js?v=3.0.0"></script>
-<script src="konto.js?v=3.0.0"></script>
+<script src="vendor/leaflet.min.js?v=3.1.0"></script>
+<script src="vfrkarte.js?v=3.1.0"></script>
+<script src="vendor/pdf-lib.min.js?v=3.1.0"></script>
+<script src="assets/lba-formular.js?v=3.1.0"></script>
+<script src="pdf-export.js?v=3.1.0"></script>
+<script src="assets/flugplaetze.js?v=3.1.0"></script>
+<script src="rueckflug.js?v=3.1.0"></script>
+<script src="assets/dfs-platzdaten.js?v=3.1.0"></script>
+<script src="platzdaten.js?v=3.1.0"></script>
+<script src="abschnitte.js?v=3.1.0"></script>
+<script src="ablauf.js?v=3.1.0"></script>
+<script src="abgleich.js?v=3.1.0"></script>
+<script src="vendor/firebase.min.js?v=3.1.0"></script>
+<script src="firebase/config.js?v=3.1.0"></script>
+<script src="konto.js?v=3.1.0"></script>
 </body>
 </html>

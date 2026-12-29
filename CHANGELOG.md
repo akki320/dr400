@@ -5,6 +5,11 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [3.1.0] – 2026-12-29
+### Neu
+- Kurzversion für erfahrene Flieger (`kurz.html`): Import aus SkyDemon, Höhenwind (von Hand, PLOG, DWD-Bericht), Navigationsplan mit Bearbeitung, PDF nur mit Seite 1. Die sichere Flugzeit wird von Hand eingetragen oder bleibt leer. Eigener Browserspeicher, die Planung der Vollversion bleibt unberührt
+- Technik: `kurz.js` und `kurz.css`, gebaut mit `tools/build-kurz.py` aus `index.html`; `pdf-export.js` erzeugt mit `window.KURZ` nur Seite 1. Die Vollversion rechnet unverändert
+
 ## [3.0.0] – 2026-12-29
 ### Neu
 - Flugzeugauswahl oben links: Neben der D-EFMD gibt es D-EVSC, D-EEVJ, D-EQCB, D-MBZR, D-MNKP, D-KGTF und D-MODL, jeweils mit eigenen Massen, Schwerpunktgrenzen, Tanks, Strecken, Reiseleistung, Limits, Handbuch-Tabellen und Quellen. Das PDF verwendet die Daten des gewählten Flugzeugs.
