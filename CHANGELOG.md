@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## [2.11.0] – 2026-12-29
+### Geändert
+- Temperaturkorrektur mit Prozentwerten statt Metern je °C: je °C wärmer als die Tabellentemperatur Start +0,7 % Rollstrecke und +0,6 % über 15 m, Landung +0,4 % und +0,3 %, auf die Strecke nach der Höhenkorrektur. Bei Kälte kein Abzug. Die Werte sind überschlägig aus allen Spalten der Tabellen 5.2 und 5.5 abgeleitet; bis ISA +20 °C sind sie bis 4000 ft höchstens 1 %, bis 8000 ft höchstens 3 % zu kurz
+
 ## [2.10.1] – 2026-12-28
 ### Geändert
 - Druckhöhe wird mit der Überschlagsformel gerechnet: Platzhöhe + (1013 − QNH) × 27 ft, auch für Dichtehöhe und PDF. Abweichung zur genauen Formel höchstens etwa 30 ft zwischen 980 und 1040 hPa

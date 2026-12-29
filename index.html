@@ -606,7 +606,7 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
         <div class="msg info"><div><b>Kraftstoffdichte 0,75 kg/L</b> ist eine Annahme zur sicheren Seite (AVGAS 100LL liegt meist um 0,72 kg/L), das FHB nennt keine Dichte (das Beispiel in 4.1a rechnet direkt in kg).</div></div>
         <div class="msg info"><div><b>Nicht ausfliegbarer Kraftstoff</b> ist im FHB nicht angegeben, ebenso wenig, ob er in der Leermasse enthalten ist.</div></div>
         <div class="msg info"><div><b>Rückenwind, Bahnneigung, nasse Bahn:</b> Das FHB enthält dafür keine Korrekturen. Das Dashboard rechnet Rückenwind nicht ein und warnt nur.</div></div>
-        <div class="msg info"><div><b>Start- und Landestrecke sind Näherungswerte.</b> Zur Wahl stehen die beiden Massenspalten des Handbuchs und ihr Mittelwert (Start 1000 kg, Landung 945 kg), der nicht im Handbuch steht. Höhe und Temperatur sind linear zwischen den Tabellenzeilen interpoliert, beim Gegenwind gilt die nächstniedrigere Stufe. Zur Kontrolle interpoliert das Dashboard auch Masse und Wind und warnt, wenn die Näherung mehr als 10 % zu kurz ist oder die Bahn nur nach der Näherung reicht.</div></div>
+        <div class="msg info"><div><b>Start- und Landestrecke sind Näherungswerte.</b> Zur Wahl stehen die beiden Massenspalten des Handbuchs und ihr Mittelwert (Start 1000 kg, Landung 945 kg), der nicht im Handbuch steht. Die Höhe ist linear zwischen den Tabellenzeilen interpoliert. Je °C wärmer als die Tabellentemperatur kommen beim Start 0,7 % (Rollstrecke) und 0,6 % (über 15 m) dazu, bei der Landung 0,4 % und 0,3 %; bei Kälte gibt es keinen Abzug. Diese Prozentwerte sind überschlägig aus den Tabellen abgeleitet. Beim Gegenwind gilt die nächstniedrigere Stufe. Zur Kontrolle interpoliert das Dashboard auch Masse, Temperatur und Wind und warnt, wenn die Näherung mehr als 10 % zu kurz ist oder die Bahn nur nach der Näherung reicht.</div></div>
         <div class="msg info"><div><b>SkyDemon-Import.</b> Route und PLOG stammen aus SkyDemon und werden nur ausgelesen. Kurse rechnet das Dashboard selbst (Großkreis-Anfangskurs), die Missweisung wird aus dem PLOG abgeleitet oder ist von Hand einzutragen. Der PDF-Import lädt pdf.js aus dem Internet (cdnjs).</div></div>
         <div class="msg info"><div><b>Stand des Handbuchs.</b> Die Seiten stammen aus 1972–1977. Für die Flugdurchführung gilt das aktuell gültige, an Bord mitgeführte Flughandbuch.</div></div>
       </div>
@@ -631,9 +631,9 @@ section.page.on{display:block}#p-route.on{display:flex;flex-direction:column}#p-
 </div>
 <div class="foot noprint" id="foot"><div class="wrap"><button class="btn sec" type="button" id="stepBack"></button><span class="m" id="stepMsg" role="status"></span><button class="btn" type="button" id="stepNext"></button></div></div>
 
-<script src="rechenweg.js?v=2.10.1"></script>
-<script src="hoehenwind.js?v=2.10.1"></script>
-<script src="taf.js?v=2.10.1"></script>
+<script src="rechenweg.js?v=2.11.0"></script>
+<script src="hoehenwind.js?v=2.11.0"></script>
+<script src="taf.js?v=2.11.0"></script>
 <script>
 /* ======================= DATEN (mit Quellen) ======================= */
 const AC = {
@@ -834,7 +834,7 @@ function apt(pre){
 function aptChecks(A,lbl,msgs){
   if(A.pa>8000||A.pa<-500) msgs.push(['warn',`${lbl}: Druckhöhe ${f(A.pa)} ft außerhalb der Tabellen (0–8000 ft). ${A.pa<0?'Gerechnet mit der Zeile 0 ft':'Hochgerechnet'}, nicht durch das FHB gedeckt.`]);
   const tlo=isaT(Math.max(0,Math.min(8000,A.pa)))-20;
-  if(A.oat<tlo-0.5||A.oat>tlo+40.5) msgs.push(['warn',`${lbl}: Temperatur außerhalb ISA ±20 °C der Tabellen. Hochgerechnet, nicht durch das FHB gedeckt.`]);
+  if(A.oat<tlo-0.5||A.oat>tlo+40.5) msgs.push(['warn',`${lbl}: Temperatur außerhalb ISA ±20 °C der Tabellen. ${A.oat<tlo?'Gerechnet ohne Abzug für Kälte':'Hochgerechnet'}, nicht durch das FHB gedeckt.`]);
   if(A.hw<-0.5) msgs.push(['bad',`${lbl}: Rückenwind ${f(-A.hw,1)} kt. Das FHB enthält keine Rückenwindkorrektur. Werte gelten nur für Windstille.`]);
   else if(A.hwMin<-0.5) msgs.push(['warn',`${lbl}: ${A.vrb?'Wind umlaufend, ohne Windanteil gerechnet. ':''}Laut ${A.src} ist zeitweise Rückenwind bis ${f(-A.hwMin,1)} kt möglich. Das FHB enthält keine Rückenwindkorrektur.`]);
   if(A.hw>30) msgs.push(['warn',`${lbl}: Gegenwind über 30 kt, Faktor 0,56 (Tabellenende) verwendet.`]);
@@ -1735,6 +1735,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'2.11.0',d:'29.12.2026',items:['Die Temperaturkorrektur rechnet mit Prozentwerten: je °C wärmer als die Tabellentemperatur beim Start 0,7 % auf die Rollstrecke und 0,6 % auf die Strecke über 15 m, bei der Landung 0,4 % und 0,3 %. Ist es kälter, bleibt die Strecke unverändert.']},
   {v:'2.10.1',d:'28.12.2026',items:['Die Druckhöhe wird zur Vereinfachung mit 27 ft je hPa gerechnet: Platzhöhe + (1013 − QNH) × 27. Das gilt für Start, Landung, Dichtehöhe und PDF.']},
   {v:'2.10.0',d:'28.12.2026',items:['Start & Landung ist einfacher: eine Rechnung mit wählbarer Tabellenspalte. Zur Wahl stehen die beiden Massen aus dem Handbuch und ihr Mittelwert (Start 900, 1000 und 1100 kg, Landung 845, 945 und 1045 kg), vorgewählt ist die nächstgelegene. Höhe und Temperatur werden zwischen den Tabellenzeilen interpoliert, „Rechnung“ zeigt nummerierte Schritte, die mit dem Taschenrechner nachzurechnen sind: Druckhöhe, Höhe, Temperatur, Wind.','Das Ergebnis ist ein Näherungswert. Der genau interpolierte Wert steht darunter, mit Warnung, wenn die Näherung mehr als 10 % zu kurz ist oder die Bahn nur nach der Näherung reicht.','Der Prüfungsmodus entfällt. Die Handbuch-Tabellen zeigen die berechnete mittlere Spalte farbig.']},
   {v:'2.9.0',d:'28.12.2026',items:['Wetter: Das Feld erkennt jetzt auch TAF, einzeln oder zusammen mit dem METAR. Angezeigt wird, was zur geplanten Abflug- oder Ankunftszeit gilt, dazu Übergänge und zeitweise Änderungen (BECMG, TEMPO, PROB, FM).','Der vorhergesagte Wind lässt sich mit einem Knopf für Start & Landung einsetzen. Seitenwind über 15 kt und Rückenwind aus dem TAF, auch aus Böen und zeitweisen Gruppen, werden dort gemeldet.','Hinweise bei Gewitter, gefrierendem Niederschlag, Sicht unter 5 km, Hauptwolkenuntergrenze unter 1500 ft und wenn der TAF zur Flugzeit nicht gilt.']},
@@ -1787,18 +1788,18 @@ localStorage.removeItem('efmd_exam'); initCols();
 load(); buildVersions(); buildPerfTables(); buildCruiseTab(); buildLimits(); all();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
-<script src="vendor/pdf-lib.min.js?v=2.10.1"></script>
-<script src="assets/lba-formular.js?v=2.10.1"></script>
-<script src="pdf-export.js?v=2.10.1"></script>
-<script src="assets/flugplaetze.js?v=2.10.1"></script>
-<script src="rueckflug.js?v=2.10.1"></script>
-<script src="assets/dfs-platzdaten.js?v=2.10.1"></script>
-<script src="platzdaten.js?v=2.10.1"></script>
-<script src="abschnitte.js?v=2.10.1"></script>
-<script src="ablauf.js?v=2.10.1"></script>
-<script src="abgleich.js?v=2.10.1"></script>
-<script src="vendor/firebase.min.js?v=2.10.1"></script>
-<script src="firebase/config.js?v=2.10.1"></script>
-<script src="konto.js?v=2.10.1"></script>
+<script src="vendor/pdf-lib.min.js?v=2.11.0"></script>
+<script src="assets/lba-formular.js?v=2.11.0"></script>
+<script src="pdf-export.js?v=2.11.0"></script>
+<script src="assets/flugplaetze.js?v=2.11.0"></script>
+<script src="rueckflug.js?v=2.11.0"></script>
+<script src="assets/dfs-platzdaten.js?v=2.11.0"></script>
+<script src="platzdaten.js?v=2.11.0"></script>
+<script src="abschnitte.js?v=2.11.0"></script>
+<script src="ablauf.js?v=2.11.0"></script>
+<script src="abgleich.js?v=2.11.0"></script>
+<script src="vendor/firebase.min.js?v=2.11.0"></script>
+<script src="firebase/config.js?v=2.11.0"></script>
+<script src="konto.js?v=2.11.0"></script>
 </body>
 </html>
