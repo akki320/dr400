@@ -128,7 +128,7 @@ function acTexte(){
     tabCr:`Reiseleistung <span class="src">${AC.reise.src}</span>`, crNote:AC.reise.note,
     tabX:Z?`<h3>${Z.t}</h3><div class="card tight" style="overflow-x:auto"><table><tr>${Z.h.map(x=>`<th>${x}</th>`).join('')}</tr>${Z.r.map(r=>`<tr>${r.map(x=>`<td>${typeof x==='number'?f(x,x%1?1:0):x}</td>`).join('')}</tr>`).join('')}</table></div><p class="note">${Z.src}</p>`:'',
     docs:`<h2>Dokumente</h2>${AC.docs.map(x=>`<p>${x}</p>`).join('')}<p><b>Lage der Ausweichflugplätze</b> beim Rückflug: OurAirports (gemeinfrei), Stand 26.12.2026. Nicht amtlich, nur für Kurs und Entfernung.</p>`,
-    offen:`<h2>Offene Punkte &amp; Annahmen</h2><div class="msgs"><div class="msg warn"><div><b>Flugzeugdaten ungeprüft.</b> Alle Werte sind aus den Unterlagen übertragen und noch nicht von dir bestätigt.</div></div>${AC.offen.map(x=>`<div class="msg warn"><div>${x}</div></div>`).join('')}
+    offen:`<h2>Offene Punkte &amp; Annahmen</h2><div class="msgs">${AC.geprueft?`<div class="msg ok"><div><b>Flugzeugdaten geprüft</b> am ${AC.geprueft}. Die folgenden Unstimmigkeiten in den Unterlagen bleiben zum Nachlesen stehen.</div></div>`:'<div class="msg warn"><div><b>Flugzeugdaten ungeprüft.</b> Alle Werte sind aus den Unterlagen übertragen und noch nicht bestätigt.</div></div>'}${AC.offen.map(x=>`<div class="msg warn"><div>${x}</div></div>`).join('')}
       <div class="msg info"><div><b>Rechenregel für Start und Landung.</b> Es gilt immer die nächsthöhere Tabellenzeile für Druckhöhe und Temperatur. Korrekturen für Wind, Gras und Wärme kommen nur aus dem Handbuch dieses Flugzeugs. Fehlt dort ein Wert, steht hier „keine Daten“.</div></div></div>`,
     stand:d};
 }

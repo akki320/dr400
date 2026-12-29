@@ -21,7 +21,7 @@ FZG['D-EFMD']={
 
 /* ===== D-EVSC ===== */
 FZG['D-EVSC']={
-  id:'D-EVSC', typ:'Reims/Cessna F172P', typPdf:'Cessna F172P', neu:1, stand:'05.07.2017', cg:{k:1,u:'m',d:3},
+  id:'D-EVSC', typ:'Reims/Cessna F172P', typPdf:'Cessna F172P', geprueft:'29.12.2026', stand:'05.07.2017', cg:{k:1,u:'m',d:3},
   leer:'Wägebericht 05.07.2017', bezug:'Bezugsebene: Vorderseite des Brandschotts.', hbCg:'FHB 2 und 6',
   empty:{m:711,arm:704.13/711,mom:704.13},
   st:[{t:'Pilot + Passagier vorne',f:['pil','cop'],arm:0.94,z:'r1'},{t:'Rückbank',f:['rl','rr'],arm:1.85,z:'r2'},{t:'Gepäckraum 1',f:['bag'],arm:2.41,z:'b1'},{t:'Gepäckraum 2',f:['bag2'],arm:3.12,z:'b2'}],
@@ -62,7 +62,7 @@ FZG['D-EVSC']={
 
 /* ===== D-EEVJ ===== */
 FZG['D-EEVJ']={
-  id:'D-EEVJ', typ:'Reims/Cessna F172M', typPdf:'Cessna F172M', neu:1, stand:'26.02.2019', cg:{k:1,u:'m',d:3},
+  id:'D-EEVJ', typ:'Reims/Cessna F172M', typPdf:'Cessna F172M', geprueft:'29.12.2026', stand:'26.02.2019', cg:{k:1,u:'m',d:3},
   leer:'FHB 6-39, Eintrag 26.02.2019', bezug:'Bezugsebene: Vorderseite des Brandschotts.', hbCg:'FHB 2 und 6',
   empty:{m:701,arm:703/701,mom:703}, oel:{m:6.8,arm:-2/6.8,mom:-2},
   st:[{t:'Pilot + Passagier vorne',f:['pil','cop'],arm:0.94,z:'r1'},{t:'Rückbank',f:['rl','rr'],arm:1.85,z:'r2'},{t:'Gepäckraum 1',f:['bag'],arm:2.41,z:'b1'},{t:'Gepäckraum 2',f:['bag2'],arm:3.12,z:'b2'}],
@@ -102,7 +102,7 @@ FZG['D-EEVJ']={
 
 /* ===== D-EQCB ===== */
 FZG['D-EQCB']={
-  id:'D-EQCB', typ:'Breezer B600 Elegance', typPdf:'Breezer B600', neu:1, stand:'06.10.2021', cg:{k:1000,u:'mm',d:0},
+  id:'D-EQCB', typ:'Breezer B600 Elegance', typPdf:'Breezer B600', geprueft:'29.12.2026', stand:'06.10.2021', cg:{k:1000,u:'mm',d:0},
   leer:'Wägebericht 06.10.2021', bezug:'Bezugsebene: Flügelvorderkante.', hbCg:'POH VI',
   empty:{m:391.3,arm:.281,mom:391.3*.281},
   st:[{t:'Pilot + Passagier',f:['pil','cop'],arm:.687,z:'r1'},{t:'Gepäck',f:['bag'],arm:1.62,z:'b1'}],
@@ -130,7 +130,7 @@ FZG['D-EQCB']={
 
 /* ===== D-MBZR ===== */
 FZG['D-MBZR']={
-  id:'D-MBZR', typ:'Breezer B400-6 (UL)', typPdf:'Breezer B400-6', neu:1, stand:'25.09.2026', cg:{k:1000,u:'mm',d:0},
+  id:'D-MBZR', typ:'Breezer B400-6 (UL)', typPdf:'Breezer B400-6', geprueft:'29.12.2026', stand:'25.09.2026', cg:{k:1000,u:'mm',d:0},
   leer:'Wägebericht 25.09.2026', bezug:'Bezugsebene: Flügelvorderkante.', hbCg:'Handbuch VI',
   empty:{m:378,arm:.267,mom:378*.267},
   st:[{t:'Pilot + Passagier',f:['pil','cop'],arm:.687,z:'r1'},{t:'Gepäck',f:['bag'],arm:1.62,z:'b1'}],
@@ -156,7 +156,7 @@ FZG['D-MBZR']={
 
 /* ===== D-MNKP ===== */
 FZG['D-MNKP']={
-  id:'D-MNKP', typ:'Ikarus C42B (UL)', typPdf:'Ikarus C42B', neu:1, stand:'23.01.2023', cg:{k:100,u:'cm',d:1},
+  id:'D-MNKP', typ:'Ikarus C42B (UL)', typPdf:'Ikarus C42B', geprueft:'29.12.2026', stand:'23.01.2023', cg:{k:100,u:'cm',d:1},
   leer:'Wägebericht 23.01.2023', bezug:'Bezugsebene: Flügelvorderkante.', hbCg:'Handbuch 6',
   empty:{m:309.3,arm:.412,mom:309.3*.412},
   st:[{t:'Pilot + Passagier',f:['pil','cop'],arm:.40,z:'r1'},{t:'Gepäck',f:['bag'],arm:.95,z:'b1'}],
@@ -185,7 +185,7 @@ FZG['D-MNKP']={
 
 /* ===== D-KGTF ===== */
 FZG['D-KGTF']={
-  id:'D-KGTF', typ:'Diamond HK 36 TC (Motorsegler)', typPdf:'Diamond HK 36 TC', neu:1, stand:'21.09.2018', cg:{k:1000,u:'mm',d:0},
+  id:'D-KGTF', typ:'Diamond HK 36 TC (Motorsegler)', typPdf:'Diamond HK 36 TC', geprueft:'29.12.2026', stand:'21.09.2018', cg:{k:1000,u:'mm',d:0},
   leer:'Wägebericht 21.09.2018', bezug:'Bezugsebene: Flügelvorderkante an der Wurzel.', hbCg:'FHB 2 und 6',
   empty:{m:577,arm:.3711,mom:577*.3711},
   st:[{t:'Pilot + Passagier',f:['pil','cop'],arm:.143,z:'r1'},{t:'Gepäck',f:['bag'],arm:null,z:'b1'}],
@@ -214,7 +214,7 @@ FZG['D-KGTF']={
 
 /* ===== D-MODL ===== */
 FZG['D-MODL']={
-  id:'D-MODL', typ:'Aerospool WT9 Dynamic (UL)', typPdf:'WT9 Dynamic', neu:1, stand:'22.06.2019', cg:{k:1000,u:'mm',d:0},
+  id:'D-MODL', typ:'Aerospool WT9 Dynamic (UL)', typPdf:'WT9 Dynamic', geprueft:'29.12.2026', stand:'22.06.2019', cg:{k:1000,u:'mm',d:0},
   leer:'Wägebericht 22.06.2019', bezug:'Bezugsebene: Vorderkante der mittleren Flügeltiefe (1185 mm).', hbCg:'FHB 2.6',
   empty:{m:304.9,arm:.153,mom:304.9*.153},
   st:[{t:'Pilot + Passagier',f:['pil','cop'],arm:null,z:'r1'},{t:'Gepäck',f:['bag'],arm:null,z:'b1'}],

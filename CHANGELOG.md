@@ -9,7 +9,7 @@
 ### Neu
 - Flugzeugauswahl oben links: Neben der D-EFMD gibt es D-EVSC, D-EEVJ, D-EQCB, D-MBZR, D-MNKP, D-KGTF und D-MODL, jeweils mit eigenen Massen, Schwerpunktgrenzen, Tanks, Strecken, Reiseleistung, Limits, Handbuch-Tabellen und Quellen. Das PDF verwendet die Daten des gewählten Flugzeugs.
 - Beim Wechsel bleiben Route und Wetter erhalten. Tanks und Beladung trägst du neu ein, und Kraftstoff, Beladung sowie Start & Landung sind neu zu prüfen. Jeder Plan merkt sich Flugzeug und Datenstand; bisherige Pläne gehören zur D-EFMD.
-- Die neuen Flugzeuge sind als „ungeprüft“ gekennzeichnet, auch im PDF. Fehlt ein Wert in den Unterlagen, steht dort „keine Daten“. Offene Punkte stehen unter „Quellen & Annahmen“.
+- Fehlt ein Wert in den Unterlagen eines Flugzeugs, steht dort „keine Daten“. Unstimmigkeiten in den Unterlagen stehen unter „Quellen & Annahmen“.
 - Neue Flugzeuge rechnen Start und Landung mit der nächsthöheren Tabellenzeile und den Korrekturen aus ihrem Handbuch. Die Berechnung der D-EFMD ist unverändert.
 - Technik: Profile in `flugzeuge.js`, Strecken und Tabellen der neuen Flugzeuge in `strecken.js`. Pläne anderer Flugzeuge haben den Typ „Flugplanung“, Format 2; ältere Versionen öffnen sie nicht.
 

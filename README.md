@@ -4,7 +4,7 @@ Einseitiges HTML-Dashboard (`index.html`) für die Robin DR 400/180 D-EFMD: Flug
 
 Startseite: zeigt beim Öffnen die Kernfunktionen und führt eine angefangene Planung beim ersten nicht geprüften Schritt weiter. Das Haus oben links führt dorthin zurück.
 
-Flugzeuge: Auswahl oben links. Die Profile stehen in `flugzeuge.js`, die Rechenregeln für alle außer der D-EFMD in `strecken.js`. Neue Profile tragen `neu:1` und erscheinen als „ungeprüft“, bis sie bestätigt sind. Fehlende Werte sind `null` und erscheinen als „keine Daten“. Nach einer neuen Wägung Werte und `stand` ändern.
+Flugzeuge: Auswahl oben links. Die Profile stehen in `flugzeuge.js`, die Rechenregeln für alle außer der D-EFMD in `strecken.js`. Ein neues Profil trägt `neu:1` und erscheint als „ungeprüft“; nach der Prüfung stattdessen `geprueft` mit Datum. Fehlende Werte sind `null` und erscheinen als „keine Daten“. Nach einer neuen Wägung Werte und `stand` ändern.
 
 SkyDemon-Import: Unter „Route“ den SkyDemon-Flugplan (`.flightplan`) oder die GPX-Routendatei und den PLOG (PDF) hineinziehen. Der Flugplan bringt Strecke, Höhen, Ausweichplatz und auf Knopfdruck die Beladung mit; Wegpunktnamen und Platzhöhen stehen nur in GPX und PLOG. Der PDF-Import lädt pdf.js von cdnjs (Internet nötig).
 
