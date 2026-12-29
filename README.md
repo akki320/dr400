@@ -10,6 +10,8 @@ Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route�
 
 Höhenwind: Unter „Route“ bei „Höhenwind“ den Windabschnitt aus der DWD-Flugwetterübersicht oder der Segelflugvorhersage je GAFOR-Gebiet einfügen (`hoehenwind.js`). Das Dashboard ruft beim DWD nichts ab; das Gebiet je Teilstrecke wird von Hand gewählt.
 
+VFR-Karte: Unter „Route“ liegt die Strecke auf der Karte von open flightmaps (`vfrkarte.js`, Internet nötig). © open flightmaps association, © OpenStreetMap contributors, NASA elevation data. Nur zur Ergänzung, nicht als primäre Navigationsquelle.
+
 METAR und TAF: Unter „Wetter & NOTAM“ je Platz den Text einfügen, auch beides zusammen. Vom TAF steht dort, was zur geplanten Abflug- oder Ankunftszeit gilt; der Wind wird erst auf Knopfdruck für Start & Landung eingesetzt (`taf.js`).
 
 Start- und Landestrecke: Näherung aus den Handbuch-Tabellen mit wählbarer Massenspalte; die mittlere Spalte ist der Mittelwert der beiden Handbuchspalten. Unter „Rechnung“ steht jeder Schritt mit den Tabellenwerten (`rechenweg.js`).
@@ -22,7 +24,7 @@ Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öf
 
 Konto: Nach der Anmeldung (Firebase, E-Mail und Passwort) werden gespeicherte Pläne mit dem eigenen Konto abgeglichen. Einrichtung: Web-Konfiguration in `firebase/config.js`, Zugriffsregeln aus `firebase/firestore.rules` mit eigener Nutzer-UID in der Firebase-Konsole eintragen. Steht dort `null`, ist die Anmeldung ausgeblendet. `vendor/firebase.min.js` baut `sh tools/build-firebase.sh`.
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`rechenweg.js`, `hoehenwind.js`, `taf.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Öffnen: `index.html` im Browser. Die Nebendateien (`vfrkarte.js`, `rechenweg.js`, `hoehenwind.js`, `taf.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 
