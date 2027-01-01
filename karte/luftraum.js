@@ -7,10 +7,10 @@ const B='#1f4b82', ROT='#c3141b';
 const ST={e:{ab:9,w:0},fis:{ab:8,l:'#222',w:1.1,s:[1.5,3.5]},gld:{ab:10,l:'#4a4a4a',w:1.1,s:[7,4]},rmz:{ab:8,f:'rgba(0,95,215,.07)',l:'#0a62c9',w:1.8,s:[9,5]},tmz:{ab:8,l:'#26262b',w:1.7,s:[13,4,2,4]},atz:{ab:9,f:'rgba(0,95,215,.05)',l:'#0a62c9',w:1.6,s:[4,4]},
   dk:{ab:7,l:B,w:2.4,b:'rgba(31,75,130,.2)'},c:{ab:7,l:B,w:2.6,b:'rgba(31,75,130,.3)'},ctr:{ab:7,f:'rgba(255,45,45,.17)',l:B,w:2.8,s:[12,7]},d:{ab:7,f:'rgba(195,20,27,.05)',l:ROT,w:1.8,s:[8,5],b:'rgba(195,20,27,.2)'},r:{ab:7,f:'rgba(195,20,27,.07)',l:ROT,w:2,b:'rgba(195,20,27,.3)'}};
 const ORDNUNG=Object.keys(ST), NAME={ctr:'Kontrollzone',c:'Luftraum C',dk:'Luftraum D',e:'Luftraum E',tmz:'TMZ (Transponderpflicht)',rmz:'RMZ (Funkpflicht)',atz:'ATZ',r:'Flugbeschränkungsgebiet',d:'Gefahrengebiet',gld:'Segelflugsektor',pja:'Fallschirmsprunggebiet',acr:'Kunstflugraum',uav:'Modellflug',x:'Laser oder Gasabblasen',fis:'Fluginformation'};
-let st=-1, F=[], P=[]; // F: Flächen, P: Punkte
+let key='', st=-1, F=[], P=[]; // F: Flächen, P: Punkte
 function stand(){
-  let i=0; D.stand.forEach((s,k)=>{if(tag(s)<=Date.now()) i=k}); if(i===st) return false; st=i; F=[]; P=[];
-  for(const [d,m] of D.d){if(!(m>>i&1)) continue; if(!d.g){const q=L.CRS.EPSG3857.latLngToPoint(L.latLng(...d.p),0); P.push({...d,x:q.x,y:q.y}); continue}
+  let i=0; D.stand.forEach((s,k)=>{if(tag(s)<=Date.now()) i=k}); const j=Strecken.akt(); if(i+','+j===key) return false; key=i+','+j; st=i; F=[]; P=[];
+  for(const [d] of [...D.d.filter(e=>e[1]>>i&1),...OFMDATEN.l.filter(e=>e[1]>>j&1)]){ if(!d.g){const q=L.CRS.EPSG3857.latLngToPoint(L.latLng(...d.p),0); P.push({...d,x:q.x,y:q.y}); continue}
     const z=d.g.split(',').map(Number), a=new Float64Array(z.length); let u=0, v=0, x0=1e9, y0=1e9, x1=-1e9, y1=-1e9; // Weltkoordinaten der Stufe 0
     for(let k=0;k<z.length;k+=2){u+=z[k]; v+=z[k+1]; const s=Math.sin(u/1e5*R2), x=(v/1e5+180)/360*256, y=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256; a[k]=x; a[k+1]=y; x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y)}
     const ft=h=>h==='GND'?0:h.startsWith('FL')?h.slice(2)*100:parseInt(h); const o={...d,a,x0,y0,x1,y1,uf:ft(d.u)};
@@ -19,9 +19,9 @@ function stand(){
 }
 const innen=(a,x,y)=>{let c=false; for(let i=0,j=a.length-2;i<a.length;j=i,i+=2) if(a[i+1]>y!==a[j+1]>y&&x<(a[j]-a[i])*(y-a[i+1])/(a[j+1]-a[i+1])+a[i]) c=!c; return c};
 const rand=(a,x,y)=>{let m=1e9; for(let i=2;i<a.length;i+=2){const dx=a[i]-a[i-2], dy=a[i+1]-a[i-1], t=Math.max(0,Math.min(1,((x-a[i-2])*dx+(y-a[i-1])*dy)/(dx*dx+dy*dy||1))), u=a[i-2]+t*dx-x, v=a[i-1]+t*dy-y; m=Math.min(m,u*u+v*v)} return Math.sqrt(m)};
-const CD=o=>o.k==='c'||o.k==='dk', hoch=o=>o.uf>=6500; // weit über dem üblichen Sichtflug, deshalb zarter
+const CD=o=>o.k==='c'||o.k==='dk', hoch=o=>o.uf>=(o.q?5500:6500); // weit über dem üblichen Sichtflug, deshalb zarter
 /* Nur per NOTAM aktive und hohe Gebiete: dünne Linie ohne Fläche */
-const zart=o=>hoch(o)&&CD(o)||(o.k==='r'||o.k==='d')&&(o.nt||o.uf>=5000);
+const zart=o=>hoch(o)&&CD(o)||(o.k==='r'||o.k==='d')&&(o.nt||o.uf>=5000||o.y&&o.y!=='P');
 const sicht=(o,z)=>z>=ST[o.k].ab&&!(zart(o)&&z<9);
 const Ebene=L.GridLayer.extend({createTile(p){
   const c=document.createElement('canvas'), r=Math.min(3,Math.max(1,devicePixelRatio||1)), x=c.getContext('2d'), f=2**p.z, X=p.x*256, Y=p.y*256, k=p.z<8?.55:p.z<9?.7:p.z<10?.85:1; c.width=c.height=256*r; x.scale(r,r); x.lineJoin='round';
@@ -32,12 +32,13 @@ const Ebene=L.GridLayer.extend({createTile(p){
     if(s.w){x.strokeStyle=s.l; x.globalAlpha=h?.65:1; x.lineWidth=(h?1.3:s.w)*k; x.setLineDash((h&&!CD(o)?[10,5]:s.s||[]).map(v=>v*k)); x.stroke(q); x.globalAlpha=1}}
   return c}});
 /* ---------- Beschriftung ---------- */
-const kurz=h=>h.replace(' MSL','').replace(/^(\d+) GND$/,'$1 GND'), ort=n=>n.replace(/\/[A-ZÄÖÜ -]+$/,'');
+const kenn=o=>o.q?(o.n.match(/^([A-Z]{2} [RDP] ?\d+\w*|[A-Z-]+ \d+\w*)/)||[o.n.split(' ')[0]])[0]:o.i.replace(/^ED([RD])/,'ED-$1 '), LAND={LOVV:'Österreich',LKAA:'Tschechien',LSAS:'Schweiz',EPWW:'Polen',LF:'Frankreich',EBBU:'Belgien oder Luxemburg',EHAA:'Niederlande',EKDK:'Dänemark'}, YN={P:'Luftsperrgebiet',TRA:'Zeitweilig reserviertes Gebiet (TRA)',TSA:'Zeitweilig abgesondertes Gebiet (TSA)',CBA:'Grenzüberschreitendes Gebiet (CBA)'};
+const kurz=h=>h.replace('FL999','UNL').replace(' MSL','').replace(/^(\d+) GND$/,'$1 GND'), ort=n=>n.replace(/\/[A-ZÄÖÜ -]+$/,'');
 function inhalt(o,z){ // [Zeilen, Farbe, Buchstabe]
   const h=[kurz(o.o),kurz(o.u)];
-  if(o.k==='c'||o.k==='dk') return {b:o.k==='c'?'C':'D',h};
+  if(o.k==='c'||o.k==='dk') return {b:o.c||(o.k==='c'?'C':'D'),h};
   if(o.k==='ctr') return {b:o.c||'D',t:['CTR '+o.n.replace(/ SECTOR /,' '),[kurz(o.o)+' / GND',o.f&&o.f[0][0],o.t==='HX'&&'HX'].filter(Boolean).join('  ')],f:B};
-  if(o.k==='r'||o.k==='d') return {t:[o.i.replace(/^ED([RD])/,'ED-$1 '),h.join(' / ')+(o.nt?' NOTAM':'')],f:ROT};
+  if(o.k==='r'||o.k==='d') return {t:[kenn(o),h.join(' / ')+(o.nt?' NOTAM':'')],f:ROT};
   if(o.k==='tmz'||o.k==='rmz'||o.k==='atz') return {t:[o.k.toUpperCase()+(o.t==='HX'?' HX':''),h.join(' / ')],f:o.k==='tmz'?'#26262b':'#0a4fa5'};
   if(o.k==='gld') return {t:[ort(o.n)+' GLDR',h.join(' / ')],f:'#4a4a4a',d:1};
   if(o.k==='fis') return o.f?{t:['LANGEN INFORMATION'.replace('LANGEN',(o.f[0][1]||'LANGEN').split(' ')[0]),o.f[0][0]],f:'#222',d:1}:null;
@@ -82,19 +83,20 @@ function zeichen(x,L,z,belegt){
   x.textAlign='left';
 }
 /* ---------- Antippen ---------- */
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])), lang=h=>h==='GND'?'Boden':/^FL/.test(h)?h:h.replace(/^(\d+)/,n=>(+n).toLocaleString('de-DE')+' ft').replace('GND','über Grund');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])), lang=h=>h==='GND'?'Boden':h==='FL999'?'unbegrenzt':/^FL/.test(h)?h:h.replace(/^(\d+)/,n=>(+n).toLocaleString('de-DE')+' ft').replace('GND','über Grund');
 const hx=t=>t==='H24'?'Tag und Nacht':t.replace(/^HX/,'zeitweise aktiv (HX), Zustand über Funk erfragen').replace(/\bSR\b/g,'Sonnenaufgang').replace(/\bSS\b/g,'Sonnenuntergang');
-const eintrag=o=>`<b>${esc(o.k==='r'||o.k==='d'?o.i.replace(/^ED([RD])/,'ED-$1 ')+' '+o.n:o.k==='fis'?(o.f?o.f[0][1]:'Fluginformation'):o.k==='x'?'Laser oder Gas: '+ort(o.n):['pja','acr','uav','gld'].includes(o.k)?ort(o.n):o.n)}</b><br>${NAME[o.k]}${o.c?', Klasse '+o.c:''}${o.k==='fis'?'':`<br>${lang(o.u)} bis ${lang(o.o)}`}${o.nt?'<br>nur nach Ankündigung per NOTAM aktiv':''}${o.t&&o.k!=='fis'?`<br>${esc(hx(o.t))}`:''}${o.f?'<br>'+o.f.map(f=>`${f[0]} ${esc(f[1])}`).join('<br>'):''}${o.h&&o.k!=='fis'?`<br><small>${esc(o.h)}</small>`:''}`;
+const eintrag=o=>`<b>${esc(!o.q&&(o.k==='r'||o.k==='d')?o.i.replace(/^ED([RD])/,'ED-$1 ')+' '+o.n:o.k==='fis'?(o.f?o.f[0][1]:'Fluginformation'):o.k==='x'?'Laser oder Gas: '+ort(o.n):['pja','acr','uav','gld'].includes(o.k)?ort(o.n):o.n)}</b><br>${YN[o.y]||(CD(o)?'Luftraum '+(o.c||(o.k==='c'?'C':'D')):NAME[o.k]+(o.c?', Klasse '+o.c:''))}${o.k==='fis'?'':`<br>${lang(o.u)} bis ${lang(o.o)}`}${o.nt?'<br>nur nach Ankündigung per NOTAM aktiv':''}${o.t&&o.k!=='fis'?`<br>${esc(hx(o.t))}`:''}${o.f?'<br>'+o.f.map(f=>`${f[0]} ${esc(f[1])}`).join('<br>'):''}${o.h&&o.k!=='fis'?`<br><small>${esc(o.h)}</small>`:''}${o.q?`<br><small>${LAND[o.q]}. open flightmaps, nicht amtlich</small>`:''}`;
 const NAVT={VOR_DME:'VOR/DME',NDB_DME:'NDB/DME'};
 const punkt=p=>p.k==='vrp'?`<b>${esc(p.a?p.n:p.i)}</b><br>Meldepunkt${p.a?' '+p.a:''}`:p.k==='hel'?`<b>${esc([p.i,p.n].filter(Boolean).join(' '))}</b><br>Hubschrauberlandeplatz`:p.k==='nav'?`<b>${esc(p.i)} ${esc(p.n)}</b><br>${NAVT[p.ty]||p.ty}${p.q?' '+p.q+(p.ty.startsWith('NDB')?' kHz':' MHz'):''}${p.ch?`, Kanal ${p.ch}`:''}`:eintrag(p);
 window.Luftraum={
-  stand, ebene:()=>{stand(); return new Ebene({minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:3,keepBuffer:2,updateWhenIdle:false})}, punkte, zeichen, setzen, schilder,
-  tipp(map,ev,L_){ // Zeichen zuerst, sonst alle Lufträume an dieser Stelle von unten nach oben
-    const auf=(ll,h)=>{L.popup({offset:[0,-6],maxWidth:290,maxHeight:340,autoPanPaddingTopLeft:[10,70],autoPanPaddingBottomRight:[72,60]}).setLatLng(ll).setContent(h).openOn(map); return true};
+  stand, ebene:()=>{stand(); return new Ebene({minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:4,keepBuffer:2,updateWhenIdle:false})}, punkte, zeichen, setzen, schilder,
+  inDE(la,lo){const q=L.CRS.EPSG3857.latLngToPoint(L.latLng(la,lo),0); return F.some(o=>o.k==='fis'&&q.x>=o.x0&&q.x<=o.x1&&q.y>=o.y0&&q.y<=o.y1&&innen(o.a,q.x,q.y))},
+  tipp(map,ev,L_,V){ // Zeichen zuerst, sonst alle Lufträume an dieser Stelle von unten nach oben
+    const auf=(ll,h)=>{L.popup({offset:[0,-6],maxWidth:290,maxHeight:340,autoPanPaddingTopLeft:[10,70],autoPanPaddingBottomRight:[72,60]}).setLatLng(ll).setContent(h).openOn(map); return true}, VS=Strecken.tipp(map,ev,V);
     const z=map.getZoom(), q=map.project(ev.latlng,z), f=2**z; let best=null, d=18; for(const e of L_||[]){const k=Math.hypot(e.p.x*f-(e.p.k==='pja'?17:0)-q.x,e.p.y*f-q.y); if(k<d){d=k; best=e.p}} if(best) return auf(map.unproject([best.x*f,best.y*f],z),punkt(best));
     const X=q.x/f, Y=q.y/f, T=F.filter(o=>X>=o.x0&&X<=o.x1&&Y>=o.y0&&Y<=o.y1&&innen(o.a,X,Y)), e=Math.min(2500,...T.filter(o=>o.k==='e').map(o=>o.uf)), fis=T.filter(o=>o.k==='fis'), rest=[...T.filter(o=>o.k!=='e'&&o.k!=='fis'),...P.filter(o=>o.a&&X>=o.x0&&X<=o.x1&&Y>=o.y0&&Y<=o.y1&&innen(o.a,X,Y))].sort((a,b)=>a.uf-b.uf);
-    if(!T.length) return false; // außerhalb des Zuständigkeitsbereichs der DFS
-    return auf(ev.latlng,[...rest.map(eintrag),`<b>Luftraum E</b><br>ab ${e.toLocaleString('de-DE')} ft über Grund, soweit oben nichts anderes steht`,...fis.map(eintrag)].join('<hr>'))},
-  info(){stand(); return {n:F.length+P.length,f:F.length,von:tag(D.stand[st]),bis:tag(D.stand[st])+27*864e5}}
+    if(!T.length&&!VS.length) return false;
+    return auf(ev.latlng,[...VS,...rest.map(eintrag),...(fis.length?[`<b>Luftraum E</b><br>ab ${e.toLocaleString('de-DE')} ft über Grund, soweit oben nichts anderes steht`]:[]),...fis.map(eintrag)].join('<hr>'))},
+  info(){stand(); return {n:F.length+P.length,f:F.filter(o=>!o.q).length,von:tag(D.stand[st]),bis:tag(D.stand[st])+27*864e5}}
 };
 })();

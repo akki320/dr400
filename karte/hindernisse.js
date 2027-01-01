@@ -2,7 +2,7 @@
 (()=>{
 const CYCLE=28*864e5, tag=s=>Date.parse(s+'T00:00Z'), H=HINDERNISSE, AB=9, TEXT=10; // ab Stufe 9 Zeichen, ab Stufe 10 Höhen
 const ART={w:'Windrad',h:'Hochspannungsmast',s:'Schornstein',a:'Mast oder Antenne',t:'Turm',g:'Bauwerk',c:'Kran',b:'Seilbahn',k:'Kabel über Tal',x:'Sonstiges Hindernis'};
-const zeig={hind:true,platz:true,dfs:false};
+const zeig={hind:true,platz:true,dfs:false,vfr:true,rel:false};
 let st=-1, O=[], K=[], cache={}; // O: Punkte, nach Höhe sortiert. K: Leitungen und Seilbahnen
 function stand(){ // heute gültiger Stand, sonst der nächstliegende
   let i=0; H.stand.forEach((s,k)=>{if(tag(s)<=Date.now()) i=k}); if(i===st) return false; st=i; O=[]; K=[]; cache={};
@@ -26,12 +26,12 @@ const Ebene=L.Renderer.extend({
   _update(){
     if(this._map._animatingZoom) return; L.Renderer.prototype._update.call(this); const b=this._bounds, s=b.getSize(), c=this._container, r=Math.min(2,devicePixelRatio||1), x=this._ctx, z=this._map.getZoom();
     L.DomUtil.setPosition(c,b.min); c.width=s.x*r; c.height=s.y*r; c.style.width=s.x+'px'; c.style.height=s.y+'px'; x.setTransform(r,0,0,r,0,0); this.sicht=[];
-    const o=this._map.getPixelOrigin().add(b.min), pl=this.pl=zeig.platz?Flugplaetze.setzen(x,this._map,z,o,s):[]; x.lineJoin=x.lineCap='round';
+    const o=this._map.getPixelOrigin().add(b.min), pl=this.pl=zeig.platz?Flugplaetze.setzen(x,this._map,z,o,s,zeig.dfs):[]; x.lineJoin=x.lineCap='round'; if(zeig.rel) Gelaende.raster(x,this._map,z,o,s,O,Luftraum.inDE); this.str=zeig.dfs&&zeig.vfr?Strecken.malen(x,z,o,s):[];
     if(z>=AB&&zeig.hind) this.sicht=gruppen(this._map,z).map(g=>({g,x:g.p.x-o.x,y:g.p.y-o.y})).filter(v=>v.x>-30&&v.y>-30&&v.x<s.x+30&&v.y<s.y+30);
     const sperr=pl.map(q=>q.k); this.pkt=[]; this.sym=[]; let sch=[];
     if(zeig.dfs){this.sym=Flugplaetze.symbole(x,this._map,z,o,s); this.pkt=Luftraum.punkte(x,z,o,s); sperr.push(...this.sym.map(q=>[q.x-9,q.y-9,18,18]),...this.pkt.map(q=>[q.x-8,q.y-8,16,16])); // nur der sichtbare Teil zählt, sonst stünden Beschriftungen außerhalb des Bildes
       const v=this._map.getPixelBounds().min.subtract(o), g=this._map.getSize(), t=new L.Point(o.x+v.x,o.y+v.y), ver=(k,a)=>[k[0]+a*v.x,k[1]+a*v.y,k[2],k[3]]; sch=Luftraum.setzen(x,z,t,g,[...sperr.map(k=>ver(k,-1)),...FREI(g)],this.sicht.map(e=>({x:e.x-v.x,y:e.y-v.y}))).map(e=>({...e,k:ver(e.k,1)})); sperr.push(...sch.map(e=>e.k)); Luftraum.zeichen(x,this.pkt,z,sperr); Flugplaetze.symbole(x,this._map,z,o,s)}
-    if(z>=AB&&zeig.hind) this._hind(x,z,o,s,sperr); if(sch.length) Luftraum.schilder(x,sch); Flugplaetze.malen(x,pl);
+    if(z>=AB&&zeig.hind) this._hind(x,z,o,s,sperr); Strecken.texte(x,z,o,this.str,sperr); if(sch.length) Luftraum.schilder(x,sch); Flugplaetze.malen(x,pl);
   },
   _hind(x,z,o,s,sperr){
     if(z>=10) for(const [w,f,d] of [[5,'#fff',[]],[2,'#111',[10,5]]]){x.lineWidth=w; x.strokeStyle=f; x.setLineDash(d); x.beginPath(); for(const k of K){const a=this._map.project(k[0],z).subtract(o), e=this._map.project(k[1],z).subtract(o); if(Math.max(a.x,e.x)<0||Math.min(a.x,e.x)>s.x||Math.max(a.y,e.y)<0||Math.min(a.y,e.y)>s.y) continue; x.moveTo(a.x,a.y); x.lineTo(e.x,e.y)} x.stroke(); x.setLineDash([])}
@@ -54,13 +54,16 @@ function texte(x,v,sperr){
 }
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])), zahl=n=>n.toLocaleString('de-DE');
 window.Hindernisse={
-  an(map,hind,platz,dfs){stand(); zeig.hind=hind; zeig.platz=platz; zeig.dfs=dfs; Luftraum.stand(); if(!map.getPane('hindernis')){const p=map.createPane('hindernis'); p.style.zIndex=350; p.style.pointerEvents='none'} this.map=map; if(this.e) this.e._update(); else this.e=new Ebene().addTo(map)},
+  an(map,e){stand(); Object.assign(zeig,e); Luftraum.stand(); if(!map.getPane('hindernis')){const p=map.createPane('hindernis'); p.style.zIndex=350; p.style.pointerEvents='none'} this.map=map; if(this.e) this.e._update(); else this.e=new Ebene().addTo(map)},
   neu(){stand(); if(this.e) this.e._update()},
-  tipp(ev){ // Angaben zum angetippten Flugplatz oder Hindernis
+  tipp(ev){const t=this.tippen(ev), pop=this.map._popup; if(!zeig.rel) return t; // Geländehöhe dazu, sobald sie gelesen ist
+    Gelaende.hoehe(ev.latlng).then(m=>{if(m==null) return; const f=Gelaende.feld(ev.latlng), h=`<b>Gelände</b><br>hier etwa ${zahl(Math.ceil(m/.3048/10)*10)} ft MSL${f&&this.map.getZoom()<12?`<br>Feld 30′ × 30′: ${zahl(f.ft*100)} ft MSL${f.ganz?'':', ohne Hindernisse im Ausland'}`:''}`;
+      if(t){if(pop&&pop.isOpen()&&this.map._popup===pop) pop.setContent(pop.getContent()+'<hr>'+h)} else L.popup({maxWidth:260,autoPanPaddingTopLeft:[10,70],autoPanPaddingBottomRight:[72,60]}).setLatLng(ev.latlng).setContent(h).openOn(this.map)}); return t},
+  tippen(ev){ // Angaben zum angetippten Flugplatz oder Hindernis
     if(!this.e||!this.e.sicht) return false; const q=ev.layerPoint.subtract(this.e._bounds.min); let best=null, d=24; for(const s of this.e.sicht){const k=Math.hypot(s.x-q.x,s.y-8-q.y); if(k<d){d=k; best=s}}
     const pl=this.e.pl.find(p=>q.x>=p.k[0]&&q.y>=p.k[1]&&q.x<=p.k[0]+p.k[2]&&q.y<=p.k[1]+p.k[3])||(!best||d>14)&&[...this.e.pl,...this.e.sym].find(p=>Math.hypot(p.x-q.x,p.y-q.y)<(p.k?22:12));
     if(pl){L.popup({offset:[0,-8],maxWidth:280,maxHeight:320,autoPanPaddingTopLeft:[10,70],autoPanPaddingBottomRight:[72,60]}).setLatLng(pl.p.p).setContent(Flugplaetze.text(pl.p)).openOn(this.map); return true}
-    if(!best||zeig.dfs&&d>14) return zeig.dfs&&Luftraum.tipp(this.map,ev,this.e.pkt);
+    if(!best||zeig.dfs&&d>14) return zeig.dfs&&Luftraum.tipp(this.map,ev,this.e.pkt,this.e.str);
     const g=best.g, a=g.o[0], n={}; g.o.forEach(i=>n[ART[i.a]]=(n[ART[i.a]]||0)+1); const gr=Math.max(...g.o.map(i=>i.g));
     L.popup({offset:[0,-14],maxWidth:260,autoPanPaddingTopLeft:[10,70],autoPanPaddingBottomRight:[72,60]}).setLatLng(a.ll).setContent(g.o.length>1?`<b>${g.o.length} Hindernisse</b><br>Höchste Spitze ${zahl(a.m)} ft MSL${gr?`<br>Größte Höhe über Grund ${zahl(gr)} ft`:''}<br>${Object.entries(n).map(([k,c])=>`${k}: ${c}`).join('<br>')}`:
       `<b>${ART[a.a]}</b><br>Spitze ${zahl(a.m)} ft MSL<br>${a.g?zahl(a.g)+' ft über Grund':'Höhe über Grund unbekannt'}<br>${a.l?'befeuert':'keine Befeuerung angegeben'}<br><small>${esc(a.name)}</small>`).openOn(this.map); return true},

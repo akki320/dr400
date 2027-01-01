@@ -5,6 +5,11 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.5.0 – 2027-01-01
+- Gelände: Relief auf der OSM-Karte, Geländehöhe beim Antippen und je Feld von 30′ × 30′ die größte Höhe (Gelände plus 100 m oder höchstes gemeldetes Hindernis). Aus dem Copernicus DEM, etwa 12 MB, offline
+- Platzrunden und VFR-An-, Ab- und Durchflugstrecken, Lufträume und Flugplätze der Nachbarländer und Militärplätze mit Funk und Bahnen aus den Rohdaten von open flightmaps (nicht amtlich), eingebaut für AIRAC 2613. Neuer Stand mit `tools/build-ofm.py`
+- Neue Taste „Ebenen“ ersetzt die einzelnen Tasten für OSM, DFS, Flugplätze und Hindernisse
+
 ## Karten-App 1.4.0 – 2027-01-01
 - Taste „DFS“: Lufträume C, D und E, Kontrollzonen, TMZ, RMZ, ATZ, Flugbeschränkungs- und Gefahrengebiete, Segelflugsektoren, Fallschirmsprung-, Kunstflug- und Modellfluggebiete, FIS-Bereiche, Funkfeuer, Meldepunkte und Hubschrauberlandeplätze aus den amtlichen Daten der DFS auf der OSM-Karte. Antippen zeigt Grenzen, Zeiten und Frequenzen. Open flightmaps muss dafür nicht geladen sein
 - Nicht in den Daten: Platzrunden, An- und Abflugstrecken, Geländehöhen, Lufträume der Nachbarländer, Angaben zu Militärplätzen

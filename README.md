@@ -40,4 +40,8 @@ Kurzversion: `kurz.html` ist eine einzelne Datei nur mit SkyDemon-Import, Wind u
 Eigenständige Web-App „VFR-Karte Deutschland“: https://akki320.github.io/dr400/karte/. `speicher.js` lädt die Kacheln in IndexedDB, `karte.js` ist die Oberfläche, `sw.js` speichert die App-Dateien.
 Nach jeder Änderung die Version in `sw.js`, `karte.js` und `index.html` (`?v=`) erhöhen. `gebiet.js` und `plaetze.js` erzeugt `tools/build-karte.js`.
 `hindernisdaten.js` erzeugt `tools/build-hindernisse.py`, `platzdaten.js` erzeugt `tools/build-flugplaetze.py`, `luftraumdaten.js` (Lufträume, Funkfeuer, Meldepunkte, gezeichnet in `luftraum.js`) erzeugt `tools/build-luftraum.py` (alle drei laden den heutigen und den nächsten Stand der DFS). Platz- und Bahndaten stehen unter CC BY-NC 4.0: nicht kommerziell. Alle 28 Tage, spätestens zum Ablauf des zweiten Standes, neu bauen.
+`ofmdaten.js` (Platzrunden, VFR-Strecken, Nachbarländer, Militärplätze; gezeichnet in `strecken.js`, `luftraum.js`, `flugplaetze.js`) erzeugt danach `tools/build-ofm.py` aus den Rohdaten von open flightmaps (OFMA General Users License, Quellenangabe nötig). Der nächste AIRAC-Stand erscheint dort erst kurz vor dem Termin, deshalb bei jedem Zyklus neu bauen.
+
+`gelaende/` und `gelaendedaten.js` erzeugt `tools/build-gelaende.py` aus dem Copernicus DEM, nur nötig, wenn sich Gebiet oder Höhenmodell ändern.
+
 `osm/` und `orte.js` (OSM-Grundkarte, Daten © OpenStreetMap contributors, ODbL) erzeugt `tools/build-osm.mjs` aus einem Protomaps-Auszug, gezeichnet wird in `osm.js`. Jeder neue Stand vergrößert das Repository um etwa 210 MB, deshalb nur selten erneuern.
