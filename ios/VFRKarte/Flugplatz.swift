@@ -46,7 +46,7 @@ final class Flugplatz: @unchecked Sendable {
     }
     /// Platzzeichen mit Bahnrichtung
     func zeichen(_ c: CGContext, _ m: CGPoint, z: Int) {
-        let r: CGFloat = z < 10 ? 5 : z < 12 ? 7 : 9, hart = roh.b.contains { ["ASPH", "CONC"].contains { s in ($0.s ?? "").contains(s) } }
+        let r: CGFloat = z < 10 ? 5 : z < 12 ? 7 : 9, hart = roh.b.contains { b in ["ASPH", "CONC"].contains { (b.s ?? "").contains($0) } }
         let f = UIColor(roh.a != nil || icao.isEmpty ? 0x6b5a9a : roh.mil ? 0x4d5a2c : 0x0b6fa4), k = CGPath(ellipseIn: CGRect(x: m.x - r, y: m.y - r, width: 2 * r, height: 2 * r), transform: nil)
         c.linie(k, .white, 4.5); c.flaeche(k, hart ? f : .white); c.linie(k, f, 2)
         if let n = roh.b.first.flatMap({ Int($0.d.prefix { $0.isNumber }) }) {
