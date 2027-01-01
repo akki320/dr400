@@ -23,14 +23,22 @@ const CD=o=>o.k==='c'||o.k==='dk', hoch=o=>o.uf>=(o.q?5500:6500); // weit über 
 /* Nur per NOTAM aktive und hohe Gebiete: dünne Linie ohne Fläche */
 const zart=o=>hoch(o)&&CD(o)||(o.k==='r'||o.k==='d')&&(o.nt||o.uf>=5000||o.y&&o.y!=='P');
 const sicht=(o,z)=>z>=ST[o.k].ab&&!(zart(o)&&z<9);
+/* Ab Stufe 15 sind die Umrisse so lang, dass gestrichelte Linien den Browser aufhalten. Dort nur die Stücke in der Nähe der Kachel zeichnen, das Strichmuster läuft über die ganze Länge durch */
+function linie(x,q,a,f,X,Y,nah){
+  if(!nah) return x.stroke(q); let weg=0; const n=a.length, L0=-30, L1=286;
+  for(let i=0;i<n;i+=2){const ax=a[i]*f-X, ay=a[i+1]*f-Y, dx=a[(i+2)%n]*f-X-ax, dy=a[(i+3)%n]*f-Y-ay, l=Math.hypot(dx,dy); let s=0, e=1;
+    for(const [p,d] of [[ax,dx],[ay,dy]]){if(Math.abs(d)<1e-9){if(p<L0||p>L1) e=-1; continue} const u=(L0-p)/d, v=(L1-p)/d; s=Math.max(s,Math.min(u,v)); e=Math.min(e,Math.max(u,v))}
+    if(s<e){x.lineDashOffset=weg+s*l; x.beginPath(); x.moveTo(ax+dx*s,ay+dy*s); x.lineTo(ax+dx*e,ay+dy*e); x.stroke()} weg+=l}
+  x.lineDashOffset=0;
+}
 const Ebene=L.GridLayer.extend({createTile(p){
-  const c=document.createElement('canvas'), r=Math.min(3,Math.max(1,devicePixelRatio||1)), sat=this.options.sat, x=c.getContext('2d'), f=2**p.z, X=p.x*256, Y=p.y*256, k=p.z<8?.55:p.z<9?.7:p.z<10?.85:1; c.width=c.height=256*r; x.scale(r,r); x.lineJoin='round';
+  const c=document.createElement('canvas'), r=Math.min(3,Math.max(1,devicePixelRatio||1)), sat=this.options.sat, x=c.getContext('2d'), f=2**p.z, nah=p.z>14, X=p.x*256, Y=p.y*256, k=p.z<8?.55:p.z<9?.7:p.z<10?.85:1; c.width=c.height=256*r; x.scale(r,r); x.lineJoin='round';
   for(const o of F){if(!sicht(o,p.z)||o.x1*f<X-9||o.x0*f>X+265||o.y1*f<Y-9||o.y0*f>Y+265) continue;
     const q=new Path2D(), s=ST[o.k], a=o.a; for(let i=0;i<a.length;i+=2) q.lineTo(a[i]*f-X,a[i+1]*f-Y); q.closePath(); const h=zart(o);
     if(s.f&&!h){x.fillStyle=s.f; x.fill(q)}
-    if(o.k==='e'||s.b&&!h){x.save(); x.clip(q); x.setLineDash([]); if(o.k==='e') for(const w of [5,10,15]){x.strokeStyle=o.uf<=1000?'rgba(196,50,150,.14)':'rgba(70,120,190,.12)'; x.lineWidth=w*k; x.stroke(q)} else{x.lineWidth=18*k; if(sat){x.strokeStyle='rgba(255,255,255,.3)'; x.stroke(q)} x.strokeStyle=s.b; x.stroke(q)} x.restore()}
-    if(s.w){if(sat){x.setLineDash([]); x.strokeStyle=h?'rgba(255,255,255,.45)':'rgba(255,255,255,.75)'; x.lineWidth=((h?1.3:s.w)+2.2)*k; x.stroke(q)} x.strokeStyle=s.l; // Auf dem dunklen Satellitenbild hell unterlegt
-      x.globalAlpha=h?.65:1; x.lineWidth=(h?1.3:s.w)*k; x.setLineDash((h&&!CD(o)?[10,5]:s.s||[]).map(v=>v*k)); x.stroke(q); x.globalAlpha=1}}
+    if(o.k==='e'||s.b&&!h){x.save(); x.clip(q); x.setLineDash([]); if(o.k==='e') for(const w of [5,10,15]){x.strokeStyle=o.uf<=1000?'rgba(196,50,150,.14)':'rgba(70,120,190,.12)'; x.lineWidth=w*k; linie(x,q,a,f,X,Y,nah)} else{x.lineWidth=18*k; if(sat){x.strokeStyle='rgba(255,255,255,.3)'; linie(x,q,a,f,X,Y,nah)} x.strokeStyle=s.b; linie(x,q,a,f,X,Y,nah)} x.restore()}
+    if(s.w){if(sat){x.setLineDash([]); x.strokeStyle=h?'rgba(255,255,255,.45)':'rgba(255,255,255,.75)'; x.lineWidth=((h?1.3:s.w)+2.2)*k; linie(x,q,a,f,X,Y,nah)} x.strokeStyle=s.l; // Auf dem dunklen Satellitenbild hell unterlegt
+      x.globalAlpha=h?.65:1; x.lineWidth=(h?1.3:s.w)*k; x.setLineDash((h&&!CD(o)?[10,5]:s.s||[]).map(v=>v*k)); linie(x,q,a,f,X,Y,nah); x.globalAlpha=1}}
   return c}});
 /* ---------- Beschriftung ---------- */
 const kenn=o=>o.q?(o.n.match(/^([A-Z]{2} [RDP] ?\d+\w*|[A-Z-]+ \d+\w*)/)||[o.n.split(' ')[0]])[0]:o.i.replace(/^ED([RD])/,'ED-$1 '), LAND={LOVV:'Österreich',LKAA:'Tschechien',LSAS:'Schweiz',EPWW:'Polen',LF:'Frankreich',EBBU:'Belgien oder Luxemburg',EHAA:'Niederlande',EKDK:'Dänemark'}, YN={P:'Luftsperrgebiet',TRA:'Zeitweilig reserviertes Gebiet (TRA)',TSA:'Zeitweilig abgesondertes Gebiet (TSA)',CBA:'Grenzüberschreitendes Gebiet (CBA)'};
@@ -90,7 +98,7 @@ const eintrag=o=>`<b>${esc(!o.q&&(o.k==='r'||o.k==='d')?o.i.replace(/^ED([RD])/,
 const NAVT={VOR_DME:'VOR/DME',NDB_DME:'NDB/DME'};
 const punkt=p=>p.k==='vrp'?`<b>${esc(p.a?p.n:p.i)}</b><br>Meldepunkt${p.a?' '+p.a:''}`:p.k==='hel'?`<b>${esc([p.i,p.n].filter(Boolean).join(' '))}</b><br>Hubschrauberlandeplatz`:p.k==='nav'?`<b>${esc(p.i)} ${esc(p.n)}</b><br>${NAVT[p.ty]||p.ty}${p.q?' '+p.q+(p.ty.startsWith('NDB')?' kHz':' MHz'):''}${p.ch?`, Kanal ${p.ch}`:''}`:eintrag(p);
 window.Luftraum={
-  stand, ebene:sat=>{stand(); return new Ebene({sat,minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:4,keepBuffer:2,updateWhenIdle:false})}, punkte, zeichen, setzen, schilder,
+  stand, ebene:sat=>{stand(); return new Ebene({sat,minNativeZoom:7,minZoom:6,maxZoom:18,zIndex:4,keepBuffer:2,updateWhenIdle:false})}, punkte, zeichen, setzen, schilder,
   inDE(la,lo){const q=L.CRS.EPSG3857.latLngToPoint(L.latLng(la,lo),0); return F.some(o=>o.k==='fis'&&q.x>=o.x0&&q.x<=o.x1&&q.y>=o.y0&&q.y<=o.y1&&innen(o.a,q.x,q.y))},
   tipp(map,ev,L_,V){ // Zeichen zuerst, sonst alle Lufträume an dieser Stelle von unten nach oben
     const auf=(ll,h)=>{L.popup({offset:[0,-6],maxWidth:290,maxHeight:340,autoPanPaddingTopLeft:[10,70],autoPanPaddingBottomRight:[72,60]}).setLatLng(ll).setContent(h).openOn(map); return true}, VS=Strecken.tipp(map,ev,V);

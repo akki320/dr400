@@ -47,3 +47,5 @@ Nach jeder Änderung die Version in `sw.js`, `karte.js` und `index.html` (`?v=`)
 `osm/` und `orte.js` (OSM-Grundkarte, Daten © OpenStreetMap contributors, ODbL) erzeugt `tools/build-osm.mjs` aus einem Protomaps-Auszug, gezeichnet wird in `osm.js`. Jeder neue Stand vergrößert das Repository um etwa 210 MB, deshalb nur selten erneuern.
 
 `satellit/` und `satellitdaten.js` (Satellitenbild der ESA WorldCover, CC BY 4.0, gezeichnet in `satellit.js`) erzeugt `tools/build-satellit.py`. Auch hier wächst das Repository mit jedem neuen Stand um die ganze Größe. GitHub Pages erlaubt zusammen höchstens 1 GB.
+
+Scharfe Luftbilder (nur mit Internet) kommen in `satellit.js` von `tiles.versatiles.org`. Regeln: https://versatiles.org/terms/ (kein Laden auf Vorrat, bei Status 429 warten, keine Zusage zur Verfügbarkeit). Für viel Verkehr oder eine App im Store einen eigenen Server oder eine Spende einplanen.

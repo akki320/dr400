@@ -1,6 +1,6 @@
 /* VFR-Karte Deutschland: Anzeige, GPS, Messen, Suche und Steuerung des Downloads. Speicher siehe speicher.js */
 (()=>{
-const V='1.6.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
+const V='1.7.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined) return JSON.parse(localStorage.getItem('ofmde_'+k)); localStorage.setItem('ofmde_'+k,JSON.stringify(v))}catch(e){return null}};
 const dt=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}), num=n=>n.toLocaleString('de-DE');
@@ -14,25 +14,25 @@ const map=L.map('map',{zoomControl:false,minZoom:6,maxZoom:14,center:view.c,zoom
 map.attributionControl.setPrefix(false).addAttribution('© open flightmaps, OpenStreetMap, NASA, Copernicus, ESA WorldCover, DFS');
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
 map.on('moveend',()=>{const c=map.getCenter(); ls('view',{c:[c.lat,c.lng],z:map.getZoom()})});
-let grund=null, sat=false, namen=null; // eigene Grundkarte, wenn eingeschaltet: OSM oder (sat) Satellitenbild mit Ortsnamen. Wo ihr eine Kachel fehlt, bleibt die von open flightmaps
+let grund=null, quelle=null, sat=false, scharf=null, namen=null; // eigene Grundkarte, wenn eingeschaltet: OSM oder (sat) Satellitenbild mit Ortsnamen. Wo ihr eine Kachel fehlt, bleibt die von open flightmaps
 let zyk=null; // angezeigter Zyklus (Beginn in ms)
 const Kacheln=L.GridLayer.extend({
   createTile(p,done){
     const el=document.createElement('div'), k=`${p.z}/${p.x}/${p.y}`, c=S.airac(zyk); el.className='kachel';
     (async()=>{
-      const d=await S.get(c,k).catch(()=>null), nurA=grund&&await (sat?Satellit:OSM).hat(k), u=S.url(c,k), web=!d&&navigator.onLine!==false&&S.inGebiet.has(k);
+      const d=await S.get(c,k).catch(()=>null), nurA=grund&&await quelle.hat(k), u=S.url(c,k), web=!d&&navigator.onLine!==false&&S.inGebiet.has(k);
       const src=d?{b:d.b&&URL.createObjectURL(new Blob([d.b],{type:'image/jpeg'})),a:d.a&&URL.createObjectURL(new Blob([d.a],{type:'image/png'}))}:web?u:{};
       await Promise.all([...(nurA?[]:['b']),...(eb.dfs?[]:['a'])].map(e=>src[e]&&new Promise(ok=>{const i=new Image(); i.alt=''; i.onload=i.onerror=()=>{if(d) URL.revokeObjectURL(src[e]); ok()}; i.style.zIndex=e==='a'?2:1; i.src=src[e]; el.append(i)})));
       done(null,el);
     })();
     return el;
   }});
-const layer=new Kacheln({minNativeZoom:S.Z0,maxNativeZoom:S.Z1,minZoom:6,maxZoom:14,zIndex:3,keepBuffer:3,updateWhenIdle:false});
+const layer=new Kacheln({minNativeZoom:S.Z0,maxNativeZoom:S.Z1,minZoom:6,maxZoom:18,zIndex:3,keepBuffer:3,updateWhenIdle:false});
 const eb={hind:ls('hindernisse')!==false,platz:ls('plaetze')!==false,dfs:ls('dfs')!==false,vfr:ls('vfr')!==false,rel:ls('relief')!==false}; let luft=null, relief=null;
 const ebenen=()=>{const rel=eb.rel&&!!grund&&Gelaende.bereit; for(const [b,k] of [['bHin','hind'],['bPl','platz'],['bDfs','dfs'],['bVfr','vfr']]) $(b).setAttribute('aria-pressed',eb[k]); $('bRel').setAttribute('aria-pressed',rel); $('bVfr').disabled=!eb.dfs; $('bRel').disabled=!grund;
   const rb=rel&&!sat; if(rb&&!relief) relief=Gelaende.ebene().addTo(map); else if(!rb&&relief){relief.remove(); relief=null}
   if(luft&&luft.options.sat!==sat){luft.remove(); luft=null} if(eb.dfs&&!luft) luft=Luftraum.ebene(sat).addTo(map); else if(!eb.dfs&&luft){luft.remove(); luft=null} Hindernisse.an(map,{...eb,rel,sat})};
-const frei=()=>eb.dfs&&!!grund&&(sat?Satellit:OSM).aktuell; // Karte ganz ohne open flightmaps
+const frei=()=>eb.dfs&&!!grund&&quelle.aktuell; // Karte ganz ohne open flightmaps
 const schalten=(k,key,t,ab)=>{eb[k]=!eb[k]; ls(key,eb[k]); map.closePopup(); ebenen(); toast(t+(eb[k]?map.getZoom()<ab?' an. Zum Sehen weiter hineinzoomen.':' an.':' aus.'))};
 $('bHin').onclick=()=>schalten('hind','hindernisse','Hindernisse',9); $('bVfr').onclick=()=>schalten('vfr','vfr','Platzrunden und VFR-Strecken',11); $('bDfs').onclick=()=>{eb.dfs=!eb.dfs; ls('dfs',eb.dfs); map.closePopup(); ebenen(); if(map.hasLayer(layer)) layer.redraw(); zeigen(); toast(eb.dfs?'Lufträume aus den amtlichen Daten der DFS. Antippen zeigt Einzelheiten.':'Lufträume von open flightmaps.')}; $('bPl').onclick=()=>schalten('platz','plaetze','Flugplatzangaben',10); ebenen();
 $('bRel').onclick=()=>{if(!Gelaende.bereit) return gelaendeLaden(true); eb.rel=!eb.rel; ls('relief',eb.rel); map.closePopup(); ebenen()};
@@ -40,9 +40,9 @@ $('bEb').onclick=()=>{const a=$('ebenen').hidden; map.closePopup(); $('ebenen').
 let gjob=null, gfehler=''; async function gelaendeLaden(an){if(gjob) return; gjob={n:0}; gfehler=''; toast(`Gelände wird geladen (${Math.round(Gelaende.MB)} MB) …`); osmZeigen(); try{if(await Gelaende.laden(n=>{gjob.n=n; osmZeigen()},()=>false)){if(an){eb.rel=true; ls('relief',true)} ebenen(); toast('Das Gelände ist auf dem Gerät.')}}catch(e){gfehler=e.message; toast(gfehler)} gjob=null; osmZeigen()}
 /* ---------- OSM-Grundkarte ---------- */
 let ojob=null, ohalt=false, ofehler='';
-/* Gewählt ist „osm“ (Standard), „sat“ oder „ofm“. Fehlt die gewählte Karte auf dem Gerät, gilt die nächste */
-const wahl=()=>{const w=ls('grund')||(ls('osm')===false?'ofm':'osm'); return w==='sat'&&Satellit.bereit?'sat':w!=='ofm'&&OSM.bereit&&OSM.geht?'osm':'ofm'}; let gezeigt='ofm';
-function grundkarte(w,neu){if(w) ls('grund',w); const g=wahl(); $('bOsm').setAttribute('aria-pressed',g==='osm'); $('bSat').setAttribute('aria-pressed',g==='sat'); if(g===gezeigt&&!neu) return; gezeigt=g; for(const l of [grund,namen]) if(l) l.remove(); sat=g==='sat'; grund=sat?Satellit.ebene().addTo(map):g==='osm'?OSM.ebene().addTo(map):null; namen=sat?OSM.namen().addTo(map):null; ebenen(); if(map.hasLayer(layer)) layer.redraw()}
+/* Gewählt ist „osm“ (Standard), „sat“ oder „ofm“. Fehlt die gewählte Karte auf dem Gerät, gilt die nächste. Das Satellitenbild geht mit Internet auch ungeladen, dann liegt die geladene OSM-Karte darunter */
+const LUFT='Luftbilder: <a href="https://versatiles.org/sources/" target="_blank" rel="noopener">Landesvermessungen, VersaTiles</a>'; const wahl=()=>{const w=ls('grund')||(ls('osm')===false?'ofm':'osm'); return w==='sat'&&(Satellit.bereit||navigator.onLine!==false)?'sat':w!=='ofm'&&OSM.bereit&&OSM.geht?'osm':'ofm'}; let gezeigt='ofm';
+function grundkarte(w,neu){if(w) ls('grund',w); const g=wahl(); $('bOsm').setAttribute('aria-pressed',g==='osm'); $('bSat').setAttribute('aria-pressed',g==='sat'); if(g===gezeigt&&!neu) return; gezeigt=g; for(const l of [grund,scharf,namen]) if(l) l.remove(); sat=g==='sat'; quelle=sat&&Satellit.bereit?Satellit:g!=='ofm'&&OSM.bereit&&OSM.geht?OSM:null; grund=quelle&&quelle.ebene().addTo(map); scharf=sat?Satellit.scharf().addTo(map):null; namen=sat?OSM.namen().addTo(map):null; map.setMaxZoom(sat?18:14); map.attributionControl[sat?'addAttribution':'removeAttribution'](LUFT); ebenen(); if(map.hasLayer(layer)) layer.redraw()}
 function osmZeigen(){
   $('osmT').innerHTML=!OSM.geht?'<p class="warn">Dafür ist iOS oder iPadOS 16.4 oder neuer nötig.</p>':ojob?`<progress max="${ojob.of}" value="${ojob.n}"></progress><p>${Math.round(ojob.n)} von ${Math.round(ojob.of)} MB geladen. Bitte die App offen lassen.</p>`:
     `<p>${OSM.bereit?`<span class="ok">Auf dem Gerät.</span> ${OSM.aktuell?`Stand ${OSM.stand}. Umschalten mit der Taste „Ebenen“ auf der Karte. Mit „Lufträume der DFS“ braucht die App die Karte von open flightmaps nicht.`:'Es gibt einen neueren Stand.'}`:`Straßen, Orte, Wälder und Gewässer von OpenStreetMap in den Farben der deutschen OSM-Karte, darüber Lufträume, Flugplätze und Hindernisse.${OSM.teil?` Geladen sind ${Math.floor(OSM.teil*100)} %.`:''}`}</p>`;
@@ -58,12 +58,12 @@ async function osmLaden(){
 $('oLoad').onclick=osmLaden; $('gLoad').onclick=()=>gelaendeLaden(true); $('oDel').onclick=async()=>{const b=$('oDel'); if(b.dataset.ja!=='1'){b.dataset.ja='1'; b.textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{b.dataset.ja=''; b.textContent='OSM-Grundkarte löschen'},4000); return} b.dataset.ja=''; b.textContent='OSM-Grundkarte löschen'; await OSM.leer(); await Gelaende.leer(); grundkarte(null,true); await pruefen(); zeigen()};
 const blatt=id=>{zeigen(); $('sheet').showModal(); $(id).scrollIntoView()}, TEXT={osm:'Grundkarte: OpenStreetMap',sat:'Grundkarte: Satellitenbild',ofm:'Grundkarte: open flightmaps'};
 $('bOsm').onclick=()=>{if(!OSM.bereit||!OSM.geht) return blatt('osm'); grundkarte(gezeigt==='osm'?'ofm':'osm'); zeigen(); toast(TEXT[gezeigt])};
-$('bSat').onclick=()=>{if(!Satellit.bereit) return blatt('sat'); grundkarte(gezeigt==='sat'?'osm':'sat'); zeigen(); toast(TEXT[gezeigt])};
+$('bSat').onclick=()=>{if(!Satellit.bereit&&navigator.onLine===false) return blatt('sat'); grundkarte(gezeigt==='sat'?'osm':'sat'); zeigen(); toast(gezeigt==='sat'&&!Satellit.bereit?'Satellitenbild, nur mit Internet. Für den Flug oben rechts auf das Gerät laden.':TEXT[gezeigt])};
 /* ---------- Satellitenbild ---------- */
 let sjob=null, shalt=false, sfehler='';
 function satZeigen(){
   $('satT').innerHTML=(sjob?`<progress max="${sjob.of}" value="${sjob.n}"></progress><p>${Math.round(sjob.n)} von ${Math.round(sjob.of)} MB geladen. Bitte die App offen lassen.</p>`:
-    `<p>${Satellit.bereit?`<span class="ok">Auf dem Gerät.</span> ${Satellit.aktuell?'Umschalten mit der Taste „Ebenen“ auf der Karte.':'Es gibt einen neueren Stand.'}`:`Ganz Deutschland von oben, mit Ortsnamen darüber und auch offline. Wolkenfreies Bild aus Aufnahmen des Jahres ${Satellit.jahr}, rund 10 m Auflösung: Orte, Wälder, Seen, Autobahnen und große Landebahnen sind zu erkennen, einzelne Häuser nicht.${Satellit.teil?` Geladen sind ${Math.floor(Satellit.teil*100)} %.`:''}`}</p>`)+(sfehler?`<p class="bad">${esc(sfehler)}</p>`:'');
+    `<p>${Satellit.bereit?`<span class="ok">Auf dem Gerät.</span> ${Satellit.aktuell?'Umschalten mit der Taste „Ebenen“ auf der Karte. Mit Internet lädt die App beim Hineinzoomen scharfe Luftbilder dazu.':'Es gibt einen neueren Stand.'}`:`Mit Internet zeigt die App scharfe Luftbilder, auf denen einzelne Häuser zu erkennen sind. Für den Flug ohne Internet lädst du hier ein gröberes Bild von ganz Deutschland: Aufnahmen des Jahres ${Satellit.jahr}, rund 10 m Auflösung, mit Ortsnamen.${Satellit.teil?` Geladen sind ${Math.floor(Satellit.teil*100)} %.`:''}`}</p>`)+(sfehler?`<p class="bad">${esc(sfehler)}</p>`:'');
   $('sLoad').hidden=ios&&!app||Satellit.aktuell; $('sLoad').textContent=sjob?'Anhalten':`${Satellit.teil?'Weiter laden':'Satellitenbild laden'} (etwa ${Math.round(Satellit.MB/10)*10} MB)`; $('sDel').hidden=!!sjob||!Satellit.bereit&&!Satellit.teil;
 }
 async function satLaden(){
@@ -92,7 +92,7 @@ function zeigen(){
   const ca=fr?S.airac(dn.von):c; $('stand').innerHTML=`<b class="${kurz[0]}">${kurz[1]}</b>AIRAC ${ca}`; $('stand').setAttribute('aria-label',`${kurz[1]}, AIRAC ${ca}. Karte verwalten`);
   const sperre=ios&&!app; $('install').hidden=!sperre;
   const row=(a,b,k='')=>`<div class="row"><span>${a}</span><span class="${k}">${b}</span></div>`;
-  let h=fr?row('Karte',`DFS und ${sat?'Satellitenbild':'OpenStreetMap'}, vollständig`,'ok')+row('Kartenstand',`AIRAC ${S.airac(dn.von)}, ${dn.alt?'abgelaufen am':'gültig bis'} ${dt(dn.bis)}`,dn.alt?'bad':''):ohne?row('Grundkarte','nicht geladen','warn'):(alt?'':row('Ganz Deutschland',...(ok?['vollständig','ok']:teil?[`${pz} % geladen`,'warn']:['nicht geladen','warn'])))+row('Angezeigter Kartenstand',`AIRAC ${c}, gültig bis ${dt(S.ende(zyk)-864e5)}`,alt?'bad':'');
+  let h=fr?row('Karte',`DFS und ${quelle===OSM?'OpenStreetMap':'Satellitenbild'}, vollständig`,'ok')+row('Kartenstand',`AIRAC ${S.airac(dn.von)}, ${dn.alt?'abgelaufen am':'gültig bis'} ${dt(dn.bis)}`,dn.alt?'bad':''):ohne?row('Grundkarte','nicht geladen','warn'):(alt?'':row('Ganz Deutschland',...(ok?['vollständig','ok']:teil?[`${pz} % geladen`,'warn']:['nicht geladen','warn'])))+row('Angezeigter Kartenstand',`AIRAC ${c}, gültig bis ${dt(S.ende(zyk)-864e5)}`,alt?'bad':'');
   let u=''; if(alt&&!fr) h+=row('Aktueller Kartenstand',`AIRAC ${cn}, ${teil?pz+' % geladen':'noch nicht geladen'}`,'warn');
   const hi=dn; h+=row('Amtliche Daten der DFS',`${num(Luftraum.info().f)} Lufträume, ${num(hi.n)} Hindernisse, ${num(Flugplaetze.info().n)} Flugplätze, ${hi.alt?'abgelaufen am':'gültig bis'} ${dt(hi.bis)}`,hi.alt?'bad':''); const sv=Strecken.info(); if(eb.dfs) h+=row('Ergänzt aus open flightmaps',`${num(sv.runden)} Platzrunden, ${num(sv.strecken)} VFR-Strecken, ${num(sv.luft)} Lufträume im Ausland, ${sv.alt?'abgelaufen am':'gültig bis'} ${dt(sv.bis)}`,sv.alt?'bad':'');
   if(belegt&&Object.keys(da).length) h+=row('Speicher belegt',`etwa ${num(Math.round(belegt.usage/1e6))} MB`);
@@ -180,13 +180,13 @@ function suchen(){
   R=P.filter(p=>p.s.includes(q)).sort((a,b)=>(b.s.startsWith(q)-a.s.startsWith(q))||a.n.localeCompare(b.n)).slice(0,12);
   $('hits').innerHTML=R.length?R.map((p,i)=>`<button data-i="${i}"><b>${esc(p.i)}</b><span>${esc(p.n)}</span></button>`).join(''):'<p>Kein Flugplatz gefunden</p>'; $('hits').hidden=false;
 }
-function hin(p){$('hits').hidden=true; $('q').value=[p.i,p.n].filter(Boolean).join(' '); $('q').blur(); if(folgt){folgt=false; gpsZeigen()} map.setView(p.ll,12); if(ring) ring.remove(); ring=L.circleMarker(p.ll,{radius:26,color:'#ff3b30',weight:4,fill:false,interactive:false}).addTo(map); setTimeout(()=>{if(ring){ring.remove(); ring=null}},8000)}
+function hin(p){$('hits').hidden=true; $('q').value=[p.i,p.n].filter(Boolean).join(' '); $('q').blur(); if(folgt){folgt=false; gpsZeigen()} map.setView(p.ll,sat?14:12); if(ring) ring.remove(); ring=L.circleMarker(p.ll,{radius:26,color:'#ff3b30',weight:4,fill:false,interactive:false}).addTo(map); setTimeout(()=>{if(ring){ring.remove(); ring=null}},8000)}
 $('q').oninput=suchen; $('q').onfocus=()=>{$('q').select(); suchen()}; $('q').onkeydown=e=>{if(e.key==='Enter'&&R[0]) hin(R[0])};
 $('hits').onclick=e=>{const b=e.target.closest('button'); if(b) hin(R[+b.dataset.i])};
 
 /* ---------- Start ---------- */
 document.addEventListener('visibilitychange',()=>{if(document.hidden) return; wachHalten(); Hindernisse.neu(); if(!job){waehlen(); zeigen(); if(ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden()} if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
-window.addEventListener('online',()=>{layer.redraw(); if(!job&&ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden()});
+window.addEventListener('offline',()=>{grundkarte(); zeigen()}); window.addEventListener('online',()=>{grundkarte(); if(scharf) scharf.redraw(); zeigen(); layer.redraw(); if(!job&&ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden()});
 messZeigen();
 (async()=>{await Promise.all([pruefen(),OSM.pruefen(),Gelaende.pruefen(),Satellit.pruefen()]); grundkarte(); waehlen(); zeigen(); if(ls('osmlaeuft')) osmLaden(); if(ls('satlaeuft')) satLaden(); if(ls('laeuft')) laden(); else if(!Object.keys(da).length&&!frei()) $('stand').click()})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){

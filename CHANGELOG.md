@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.7.0 – 2027-01-01
+- Satellitenbild: Mit Internet lädt die App beim Hineinzoomen scharfe Luftbilder der Landesvermessungen nach (alle 16 Bundesländer, etwa 40 cm je Bildpunkt, bereitgestellt von VersaTiles). Ohne Internet bleibt das gespeicherte 10-m-Bild, ist es nicht geladen, die OSM-Karte
+- Beim Satellitenbild geht der Zoom jetzt bis Stufe 18, und es lässt sich mit Internet auch ohne Herunterladen nutzen
+
 ## Karten-App 1.6.0 – 2027-01-01
 - Neue Grundkarte „Satellitenbild“ für ganz Deutschland mit Ortsnamen, Autobahnnummern und Staatsgrenzen darüber, offline nutzbar (etwa 220 MB, getrennt zu laden). Wolkenfreies Sentinel-2-Bild der ESA WorldCover aus dem Jahr 2021, rund 10 m Auflösung, CC BY 4.0. Erzeugt mit `tools/build-satellit.py`
 - Standard sind jetzt alle Ebenen: OpenStreetMap, Gelände und Höhen, Lufträume der DFS, Platzrunden und VFR-Strecken, Flugplatzangaben und Hindernisse. Eine eigene Auswahl bleibt erhalten

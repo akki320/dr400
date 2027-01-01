@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="karte.css?v=1.6.0">
+<link rel="stylesheet" href="karte.css?v=1.7.0">
 </head>
 <body>
 <div id="map" role="application" aria-label="Karte"></div>
@@ -65,30 +65,31 @@
   <p>Die großen Zahlen gelten je Feld von 30′ × 30′ in hundert Fuß MSL: das höchste Gelände plus 100 m oder die höchste gemeldete Hindernisspitze, je nachdem, was höher ist, aufgerundet. Das ist eine eigene Berechnung ohne weiteren Sicherheitszuschlag und keine Mindestflughöhe. Graue Zahlen mit Stern liegen teilweise im Ausland, dort fehlen Hindernisse. Geländehöhen beim Antippen sind Näherungswerte aus einem Höhenmodell.</p>
   <p>Die Hindernisse stammen aus dem amtlichen Datensatz der DFS. Er enthält in der Regel nur Hindernisse ab etwa 100 m (328 ft) über Grund, niedrigere Masten, Leitungen und Kräne fehlen. An den Zeichen steht die Höhe MSL, in Klammern die Höhe über Grund in Fuß. Sie erscheinen erst beim Hineinzoomen. Nahe Hindernisse sind zusammengefasst, es gilt die höchste Spitze. Ab 1.000 ft über Grund sind sie rot. Außerhalb Deutschlands zeigt die Karte keine Hindernisse.</p>
   <p>Die Flugplatzangaben stammen von der DFS: ICAO-Kennung und Platzhöhe, Name, Frequenz und Landestrecke in Metern. Bei der Landestrecke zählt je Bahn die kürzere Richtung, genannt ist die Bahn mit dem größten Wert. Ohne Angabe fehlt der Wert im Datensatz. Maßgeblich sind Sichtflugkarte und AIP.</p>
-  <p>Das Satellitenbild ist aus vielen Aufnahmen des Jahres 2021 zusammengesetzt. Neuere Bauten, Windräder und Kahlschläge fehlen darin, und Farben von Feldern und Wäldern können abweichen.</p>
+  <p>Mit Internet lädt die App beim Satellitenbild scharfe Luftbilder der Landesvermessungen vom Server tiles.versatiles.org, in Deutschland mit etwa 40 cm je Bildpunkt. Dabei erfährt der Server die IP-Adresse und den Kartenausschnitt. Die Bilder sind je nach Land verschieden alt, werden nicht dauerhaft gespeichert und stehen ohne Internet nicht zur Verfügung. Mit mobilem Internet kostet jeder Ausschnitt Datenvolumen.</p>
+  <p>Das gespeicherte Satellitenbild ist aus vielen Aufnahmen des Jahres 2021 zusammengesetzt. Neuere Bauten, Windräder und Kahlschläge fehlen darin, und Farben von Feldern und Wäldern können abweichen.</p>
   <p>Kurse sind rechtweisend. Die GPS-Höhe ist nicht die Höhe nach Höhenmesser. Ein iPad ohne Mobilfunk hat keinen GPS-Empfänger.</p>
-  <p class="src">Contains information from the open flightmaps database, see www.openflightmaps.org. Karte: <a href="https://www.openflightmaps.org" target="_blank" rel="noopener">© open flightmaps association</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, NASA elevation data. Grundkarte OSM: Daten © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>, aufbereitet aus <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, Farben nach OpenStreetMap Carto DE. Lufträume, Funkfeuer, Meldepunkte, Hindernisse und Funkfrequenzen: <a href="https://aip.dfs.de/datasets/" target="_blank" rel="noopener">© DFS Deutsche Flugsicherung GmbH</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, gekürzt und vereinfacht, Hindernishöhen aufgerundet. Flugplätze, Bahnen und Hubschrauberlandeplätze: © DFS und Flugplatzbetreiber, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, gekürzt. Gelände: produced using Copernicus WorldDEM-30 und WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. Satellitenbild: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, Helligkeit angepasst und verkleinert. Weitere Plätze im Ausland in der Suche: OurAirports. Kartenanzeige: Leaflet. <span id="ver"></span></p>
+  <p class="src">Contains information from the open flightmaps database, see www.openflightmaps.org. Karte: <a href="https://www.openflightmaps.org" target="_blank" rel="noopener">© open flightmaps association</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, NASA elevation data. Grundkarte OSM: Daten © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>, aufbereitet aus <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, Farben nach OpenStreetMap Carto DE. Lufträume, Funkfeuer, Meldepunkte, Hindernisse und Funkfrequenzen: <a href="https://aip.dfs.de/datasets/" target="_blank" rel="noopener">© DFS Deutsche Flugsicherung GmbH</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, gekürzt und vereinfacht, Hindernishöhen aufgerundet. Flugplätze, Bahnen und Hubschrauberlandeplätze: © DFS und Flugplatzbetreiber, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, gekürzt. Gelände: produced using Copernicus WorldDEM-30 und WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. Satellitenbild: © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, Helligkeit angepasst und verkleinert. Luftbilder mit Internet: bereitgestellt von <a href="https://versatiles.org/sources/" target="_blank" rel="noopener">VersaTiles</a> (bearbeitet), Daten: LGL Baden-Württemberg, GeoBasis-DE/LGB, LGV Hamburg, GeoBasis-DE/LVermGeoRP, GeoBasis DE/LVGL-SL, GeoSN, GeoBasis-DE/LVermGeo ST, GDI-Th (<a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>), Bayerische Vermessungsverwaltung, Landesamt GeoInformation Bremen, GeoBasis-DE/M-V, GeoBasis-DE/LGLN, GeoBasis-DE/LVermGeo SH (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>), Geoportal Berlin, HVBG Hessen, Geobasis NRW (dl-de/zero-2-0), Ausland siehe VersaTiles. Weitere Plätze im Ausland in der Suche: OurAirports. Kartenanzeige: Leaflet. <span id="ver"></span></p>
 </dialog>
 <div id="toast" role="status" hidden></div>
 
 <script src="vendor/leaflet.min.js"></script>
-<script src="gebiet.js?v=1.6.0"></script>
-<script src="plaetze.js?v=1.6.0"></script>
-<script src="hindernisdaten.js?v=1.6.0"></script>
-<script src="platzdaten.js?v=1.6.0"></script>
-<script src="ofmdaten.js?v=1.6.0"></script>
-<script src="strecken.js?v=1.6.0"></script>
-<script src="gelaendedaten.js?v=1.6.0"></script>
-<script src="gelaende.js?v=1.6.0"></script>
-<script src="flugplaetze.js?v=1.6.0"></script>
-<script src="luftraumdaten.js?v=1.6.0"></script>
-<script src="luftraum.js?v=1.6.0"></script>
-<script src="hindernisse.js?v=1.6.0"></script>
-<script src="orte.js?v=1.6.0"></script>
-<script src="osm.js?v=1.6.0"></script>
-<script src="satellitdaten.js?v=1.6.0"></script>
-<script src="satellit.js?v=1.6.0"></script>
-<script src="speicher.js?v=1.6.0"></script>
-<script src="karte.js?v=1.6.0"></script>
+<script src="gebiet.js?v=1.7.0"></script>
+<script src="plaetze.js?v=1.7.0"></script>
+<script src="hindernisdaten.js?v=1.7.0"></script>
+<script src="platzdaten.js?v=1.7.0"></script>
+<script src="ofmdaten.js?v=1.7.0"></script>
+<script src="strecken.js?v=1.7.0"></script>
+<script src="gelaendedaten.js?v=1.7.0"></script>
+<script src="gelaende.js?v=1.7.0"></script>
+<script src="flugplaetze.js?v=1.7.0"></script>
+<script src="luftraumdaten.js?v=1.7.0"></script>
+<script src="luftraum.js?v=1.7.0"></script>
+<script src="hindernisse.js?v=1.7.0"></script>
+<script src="orte.js?v=1.7.0"></script>
+<script src="osm.js?v=1.7.0"></script>
+<script src="satellitdaten.js?v=1.7.0"></script>
+<script src="satellit.js?v=1.7.0"></script>
+<script src="speicher.js?v=1.7.0"></script>
+<script src="karte.js?v=1.7.0"></script>
 </body>
 </html>

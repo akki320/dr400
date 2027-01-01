@@ -68,5 +68,5 @@ const Ebene=L.GridLayer.extend({createTile(p,done){
   const sat=this.options.sat; (sat&&!stand?Promise.resolve(null):kachel(`${Math.min(p.z,ZD)}/${Math.floor(p.x/n)}/${Math.floor(p.y/n)}`)).then(q=>{if(q||sat) malen(c,p.z,p.x,p.y,q||{p:{},t:[]},r,sat); done(null,c)}).catch(e=>done(e,c)); return c}});
 window.OSM={pruefen,laden,MB,geht:typeof DecompressionStream!=='undefined',get bereit(){return !!stand},get aktuell(){return stand===I.stand},get teil(){return teil},stand:`${I.stand.slice(6)}.${I.stand.slice(4,6)}.${I.stand.slice(0,4)}`,
   hat:k=>kachel(k).then(Boolean),leer:async()=>{await tx('readwrite',s=>s.clear()); lru.clear(); await pruefen()},
-  ebene:()=>new Ebene({minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:1,keepBuffer:2,updateWhenIdle:false}), namen:()=>new Ebene({sat:true,minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:2,keepBuffer:2,updateWhenIdle:false})};
+  ebene:()=>new Ebene({minNativeZoom:7,maxNativeZoom:14,minZoom:6,maxZoom:18,zIndex:1,keepBuffer:2,updateWhenIdle:false}), namen:()=>new Ebene({sat:true,minNativeZoom:7,minZoom:6,maxZoom:18,zIndex:3,keepBuffer:2,updateWhenIdle:false})};
 })();
