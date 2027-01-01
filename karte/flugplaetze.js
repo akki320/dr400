@@ -21,6 +21,12 @@ window.Flugplaetze={
     }
     return out;
   },
+  /* Platzzeichen mit Bahnrichtung, nur wenn die Luftfahrtebene von open flightmaps aus ist */
+  symbole(x,map,z,o,s){stand(); if(z<8) return []; const out=[], r=z<10?5:z<12?7:9;
+    for(const p of P){if(!p.i&&z<10) continue; const q=map.project(p.p,z), a=q.x-o.x, b=q.y-o.y; if(a<-12||b<-12||a>s.x+12||b>s.y+12) continue; out.push({p,x:a,y:b}); const hart=p.b.some(e=>/ASPH|CONC/.test(e[3])), f=p.a||!p.i?'#6b5a9a':'#0b6fa4', w=p.b[0]&&parseInt(p.b[0][0])*10*Math.PI/180;
+      x.setLineDash([]); x.beginPath(); x.arc(a,b,r,0,7); x.strokeStyle='#fff'; x.lineWidth=4.5; x.stroke(); x.fillStyle=hart?f:'#fff'; x.fill(); x.strokeStyle=f; x.lineWidth=2; x.stroke();
+      if(w||w===0){const u=Math.sin(w)*r*.75, v=-Math.cos(w)*r*.75; x.beginPath(); x.moveTo(a-u,b-v); x.lineTo(a+u,b+v); x.strokeStyle=hart?'#fff':f; x.lineWidth=2.4; x.stroke()}}
+    return out},
   malen(x,L){x.textBaseline='middle'; for(const {t,k,g,h} of L){if(!k[2]) continue; x.fillStyle='rgba(255,255,255,.82)'; x.beginPath(); x.roundRect?x.roundRect(...k,4):x.rect(...k); x.fill();
     x.font=`600 ${g}px -apple-system,BlinkMacSystemFont,Arial,sans-serif`; x.fillStyle='#1b2fa8'; t.forEach((q,i)=>x.fillText(q,k[0]+4,k[1]+3+h*(i+.5)))}},
   text(p){

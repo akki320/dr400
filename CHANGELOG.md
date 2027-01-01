@@ -5,6 +5,11 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.4.0 – 2027-01-01
+- Taste „DFS“: Lufträume C, D und E, Kontrollzonen, TMZ, RMZ, ATZ, Flugbeschränkungs- und Gefahrengebiete, Segelflugsektoren, Fallschirmsprung-, Kunstflug- und Modellfluggebiete, FIS-Bereiche, Funkfeuer, Meldepunkte und Hubschrauberlandeplätze aus den amtlichen Daten der DFS auf der OSM-Karte. Antippen zeigt Grenzen, Zeiten und Frequenzen. Open flightmaps muss dafür nicht geladen sein
+- Nicht in den Daten: Platzrunden, An- und Abflugstrecken, Geländehöhen, Lufträume der Nachbarländer, Angaben zu Militärplätzen
+- Enthalten sind die Stände ab 24.12.2026 und ab 21.01.2027, gültig bis 17.02.2027. Neuer Stand mit `tools/build-luftraum.py`
+
 ## Karten-App 1.3.0 – 2027-01-01
 - Zweite Grundkarte aus OpenStreetMap-Daten in den Farben der deutschen OSM-Karte, darüber Lufträume, Flugplätze und Hindernisse. Umschalten mit der Taste „OSM“, wird getrennt geladen (etwa 210 MB) und funktioniert offline. Datenstand 31.12.2026, kein Ablauf mit dem AIRAC-Zyklus
 - Die Karte wird auf dem Gerät gezeichnet und bleibt auch in den Zoomstufen 13 und 14 scharf
