@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.1.0 – 2027-01-01
+- Hindernisse aus dem amtlichen Datensatz der DFS (ED Obstacles Area 1, CC BY 4.0), rund 26.300 in Deutschland, offline verfügbar und abschaltbar: Höhe MSL und über Grund, Befeuerung, Gruppen, Leitungen und Seilbahnen. Antippen zeigt Einzelheiten
+- Enthalten sind die Stände ab 24.12.2026 und ab 21.01.2027, der Wechsel geschieht von selbst; danach warnt die App. Neuer Stand mit `tools/build-hindernisse.py`
+
 ## Karten-App 1.0.0 – 2027-01-01
 Eigene App im Ordner `karte/`, unabhängig vom Dashboard (dessen Version bleibt 3.2.0).
 - Karte von open flightmaps für ganz Deutschland mit 25 km Rand, Zoomstufen 7 bis 12, auf das Gerät laden (16.599 Kartenteile, etwa 1 GB), Fortsetzen nach Unterbrechung

@@ -39,3 +39,4 @@ Kurzversion: `kurz.html` ist eine einzelne Datei nur mit SkyDemon-Import, Wind u
 ## Karten-App (`karte/`)
 Eigenständige Web-App „VFR-Karte Deutschland“: https://akki320.github.io/dr400/karte/. `speicher.js` lädt die Kacheln in IndexedDB, `karte.js` ist die Oberfläche, `sw.js` speichert die App-Dateien.
 Nach jeder Änderung die Version in `sw.js`, `karte.js` und `index.html` (`?v=`) erhöhen. `gebiet.js` und `plaetze.js` erzeugt `tools/build-karte.js`.
+`hindernisdaten.js` erzeugt `tools/build-hindernisse.py` (lädt den heutigen und den nächsten Stand der DFS). Alle 28 Tage, spätestens zum Ablauf des zweiten Standes, neu bauen.
