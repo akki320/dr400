@@ -119,3 +119,7 @@ struct Angabe: Identifiable {
     var tabelle: [[String]] = []
     var klein: String?
 }
+
+#if DEBUG
+func protokoll(_ t: String) { print(t); fflush(stdout) }
+#endif

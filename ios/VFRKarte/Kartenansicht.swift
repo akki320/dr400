@@ -99,7 +99,7 @@ final class Kartenansicht: UIView, MKMapViewDelegate, UIGestureRecognizerDelegat
     func mapViewDidChangeVisibleRegion(_ m: MKMapView) { beschriftung.mitziehen(); zeiger.setNeedsDisplay() }
     func mapView(_ m: MKMapView, regionDidChangeAnimated a: Bool) {
         guard !erste else { return }
-        beschriftung.neu(); let c = m.centerCoordinate; zustand.ansicht = (c.latitude, c.longitude, zoom)
+        beschriftung.neuWennNoetig(); let c = m.centerCoordinate; zustand.ansicht = (c.latitude, c.longitude, zoom)
     }
 
     // MARK: Gesten
@@ -172,6 +172,12 @@ final class Beschriftung: UIView {
         transform = .identity; bounds = CGRect(origin: .zero, size: ausschnitt!.s); center = CGPoint(x: -dx, y: -dy)
         setNeedsDisplay()
     }
+    /// Kleine Verschiebungen, etwa beim Folgen im Flug, brauchen kein neues Bild
+    func neuWennNoetig() {
+        guard let a = ausschnitt, let k = karte else { return neu() }
+        let e = k.ecke, b = k.bounds.size, x = e.x * a.f - a.o.x - (a.s.width - b.width) / 2, y = e.y * a.f - a.o.y - (a.s.height - b.height) / 2
+        if abs(k.faktor / a.f - 1) > 0.001 || abs(x) > b.width * 0.08 || abs(y) > b.height * 0.08 { neu() }
+    }
     func mitziehen() {
         guard let a = ausschnitt, let k = karte else { return }
         let f = k.faktor, s = f / a.f, e = k.ecke, x = a.o.x * s - e.x * f, y = a.o.y * s - e.y * f
@@ -181,6 +187,9 @@ final class Beschriftung: UIView {
 
     override func draw(_ r: CGRect) {
         guard let c = UIGraphicsGetCurrentContext(), let a = ausschnitt, let z = zustand, let b = z.bestand, let k = karte else { return }
+        #if DEBUG
+        let beginn = CACurrentMediaTime(); defer { protokoll("ZEIT Beschriftung Stufe \(a.z): \(Int((CACurrentMediaTime() - beginn) * 1000)) ms") }
+        #endif
         bloecke = z.platz ? Flugplatz.setzen(b.plaetze, a) : []
         if z.relief { Hoehenfeld.zeichnen(c, a, b.felder, sat: z.sat) }
         strecken = z.vfr ? b.strecken.filter { $0.imBild(a) } : []; Strecke.zeichnen(c, a, strecken)

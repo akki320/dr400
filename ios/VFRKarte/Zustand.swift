@@ -55,6 +55,9 @@ final class Zustand: ObservableObject {
 
     func laden() async {
         guard bestand == nil else { return }
+        #if DEBUG
+        let beginn = Date.now
+        #endif
         do {
             let b = try await Task.detached(priority: .userInitiated) {
                 async let o = Kartenpakete.osm.anzahl, g = Kartenpakete.gelaende.anzahl, s = Kartenpakete.satellit.anzahl
@@ -63,6 +66,7 @@ final class Zustand: ObservableObject {
             bestand = b; karte?.neu()
         } catch { ladefehler = error.localizedDescription }
         #if DEBUG
+        protokoll("ZEIT Laden: \(Int(Date.now.timeIntervalSince(beginn) * 1000)) ms")
         await vorfuehren()
         #endif
     }
@@ -115,7 +119,8 @@ final class Zustand: ObservableObject {
         case "blatt": blattOffen = true
         case "ebenen": ebenenOffen = true
         case "suche": suchtext = "leverk"; sucheOffen = true
-        case "luftbild": await luftbilder.pruefen(.init(name: "EDKL Test, 1 km Umkreis", punkte: [[51.0114, 7.0092]], radius: 1)); print("LUFTBILD geprüft \(String(describing: luftbilder.probe?.mb)) \(luftbilder.fehler ?? "")"); if let g = luftbilder.probe?.gebiet { await luftbilder.laden(g) }; print("LUFTBILD fertig \(luftbilder.liste) \(luftbilder.fehler ?? "")")
+        case "luftbild": await luftbilder.pruefen(.init(name: "EDKL Test, 1 km Umkreis", punkte: [[51.0114, 7.0092]], radius: 1)); protokoll("LUFTBILD geprüft \(String(describing: luftbilder.probe?.mb)) \(luftbilder.fehler ?? "")"); if let g = luftbilder.probe?.gebiet { await luftbilder.laden(g) }; let g = luftbilder.liste.last, k = g.flatMap { try? Luftbildspeicher.kacheln($0) } ?? []; protokoll("LUFTBILD fertig \(g?.fertig ?? false) \(g?.mb ?? 0) MB, lesbar \(k.filter { Luftbildspeicher.lies($0.z, $0.x, $0.y)?.bild != nil }.count) von \(k.count) \(luftbilder.fehler ?? "")")
+        case "daten": await aktualisieren(); protokoll("DATEN \(hinweis ?? "")")
         default: break
         }
     }
