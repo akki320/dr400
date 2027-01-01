@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>VFR-Karte Deutschland</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Luftfahrtkarte von open flightmaps für ganz Deutschland, offline auf iPhone und iPad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VFR-Karte">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="karte.css?v=1.0.0">
+</head>
+<body>
+<div id="map" role="application" aria-label="Karte"></div>
+
+<div id="top">
+  <div id="find"><input id="q" type="search" placeholder="Flugplatz suchen" aria-label="Flugplatz nach Name oder ICAO suchen" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><div id="hits" hidden></div></div>
+  <button id="stand" class="pill"></button>
+</div>
+
+<div id="tools">
+  <button id="bGps" aria-pressed="false" aria-label="Eigene Position anzeigen"><svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.5 3L13.500 21z"/></svg></button>
+  <button id="bMess" aria-pressed="false" aria-label="Kurs und Entfernung messen"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg></button>
+  <div class="zoom"><button id="bIn" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="bOut" aria-label="Verkleinern"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+</div>
+
+<div id="bottom">
+  <div id="mess" class="panel" hidden><div id="messT"></div><div class="btns"><button id="mBack">Letzten löschen</button><button id="mEnd">Fertig</button></div></div>
+  <div id="gps" class="panel" hidden></div>
+</div>
+
+<dialog id="sheet" aria-labelledby="shT">
+  <header><h1 id="shT" tabindex="-1" autofocus>Karte auf dem Gerät</h1><button id="shX" aria-label="Schließen">Fertig</button></header>
+  <div id="install" hidden>
+    <p><b>Zuerst auf den Home-Bildschirm legen.</b> Die App dort hat einen eigenen Speicher. Die Karte muss deshalb in der App geladen werden, nicht hier in Safari.</p>
+    <ol><li>In Safari auf „Teilen“ tippen</li><li>„Zum Home-Bildschirm“ wählen</li><li>„VFR-Karte“ vom Home-Bildschirm öffnen und dort die Karte laden</li></ol>
+  </div>
+  <div id="state"></div>
+  <div id="acts"><button id="load" class="main"></button><button id="del" class="red" hidden>Karte vom Gerät löschen</button></div>
+  <h2>Hinweise</h2>
+  <p>open flightmaps ist keine amtliche Karte und nach eigener Aussage nur als Ergänzung gedacht, nicht als Hauptquelle für die Navigation. NOTAM, aktive Beschränkungsgebiete und kurzfristige Änderungen stehen nicht darin.</p>
+  <p>Kurse sind rechtweisend. Die GPS-Höhe ist nicht die Höhe nach Höhenmesser. Ein iPad ohne Mobilfunk hat keinen GPS-Empfänger.</p>
+  <p class="src">Karte: <a href="https://www.openflightmaps.org" target="_blank" rel="noopener">© open flightmaps association</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, NASA elevation data. Flugplätze in der Suche: OurAirports. Kartenanzeige: Leaflet. <span id="ver"></span></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/leaflet.min.js"></script>
+<script src="gebiet.js?v=1.0.0"></script>
+<script src="plaetze.js?v=1.0.0"></script>
+<script src="speicher.js?v=1.0.0"></script>
+<script src="karte.js?v=1.0.0"></script>
+</body>
+</html>

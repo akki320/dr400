@@ -5,6 +5,12 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.0.0 – 2027-01-01
+Eigene App im Ordner `karte/`, unabhängig vom Dashboard (dessen Version bleibt 3.2.0).
+- Karte von open flightmaps für ganz Deutschland mit 25 km Rand, Zoomstufen 7 bis 12, auf das Gerät laden (16.599 Kartenteile, etwa 1 GB), Fortsetzen nach Unterbrechung
+- Prüfung auf Vollständigkeit bei jedem Start, Warnung bei abgelaufenem AIRAC-Zyklus; der alte Stand bleibt, bis der neue ganz geladen ist
+- GPS-Position mit Track, GS und Strecke der nächsten 5 Minuten, Kurs und Entfernung messen, Flugplatzsuche
+
 ## [3.2.0] – 2027-01-01
 ### Neu
 - Offline nutzen: Das ganze Dashboard wird beim ersten Öffnen vollständig auf dem Gerät gespeichert und danach immer von dort geladen, auch bei schwachem Netz. Auf dem iPhone als App auf den Home-Bildschirm legbar (`app.webmanifest`, Symbole in `assets/`). Seite „Offline nutzen“ mit Bereitschaft und Anleitung (`offline.js`)

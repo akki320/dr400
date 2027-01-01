@@ -35,3 +35,7 @@ Kurzversion: `kurz.html` ist eine einzelne Datei nur mit SkyDemon-Import, Wind u
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 
 Änderungen: siehe [CHANGELOG.md](CHANGELOG.md).
+
+## Karten-App (`karte/`)
+Eigenständige Web-App „VFR-Karte Deutschland“: https://akki320.github.io/dr400/karte/. `speicher.js` lädt die Kacheln in IndexedDB, `karte.js` ist die Oberfläche, `sw.js` speichert die App-Dateien.
+Nach jeder Änderung die Version in `sw.js`, `karte.js` und `index.html` (`?v=`) erhöhen. `gebiet.js` und `plaetze.js` erzeugt `tools/build-karte.js`.

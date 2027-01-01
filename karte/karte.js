@@ -1,0 +1,148 @@
+/* VFR-Karte Deutschland: Anzeige, GPS, Messen, Suche und Steuerung des Downloads. Speicher siehe speicher.js */
+(()=>{
+const V='1.0.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ls=(k,v)=>{try{if(v===undefined) return JSON.parse(localStorage.getItem('ofmde_'+k)); localStorage.setItem('ofmde_'+k,JSON.stringify(v))}catch(e){return null}};
+const dt=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}), num=n=>n.toLocaleString('de-DE');
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1;
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let tt=0; function toast(t,b,f){$('toast').textContent=t; if(b){const x=document.createElement('button'); x.textContent=b; x.onclick=f; $('toast').append(x)} $('toast').hidden=false; clearTimeout(tt); if(!b) tt=setTimeout(()=>$('toast').hidden=true,5000)}
+
+/* ---------- Karte ---------- */
+const view=ls('view')||{c:[51.2,10.3],z:7};
+const map=L.map('map',{zoomControl:false,minZoom:6,maxZoom:14,center:view.c,zoom:view.z,maxBounds:[[44.5,1],[58,20]],maxBoundsViscosity:.6,tap:false});
+map.attributionControl.setPrefix(false).addAttribution('© open flightmaps association, © OpenStreetMap contributors, NASA');
+L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
+map.on('moveend',()=>{const c=map.getCenter(); ls('view',{c:[c.lat,c.lng],z:map.getZoom()})});
+let zyk=null; // angezeigter Zyklus (Beginn in ms)
+const Kacheln=L.GridLayer.extend({
+  createTile(p,done){
+    const el=document.createElement('div'), k=`${p.z}/${p.x}/${p.y}`, c=S.airac(zyk); el.className='kachel';
+    (async()=>{
+      const d=await S.get(c,k).catch(()=>null), u=S.url(c,k), web=!d&&navigator.onLine!==false&&S.inGebiet.has(k);
+      const src=d?{b:d.b&&URL.createObjectURL(new Blob([d.b],{type:'image/jpeg'})),a:d.a&&URL.createObjectURL(new Blob([d.a],{type:'image/png'}))}:web?u:{};
+      await Promise.all(['b','a'].map(e=>src[e]&&new Promise(ok=>{const i=new Image(); i.alt=''; i.onload=i.onerror=()=>{if(d) URL.revokeObjectURL(src[e]); ok()}; i.style.zIndex=e==='a'?2:1; i.src=src[e]; el.append(i)})));
+      done(null,el);
+    })();
+    return el;
+  }});
+const layer=new Kacheln({minNativeZoom:S.Z0,maxNativeZoom:S.Z1,minZoom:6,maxZoom:14,keepBuffer:3,updateWhenIdle:false});
+$('bIn').onclick=()=>map.zoomIn(); $('bOut').onclick=()=>map.zoomOut();
+
+/* ---------- Kartenstand und Download ---------- */
+let da={}, job=null, fehler='', halt=false, belegt=null; // da: Zyklus → Zahl gespeicherter Kacheln
+const voll=c=>(da[c]||0)>=S.liste.length, jetzt=()=>S.start(Date.now());
+async function pruefen(){
+  da={}; try{for(const c of await S.zyklen()) da[c]=await S.count(c)}catch(e){fehler='Der Speicher dieses Geräts lässt sich nicht öffnen.'}
+  try{belegt=await navigator.storage.estimate()}catch(e){}
+}
+/* Gezeigt wird der heutige Zyklus, sobald er ganz geladen ist. Bis dahin bleibt ein älterer vollständiger in Gebrauch, mit Warnung */
+function waehlen(){
+  const n=jetzt(); let z=n; if(!voll(S.airac(n))) for(let i=1;i<=26;i++) if(voll(S.airac(n-i*28*864e5))){z=n-i*28*864e5; break}
+  if(z!==zyk){zyk=z; if(map.hasLayer(layer)) layer.redraw(); else layer.addTo(map)}
+}
+function zeigen(){
+  const c=S.airac(zyk), n=jetzt(), alt=zyk<n, cn=S.airac(n), ok=voll(cn), teil=da[cn]||0, ges=S.liste.length, pz=Math.floor(teil/ges*100);
+  const kurz=job?['warn',`Lädt ${Math.floor(job.n/job.of*100)} %`]:alt?['bad','Karte abgelaufen']:ok?['ok','Offline bereit']:teil?['warn',`Nur ${pz} % geladen`]:['warn','Nicht geladen'];
+  $('stand').innerHTML=`<b class="${kurz[0]}">${kurz[1]}</b>AIRAC ${c}`; $('stand').setAttribute('aria-label',`${kurz[1]}, AIRAC ${c}. Karte verwalten`);
+  const sperre=ios&&!app; $('install').hidden=!sperre;
+  const row=(a,b,k='')=>`<div class="row"><span>${a}</span><span class="${k}">${b}</span></div>`;
+  let h=(alt?'':row('Ganz Deutschland',...(ok?['vollständig','ok']:teil?[`${pz} % geladen`,'warn']:['nicht geladen','warn'])))+row('Angezeigter Kartenstand',`AIRAC ${c}, gültig bis ${dt(S.ende(zyk)-864e5)}`,alt?'bad':'');
+  if(alt) h+=row('Aktueller Kartenstand',`AIRAC ${cn}, ${teil?pz+' % geladen':'noch nicht geladen'}`,'warn');
+  if(belegt&&Object.keys(da).length) h+=row('Speicher belegt',`etwa ${num(Math.round(belegt.usage/1e6))} MB`);
+  if(job) h+=`<progress max="${job.of}" value="${job.n}"></progress><p>${num(job.n)} von ${num(job.of)} Kartenteilen, ${num(Math.round(job.mb/1e6))} MB geladen. Bitte die App offen lassen. Nach einer Unterbrechung geht es an derselben Stelle weiter.</p>`;
+  else if(!ok&&!sperre) h+='<p>Am besten im WLAN laden. Die App muss dabei offen bleiben.</p>';
+  if(fehler) h+=`<p class="bad">${esc(fehler)}</p>`;
+  $('state').innerHTML=h;
+  $('load').hidden=ok||sperre; $('load').textContent=job?'Anhalten':teil?'Weiter laden':(alt?'Neuen Kartenstand laden':'Ganz Deutschland laden')+' (etwa 1 GB)';
+  $('del').hidden=!!job||!Object.values(da).some(Boolean);
+}
+let wach=null; const wachHalten=async()=>{try{if((job||gpsId!=null)&&!document.hidden){if(!wach||wach.released) wach=await navigator.wakeLock.request('screen')} else if(wach){await wach.release(); wach=null}}catch(e){}};
+async function laden(){
+  if(job){halt=true; return}
+  const z=jetzt(), c=S.airac(z); fehler=''; halt=false; job={n:da[c]||0,of:S.liste.length,mb:0}; ls('laeuft',true); zeigen(); wachHalten();
+  let t=0, ganz=false;
+  try{
+    try{await navigator.storage.persist()}catch(e){}
+    if(!await S.vorhanden(c).catch(()=>{throw new Error('Keine Verbindung zum Kartenserver.')})) throw new Error(`open flightmaps hat den Kartenstand AIRAC ${c} noch nicht veröffentlicht. Bitte später noch einmal versuchen.`);
+    ganz=await S.laden(c,(n,of,mb)=>{job.n=n; job.mb=mb; da[c]=n; if(Date.now()-t>400){t=Date.now(); zeigen()}},()=>halt);
+  }catch(e){fehler=e&&e.name==='QuotaExceededError'?'Der freie Speicher auf dem Gerät reicht nicht. Nach dem Löschen anderer Daten geht es hier weiter.':e.message; if(!/Quota/.test(e.name)) fehler+=' Geladenes bleibt erhalten.'}
+  job=null; if(halt||ganz||!document.hidden) ls('laeuft',false); await pruefen();
+  if(voll(c)){for(const x in da) if(x!==c){await S.del(x).catch(()=>{})} await pruefen(); toast('Die Karte ist vollständig auf dem Gerät.')}
+  waehlen(); layer.redraw(); zeigen(); wachHalten();
+}
+$('load').onclick=laden;
+$('del').onclick=async()=>{if($('del').dataset.ja!=='1'){$('del').dataset.ja='1'; $('del').textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{$('del').dataset.ja=''; $('del').textContent='Karte vom Gerät löschen'},4000); return}
+  $('del').dataset.ja=''; $('del').textContent='Karte vom Gerät löschen'; await S.leer(); fehler=''; await pruefen(); waehlen(); layer.redraw(); zeigen()};
+$('stand').onclick=()=>{zeigen(); $('sheet').showModal()}; $('shX').onclick=()=>$('sheet').close(); $('sheet').onclick=e=>{if(e.target===$('sheet')) $('sheet').close()};
+$('ver').textContent='Version '+V+'.';
+
+/* ---------- GPS ---------- */
+let gpsId=null, folgt=false, pos=null, ich=null, kreis=null, voraus=null, uhr=0;
+const KT=1.943844, FT=3.28084, drei=n=>String(Math.round(n)%360||360).padStart(3,'0');
+const ziel=(la,lo,tc,nm)=>{const d=nm/60*D2R, a=la*D2R, t=tc*D2R, b=Math.asin(Math.sin(a)*Math.cos(d)+Math.cos(a)*Math.sin(d)*Math.cos(t)); return [b/D2R,lo+Math.atan2(Math.sin(t)*Math.sin(d)*Math.cos(a),Math.cos(d)-Math.sin(a)*Math.sin(b))/D2R]};
+function gpsZeigen(){
+  $('bGps').setAttribute('aria-pressed',gpsId==null?'false':folgt?'true':'mixed'); $('gps').hidden=gpsId==null; if(gpsId==null) return;
+  if(!pos){$('gps').innerHTML='<p>GPS-Position wird gesucht …</p>'; return}
+  const c=pos.coords, alt=Date.now()-pos.timestamp>15000, v=c.speed, fahrt=v!=null&&v>1.5, f=(l,w,e)=>`<div><span>${l}</span><b>${w}</b> <small>${e}</small></div>`;
+  $('gps').innerHTML=alt?`<p class="bad"><b>Kein aktuelles GPS-Signal.</b> Letzte Position vor ${Math.round((Date.now()-pos.timestamp)/1000)} s.</p>`:
+    f('Track',fahrt&&c.heading!=null&&!isNaN(c.heading)?drei(c.heading)+'°':'–','')+f('GS',v!=null?Math.round(v*KT):'–','kt')+f('GPS-Höhe',c.altitude!=null?num(Math.round(c.altitude*FT/10)*10):'–','ft')+f('Genauigkeit','±'+Math.round(c.accuracy),'m');
+  const ll=[c.latitude,c.longitude], r=fahrt&&c.heading!=null&&!isNaN(c.heading);
+  const farbe=alt?'#8e8e93':'#007aff', svg=r?`<svg viewBox="0 0 44 44" style="transform:rotate(${c.heading}deg)"><path d="M22 5 35 37 22 30 9 37z" fill="${farbe}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`:`<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="10" fill="${farbe}" stroke="#fff" stroke-width="4"/></svg>`;
+  const icon=L.divIcon({className:'ich',html:svg,iconSize:[44,44],iconAnchor:[22,22]});
+  if(!ich){ich=L.marker(ll,{icon,interactive:false,keyboard:false,zIndexOffset:1000}).addTo(map); kreis=L.circle(ll,{radius:c.accuracy,color:'#007aff',weight:1,fillOpacity:.1,interactive:false}).addTo(map); voraus=L.layerGroup().addTo(map)}
+  ich.setLatLng(ll).setIcon(icon); kreis.setLatLng(ll).setRadius(c.accuracy); voraus.clearLayers();
+  if(r&&!alt&&v*KT>25){const nm=v*KT/12; L.polyline([ll,ziel(...ll,c.heading,nm)],{color:'#fff',weight:6,interactive:false}).addTo(voraus); L.polyline([ll,ziel(...ll,c.heading,nm)],{color:'#007aff',weight:3,interactive:false}).addTo(voraus)} // Strecke der nächsten 5 Minuten
+}
+function gpsAus(t){if(gpsId!=null) navigator.geolocation.clearWatch(gpsId); gpsId=null; folgt=false; pos=null; clearInterval(uhr); [ich,kreis,voraus].forEach(l=>l&&l.remove()); ich=kreis=voraus=null; gpsZeigen(); wachHalten(); if(t) toast(t)}
+function gpsAn(){
+  if(!navigator.geolocation) return toast('Dieses Gerät gibt keine Position weiter.');
+  folgt=true; let erst=true;
+  gpsId=navigator.geolocation.watchPosition(p=>{pos=p; gpsZeigen(); if(folgt){const ll=[p.coords.latitude,p.coords.longitude]; if(erst) map.setView(ll,Math.max(map.getZoom(),10)); else map.panTo(ll,{animate:true})} erst=false},
+    e=>{if(e.code===1) gpsAus('Der Zugriff auf den Standort ist nicht erlaubt. Bitte in den Einstellungen des Geräts freigeben.')},{enableHighAccuracy:true,maximumAge:1000,timeout:30000});
+  uhr=setInterval(gpsZeigen,2000); gpsZeigen(); wachHalten();
+}
+/* Erster Tipp: an und folgen. Nach dem Verschieben: wieder zentrieren. Tipp beim Folgen: aus */
+$('bGps').onclick=()=>{if(gpsId==null) gpsAn(); else if(folgt) gpsAus(); else{folgt=true; if(pos) map.panTo([pos.coords.latitude,pos.coords.longitude]); gpsZeigen()}};
+map.on('dragstart',()=>{if(folgt){folgt=false; gpsZeigen()}});
+
+/* ---------- Kurs und Entfernung messen ---------- */
+let misst=false, pts=ls('mess')||[]; const linie=L.layerGroup().addTo(map);
+function bein(a,b){
+  const p1=a[0]*D2R, p2=b[0]*D2R, dl=(b[1]-a[1])*D2R, h=Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return {nm:2*Math.asin(Math.sqrt(h))*6371.0088/1.852,tc:(Math.atan2(dl,Math.asinh(Math.tan(p2))-Math.asinh(Math.tan(p1)))/D2R+360)%360}; // Kurs wie mit dem Kursdreieck am mittleren Meridian
+}
+function messZeigen(){
+  $('bMess').setAttribute('aria-pressed',misst); $('mess').hidden=!misst; linie.clearLayers(); ls('mess',pts); $('mBack').disabled=!pts.length;
+  const B=pts.slice(1).map((p,i)=>bein(pts[i],p));
+  if(pts.length>1) for(const o of [{color:'#fff',weight:8,opacity:.9},{color:'#d1007f',weight:4}]) L.polyline(pts,{...o,interactive:false}).addTo(linie);
+  pts.forEach((p,i)=>{const m=L.marker(p,{draggable:misst,keyboard:false,interactive:misst,icon:L.divIcon({className:'',html:'<svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="7" fill="#d1007f" stroke="#fff" stroke-width="3"/></svg>',iconSize:[44,44],iconAnchor:[22,22]})}).addTo(linie); m.on('dragend',()=>{const q=m.getLatLng(); pts[i]=[q.lat,q.lng]; messZeigen()})});
+  B.forEach((b,i)=>{const a=map.latLngToLayerPoint(pts[i]), e=map.latLngToLayerPoint(pts[i+1]); if(a.distanceTo(e)<90) return; L.marker(map.layerPointToLatLng(a.add(e).divideBy(2)),{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="mlab">${drei(b.tc)}° ${b.nm.toFixed(1).replace('.',',')} NM</div>`})}).addTo(linie)});
+  $('messT').innerHTML=!B.length?`<p>${pts.length?'Nächsten Punkt antippen.':'Startpunkt auf der Karte antippen.'}</p>`:'<table>'+B.map((b,i)=>`<tr><td>Abschnitt ${i+1}</td><td>rwK ${drei(b.tc)}°</td><td>${b.nm.toFixed(1).replace('.',',')} NM</td></tr>`).join('')+(B.length>1?`<tr><td>Gesamt</td><td></td><td>${B.reduce((s,b)=>s+b.nm,0).toFixed(1).replace('.',',')} NM</td></tr>`:'')+'</table>';
+  $('messT').scrollTop=1e6;
+}
+map.on('click',e=>{$('hits').hidden=true; $('q').blur(); if(misst){pts.push([e.latlng.lat,e.latlng.lng]); messZeigen()}}); map.on('zoomend',()=>messZeigen());
+$('bMess').onclick=()=>{misst=!misst; messZeigen()}; $('mBack').onclick=()=>{pts.pop(); messZeigen()}; $('mEnd').onclick=()=>{misst=false; messZeigen()};
+
+/* ---------- Flugplatzsuche ---------- */
+const P=PLAETZE.split('\n').map(l=>{const [i,la,lo,...n]=l.split(';'); return {i,ll:[+la,+lo],n:n.join(';')}}), glatt=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+P.forEach(p=>p.s=glatt(p.i+' '+p.n)); let ring=null, R=[];
+function suchen(){
+  const q=glatt($('q').value.trim()); if(q.length<2){$('hits').hidden=true; R=[]; return}
+  R=P.filter(p=>p.s.includes(q)).sort((a,b)=>(b.s.startsWith(q)-a.s.startsWith(q))||a.n.localeCompare(b.n)).slice(0,12);
+  $('hits').innerHTML=R.length?R.map((p,i)=>`<button data-i="${i}"><b>${esc(p.i)}</b><span>${esc(p.n)}</span></button>`).join(''):'<p>Kein Flugplatz gefunden</p>'; $('hits').hidden=false;
+}
+function hin(p){$('hits').hidden=true; $('q').value=p.i+' '+p.n; $('q').blur(); if(folgt){folgt=false; gpsZeigen()} map.setView(p.ll,12); if(ring) ring.remove(); ring=L.circleMarker(p.ll,{radius:26,color:'#ff3b30',weight:4,fill:false,interactive:false}).addTo(map); setTimeout(()=>{if(ring){ring.remove(); ring=null}},8000)}
+$('q').oninput=suchen; $('q').onfocus=()=>{$('q').select(); suchen()}; $('q').onkeydown=e=>{if(e.key==='Enter'&&R[0]) hin(R[0])};
+$('hits').onclick=e=>{const b=e.target.closest('button'); if(b) hin(R[+b.dataset.i])};
+
+/* ---------- Start ---------- */
+document.addEventListener('visibilitychange',()=>{if(document.hidden) return; wachHalten(); if(!job){waehlen(); zeigen(); if(ls('laeuft')) laden()} if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+window.addEventListener('online',()=>{layer.redraw(); if(!job&&ls('laeuft')) laden()});
+messZeigen();
+(async()=>{await pruefen(); waehlen(); zeigen(); if(ls('laeuft')) laden(); else if(!Object.keys(da).length) $('stand').click()})();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  const neu=!!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(neu) toast('Eine neue Version ist geladen.','Jetzt öffnen',()=>location.reload())});
+}
+})();
