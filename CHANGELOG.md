@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.3.0 – 2027-01-01
+- Zweite Grundkarte aus OpenStreetMap-Daten in den Farben der deutschen OSM-Karte, darüber Lufträume, Flugplätze und Hindernisse. Umschalten mit der Taste „OSM“, wird getrennt geladen (etwa 210 MB) und funktioniert offline. Datenstand 31.12.2026, kein Ablauf mit dem AIRAC-Zyklus
+- Die Karte wird auf dem Gerät gezeichnet und bleibt auch in den Zoomstufen 13 und 14 scharf
+
 ## Karten-App 1.2.0 – 2027-01-01
 - Flugplatzangaben der DFS wie auf der ICAO-Karte: ICAO-Kennung und Platzhöhe, Name, Frequenz, Landestrecke. Antippen zeigt alle Frequenzen und Bahnen mit TORA und LDA. 1.123 Plätze einschließlich Segelflug- und UL-Gelände, abschaltbar und auch in der Suche
 - Hindernisse jetzt aus dem Snapshot der DFS statt aus der Ausgabe NOW: 150 Einträge neu oder geändert, 84 entfallen

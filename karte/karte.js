@@ -1,6 +1,6 @@
 /* VFR-Karte Deutschland: Anzeige, GPS, Messen, Suche und Steuerung des Downloads. Speicher siehe speicher.js */
 (()=>{
-const V='1.2.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
+const V='1.3.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined) return JSON.parse(localStorage.getItem('ofmde_'+k)); localStorage.setItem('ofmde_'+k,JSON.stringify(v))}catch(e){return null}};
 const dt=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}), num=n=>n.toLocaleString('de-DE');
@@ -14,22 +14,39 @@ const map=L.map('map',{zoomControl:false,minZoom:6,maxZoom:14,center:view.c,zoom
 map.attributionControl.setPrefix(false).addAttribution('© open flightmaps, OpenStreetMap, NASA, DFS');
 L.control.scale({imperial:false,position:'bottomleft'}).addTo(map);
 map.on('moveend',()=>{const c=map.getCenter(); ls('view',{c:[c.lat,c.lng],z:map.getZoom()})});
+let grund=null; // OSM-Grundkarte, wenn eingeschaltet. Wo ihr eine Kachel fehlt, bleibt die von open flightmaps
 let zyk=null; // angezeigter Zyklus (Beginn in ms)
 const Kacheln=L.GridLayer.extend({
   createTile(p,done){
     const el=document.createElement('div'), k=`${p.z}/${p.x}/${p.y}`, c=S.airac(zyk); el.className='kachel';
     (async()=>{
-      const d=await S.get(c,k).catch(()=>null), u=S.url(c,k), web=!d&&navigator.onLine!==false&&S.inGebiet.has(k);
+      const d=await S.get(c,k).catch(()=>null), nurA=grund&&await OSM.hat(k), u=S.url(c,k), web=!d&&navigator.onLine!==false&&S.inGebiet.has(k);
       const src=d?{b:d.b&&URL.createObjectURL(new Blob([d.b],{type:'image/jpeg'})),a:d.a&&URL.createObjectURL(new Blob([d.a],{type:'image/png'}))}:web?u:{};
-      await Promise.all(['b','a'].map(e=>src[e]&&new Promise(ok=>{const i=new Image(); i.alt=''; i.onload=i.onerror=()=>{if(d) URL.revokeObjectURL(src[e]); ok()}; i.style.zIndex=e==='a'?2:1; i.src=src[e]; el.append(i)})));
+      await Promise.all((nurA?['a']:['b','a']).map(e=>src[e]&&new Promise(ok=>{const i=new Image(); i.alt=''; i.onload=i.onerror=()=>{if(d) URL.revokeObjectURL(src[e]); ok()}; i.style.zIndex=e==='a'?2:1; i.src=src[e]; el.append(i)})));
       done(null,el);
     })();
     return el;
   }});
-const layer=new Kacheln({minNativeZoom:S.Z0,maxNativeZoom:S.Z1,minZoom:6,maxZoom:14,keepBuffer:3,updateWhenIdle:false});
+const layer=new Kacheln({minNativeZoom:S.Z0,maxNativeZoom:S.Z1,minZoom:6,maxZoom:14,zIndex:2,keepBuffer:3,updateWhenIdle:false});
 const eb={hind:ls('hindernisse')!==false,platz:ls('plaetze')!==false}; const ebenen=()=>{$('bHin').setAttribute('aria-pressed',eb.hind); $('bPl').setAttribute('aria-pressed',eb.platz); Hindernisse.an(map,eb.hind,eb.platz)};
 const schalten=(k,key,t,ab)=>{eb[k]=!eb[k]; ls(key,eb[k]); map.closePopup(); ebenen(); toast(t+(eb[k]?map.getZoom()<ab?' an. Zum Sehen weiter hineinzoomen.':' an.':' aus.'))};
 $('bHin').onclick=()=>schalten('hind','hindernisse','Hindernisse',9); $('bPl').onclick=()=>schalten('platz','plaetze','Flugplatzangaben',10); ebenen();
+/* ---------- OSM-Grundkarte ---------- */
+let ojob=null, ohalt=false, ofehler='';
+function grundkarte(an){ls('osm',an); const soll=an&&OSM.bereit&&OSM.geht; $('bOsm').setAttribute('aria-pressed',!!soll); if(soll===!!grund) return; if(grund) grund.remove(); grund=soll?OSM.ebene().addTo(map):null; if(map.hasLayer(layer)) layer.redraw()}
+function osmZeigen(){
+  $('osmT').innerHTML=!OSM.geht?'<p class="warn">Dafür ist iOS oder iPadOS 16.4 oder neuer nötig.</p>':ojob?`<progress max="${ojob.of}" value="${ojob.n}"></progress><p>${Math.round(ojob.n)} von ${Math.round(ojob.of)} MB geladen. Bitte die App offen lassen.</p>`:
+    `<p>${OSM.bereit?`<span class="ok">Auf dem Gerät.</span> ${OSM.aktuell?`Stand ${OSM.stand}. Umschalten mit der Taste „OSM“ auf der Karte.`:'Es gibt einen neueren Stand.'}`:`Straßen, Orte, Wälder und Gewässer von OpenStreetMap in den Farben der deutschen OSM-Karte, darüber Lufträume, Flugplätze und Hindernisse.${OSM.teil?` Geladen sind ${Math.floor(OSM.teil*100)} %.`:''}`}</p>`;
+  if(ofehler) $('osmT').innerHTML+=`<p class="bad">${esc(ofehler)}</p>`;
+  const sperre=ios&&!app; $('oLoad').hidden=!OSM.geht||sperre||OSM.aktuell; $('oLoad').textContent=ojob?'Anhalten':`${OSM.teil?'Weiter laden':'OSM-Grundkarte laden'} (etwa ${Math.round(OSM.MB/10)*10} MB)`; $('oDel').hidden=!!ojob||!OSM.bereit&&!OSM.teil;
+}
+async function osmLaden(){
+  if(ojob){ohalt=true; return} ohalt=false; ofehler=''; ojob={n:0,of:OSM.MB}; ls('osmlaeuft',true); osmZeigen(); wachHalten(); let ganz=false;
+  try{try{await navigator.storage.persist()}catch(e){} ganz=await OSM.laden((n,of)=>{ojob.n=n; ojob.of=of; osmZeigen()},()=>ohalt)}catch(e){ofehler=(e&&e.name==='QuotaExceededError'?'Der freie Speicher auf dem Gerät reicht nicht.':e.message)+' Geladenes bleibt erhalten.'}
+  ojob=null; if(ohalt||ganz||!document.hidden) ls('osmlaeuft',false); await OSM.pruefen(); osmZeigen(); if(ganz){grundkarte(false); grundkarte(true); toast('Die OSM-Grundkarte ist auf dem Gerät.')} await pruefen(); zeigen(); wachHalten();
+}
+$('oLoad').onclick=osmLaden; $('oDel').onclick=async()=>{const b=$('oDel'); if(b.dataset.ja!=='1'){b.dataset.ja='1'; b.textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{b.dataset.ja=''; b.textContent='OSM-Grundkarte löschen'},4000); return} b.dataset.ja=''; b.textContent='OSM-Grundkarte löschen'; await OSM.leer(); grundkarte(false); await pruefen(); zeigen()};
+$('bOsm').onclick=()=>{if(!OSM.bereit||!OSM.geht){zeigen(); $('sheet').showModal(); $('osm').scrollIntoView(); return} const an=!grund; grundkarte(an); toast(an?'Grundkarte: OpenStreetMap':'Grundkarte: open flightmaps')};
 $('bIn').onclick=()=>map.zoomIn(); $('bOut').onclick=()=>map.zoomOut();
 
 /* ---------- Kartenstand und Download ---------- */
@@ -57,11 +74,11 @@ function zeigen(){
   if(job) h+=`<progress max="${job.of}" value="${job.n}"></progress><p>${num(job.n)} von ${num(job.of)} Kartenteilen, ${num(Math.round(job.mb/1e6))} MB geladen. Bitte die App offen lassen. Nach einer Unterbrechung geht es an derselben Stelle weiter.</p>`;
   else if(!ok&&!sperre) h+='<p>Am besten im WLAN laden. Die App muss dabei offen bleiben.</p>';
   if(fehler) h+=`<p class="bad">${esc(fehler)}</p>`;
-  $('state').innerHTML=h;
+  $('state').innerHTML=h; osmZeigen();
   $('load').hidden=ok||sperre; $('load').textContent=job?'Anhalten':teil?'Weiter laden':(alt?'Neuen Kartenstand laden':'Ganz Deutschland laden')+' (etwa 1 GB)';
   $('del').hidden=!!job||!Object.values(da).some(Boolean);
 }
-let wach=null; const wachHalten=async()=>{try{if((job||gpsId!=null)&&!document.hidden){if(!wach||wach.released) wach=await navigator.wakeLock.request('screen')} else if(wach){await wach.release(); wach=null}}catch(e){}};
+let wach=null; const wachHalten=async()=>{try{if((job||ojob||gpsId!=null)&&!document.hidden){if(!wach||wach.released) wach=await navigator.wakeLock.request('screen')} else if(wach){await wach.release(); wach=null}}catch(e){}};
 async function laden(){
   if(job){halt=true; return}
   const z=jetzt(), c=S.airac(z); fehler=''; halt=false; job={n:da[c]||0,of:S.liste.length,mb:0}; ls('laeuft',true); zeigen(); wachHalten();
@@ -76,8 +93,8 @@ async function laden(){
   waehlen(); layer.redraw(); zeigen(); wachHalten();
 }
 $('load').onclick=laden;
-$('del').onclick=async()=>{if($('del').dataset.ja!=='1'){$('del').dataset.ja='1'; $('del').textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{$('del').dataset.ja=''; $('del').textContent='Karte vom Gerät löschen'},4000); return}
-  $('del').dataset.ja=''; $('del').textContent='Karte vom Gerät löschen'; await S.leer(); fehler=''; await pruefen(); waehlen(); layer.redraw(); zeigen()};
+$('del').onclick=async()=>{if($('del').dataset.ja!=='1'){$('del').dataset.ja='1'; $('del').textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{$('del').dataset.ja=''; $('del').textContent='Luftfahrtkarte vom Gerät löschen'},4000); return}
+  $('del').dataset.ja=''; $('del').textContent='Luftfahrtkarte vom Gerät löschen'; await S.leer(); fehler=''; await pruefen(); waehlen(); layer.redraw(); zeigen()};
 $('stand').onclick=()=>{zeigen(); $('sheet').showModal()}; $('shX').onclick=()=>$('sheet').close(); $('sheet').onclick=e=>{if(e.target===$('sheet')) $('sheet').close()};
 $('ver').textContent='Version '+V+'.';
 
@@ -142,10 +159,10 @@ $('q').oninput=suchen; $('q').onfocus=()=>{$('q').select(); suchen()}; $('q').on
 $('hits').onclick=e=>{const b=e.target.closest('button'); if(b) hin(R[+b.dataset.i])};
 
 /* ---------- Start ---------- */
-document.addEventListener('visibilitychange',()=>{if(document.hidden) return; wachHalten(); Hindernisse.neu(); if(!job){waehlen(); zeigen(); if(ls('laeuft')) laden()} if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
-window.addEventListener('online',()=>{layer.redraw(); if(!job&&ls('laeuft')) laden()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) return; wachHalten(); Hindernisse.neu(); if(!job){waehlen(); zeigen(); if(ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden()} if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+window.addEventListener('online',()=>{layer.redraw(); if(!job&&ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden()});
 messZeigen();
-(async()=>{await pruefen(); waehlen(); zeigen(); if(ls('laeuft')) laden(); else if(!Object.keys(da).length) $('stand').click()})();
+(async()=>{await Promise.all([pruefen(),OSM.pruefen()]); if(ls('osm')) grundkarte(true); waehlen(); zeigen(); if(ls('osmlaeuft')) osmLaden(); if(ls('laeuft')) laden(); else if(!Object.keys(da).length) $('stand').click()})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
   const neu=!!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(neu) toast('Eine neue Version ist geladen.','Jetzt öffnen',()=>location.reload())});

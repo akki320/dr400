@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
-<link rel="stylesheet" href="karte.css?v=1.2.0">
+<link rel="stylesheet" href="karte.css?v=1.3.0">
 </head>
 <body>
 <div id="map" role="application" aria-label="Karte"></div>
@@ -29,6 +29,7 @@
   <button id="bMess" aria-pressed="false" aria-label="Kurs und Entfernung messen"><svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg></button>
   <button id="bPl" aria-pressed="true" aria-label="Flugplatzangaben anzeigen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M8.5 14.5l7-5M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></button>
   <button id="bHin" aria-pressed="true" aria-label="Hindernisse anzeigen"><svg viewBox="0 0 24 24"><path d="M6 20 12 7l6 13M12 2v1.5M6.5 4.5l1 1M17.5 4.5l-1 1"/></svg></button>
+  <button id="bOsm" aria-pressed="false" aria-label="OpenStreetMap als Grundkarte">OSM</button>
   <div class="zoom"><button id="bIn" aria-label="Vergrößern"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="bOut" aria-label="Verkleinern"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
 </div>
 
@@ -44,24 +45,27 @@
     <ol><li>In Safari auf „Teilen“ tippen</li><li>„Zum Home-Bildschirm“ wählen</li><li>„VFR-Karte“ vom Home-Bildschirm öffnen und dort die Karte laden</li></ol>
   </div>
   <div id="state"></div>
-  <div id="acts"><button id="load" class="main"></button><button id="del" class="red" hidden>Karte vom Gerät löschen</button></div>
+  <div class="acts"><button id="load" class="main"></button><button id="del" class="red" hidden>Luftfahrtkarte vom Gerät löschen</button></div>
+  <section id="osm"><h2>Grundkarte OpenStreetMap</h2><div id="osmT"></div><div class="acts"><button id="oLoad" class="main"></button><button id="oDel" class="red" hidden>OSM-Grundkarte löschen</button></div></section>
   <h2>Hinweise</h2>
   <p>open flightmaps ist keine amtliche Karte und nach eigener Aussage nur als Ergänzung gedacht, nicht als Hauptquelle für die Navigation. NOTAM, aktive Beschränkungsgebiete und kurzfristige Änderungen stehen nicht darin.</p>
   <p>Die Hindernisse stammen aus dem amtlichen Datensatz der DFS. Er enthält in der Regel nur Hindernisse ab etwa 100 m (328 ft) über Grund, niedrigere Masten, Leitungen und Kräne fehlen. An den Zeichen steht die Höhe MSL, in Klammern die Höhe über Grund in Fuß. Sie erscheinen erst beim Hineinzoomen. Nahe Hindernisse sind zusammengefasst, es gilt die höchste Spitze. Ab 1.000 ft über Grund sind sie rot. Außerhalb Deutschlands zeigt die Karte keine Hindernisse.</p>
   <p>Die Flugplatzangaben stammen von der DFS: ICAO-Kennung und Platzhöhe, Name, Frequenz und Landestrecke in Metern. Bei der Landestrecke zählt je Bahn die kürzere Richtung, genannt ist die Bahn mit dem größten Wert. Ohne Angabe fehlt der Wert im Datensatz. Höhe und Lage der Platzrunde sowie Militärplätze sind dort nicht enthalten. Maßgeblich sind Sichtflugkarte und AIP.</p>
   <p>Kurse sind rechtweisend. Die GPS-Höhe ist nicht die Höhe nach Höhenmesser. Ein iPad ohne Mobilfunk hat keinen GPS-Empfänger.</p>
-  <p class="src">Karte: <a href="https://www.openflightmaps.org" target="_blank" rel="noopener">© open flightmaps association</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, NASA elevation data. Hindernisse und Funkfrequenzen: <a href="https://aip.dfs.de/datasets/" target="_blank" rel="noopener">© DFS Deutsche Flugsicherung GmbH</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, gekürzt und aufgerundet. Flugplätze und Bahnen: © DFS und Flugplatzbetreiber, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, gekürzt. Plätze im Ausland in der Suche: OurAirports. Kartenanzeige: Leaflet. <span id="ver"></span></p>
+  <p class="src">Karte: <a href="https://www.openflightmaps.org" target="_blank" rel="noopener">© open flightmaps association</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, NASA elevation data. Grundkarte OSM: Daten © OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>, aufbereitet aus <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>, Farben nach OpenStreetMap Carto DE. Hindernisse und Funkfrequenzen: <a href="https://aip.dfs.de/datasets/" target="_blank" rel="noopener">© DFS Deutsche Flugsicherung GmbH</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, gekürzt und aufgerundet. Flugplätze und Bahnen: © DFS und Flugplatzbetreiber, <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de" target="_blank" rel="noopener">CC BY-NC 4.0</a>, gekürzt. Plätze im Ausland in der Suche: OurAirports. Kartenanzeige: Leaflet. <span id="ver"></span></p>
 </dialog>
 <div id="toast" role="status" hidden></div>
 
 <script src="vendor/leaflet.min.js"></script>
-<script src="gebiet.js?v=1.2.0"></script>
-<script src="plaetze.js?v=1.2.0"></script>
-<script src="hindernisdaten.js?v=1.2.0"></script>
-<script src="platzdaten.js?v=1.2.0"></script>
-<script src="flugplaetze.js?v=1.2.0"></script>
-<script src="hindernisse.js?v=1.2.0"></script>
-<script src="speicher.js?v=1.2.0"></script>
-<script src="karte.js?v=1.2.0"></script>
+<script src="gebiet.js?v=1.3.0"></script>
+<script src="plaetze.js?v=1.3.0"></script>
+<script src="hindernisdaten.js?v=1.3.0"></script>
+<script src="platzdaten.js?v=1.3.0"></script>
+<script src="flugplaetze.js?v=1.3.0"></script>
+<script src="hindernisse.js?v=1.3.0"></script>
+<script src="orte.js?v=1.3.0"></script>
+<script src="osm.js?v=1.3.0"></script>
+<script src="speicher.js?v=1.3.0"></script>
+<script src="karte.js?v=1.3.0"></script>
 </body>
 </html>
