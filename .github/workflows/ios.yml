@@ -18,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
         with: { sparse-checkout: ios }
       - run: xcrun -sdk iphonesimulator swiftc -c -wmo -parse-as-library -module-name VFRKarte -o /tmp/x.o -D DEBUG -swift-version 5 -target arm64-apple-ios16.4-simulator ios/VFRKarte/*.swift 2>&1 | grep -E "^/?ios.*(error|warning):|^/.*(error|warning):" | sort -u | tee /tmp/f; ! grep -q "error:" /tmp/f
+      # wie auf dem echten Gerät: Release, ohne DEBUG
+      - run: xcrun -sdk iphoneos swiftc -c -wmo -parse-as-library -module-name VFRKarte -o /tmp/x.o -O -swift-version 5 -target arm64-apple-ios16.4 ios/VFRKarte/*.swift 2>&1 | grep -E "^/?ios.*(error|warning):|^/.*(error|warning):" | sort -u | tee /tmp/f; ! grep -q "error:" /tmp/f
   daten:
     needs: schnell
     runs-on: xcode-27
