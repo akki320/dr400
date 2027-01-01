@@ -187,9 +187,6 @@ final class Beschriftung: UIView {
 
     override func draw(_ r: CGRect) {
         guard let c = UIGraphicsGetCurrentContext(), let a = ausschnitt, let z = zustand, let b = z.bestand, let k = karte else { return }
-        #if DEBUG
-        let beginn = CACurrentMediaTime(); defer { protokoll("ZEIT Beschriftung Stufe \(a.z): \(Int((CACurrentMediaTime() - beginn) * 1000)) ms") }
-        #endif
         bloecke = z.platz ? Flugplatz.setzen(b.plaetze, a) : []
         if z.relief { Hoehenfeld.zeichnen(c, a, b.felder, sat: z.sat) }
         strecken = z.vfr ? b.strecken.filter { $0.imBild(a) } : []; Strecke.zeichnen(c, a, strecken)
