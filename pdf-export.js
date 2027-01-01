@@ -110,7 +110,7 @@ async function chartPng(){ // Schwerpunktdiagramm des Dashboards in den hellen F
 
 window.exportPDF=async function(){
   if(!window.PDFLib||!window.LBA_FORM_B64) throw new Error('Vorlage oder PDF-Bibliothek nicht geladen. Seite neu laden.');
-  all(); await buildPDF().then(({bytes,name})=>download(bytes,name,'application/pdf'));
+  all(); await buildPDF().then(({bytes,name})=>(navigator.standalone===true?giveRaw:download)(bytes,name,'application/pdf'));
 };
 async function buildPDF(){
   const {PDFDocument,StandardFonts,rgb,TextAlignment,PDFName}=PDFLib;

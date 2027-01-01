@@ -6,13 +6,13 @@ Startseite: zeigt beim Öffnen die Kernfunktionen und führt eine angefangene Pl
 
 Flugzeuge: Auswahl oben links. Die Profile stehen in `flugzeuge.js`, die Rechenregeln für alle außer der D-EFMD in `strecken.js`. Ein neues Profil trägt `neu:1` und erscheint als „ungeprüft“; nach der Prüfung stattdessen `geprueft` mit Datum. Fehlende Werte sind `null` und erscheinen als „keine Daten“. Nach einer neuen Wägung Werte und `stand` ändern.
 
-SkyDemon-Import: Unter „Route“ den SkyDemon-Flugplan (`.flightplan`) oder die GPX-Routendatei und den PLOG (PDF) hineinziehen. Der Flugplan bringt Strecke, Höhen, Ausweichplatz und auf Knopfdruck die Beladung mit; Wegpunktnamen und Platzhöhen stehen nur in GPX und PLOG. Der PDF-Import lädt pdf.js von cdnjs (Internet nötig).
+SkyDemon-Import: Unter „Route“ den SkyDemon-Flugplan (`.flightplan`) oder die GPX-Routendatei und den PLOG (PDF) hineinziehen. Der Flugplan bringt Strecke, Höhen, Ausweichplatz und auf Knopfdruck die Beladung mit; Wegpunktnamen und Platzhöhen stehen nur in GPX und PLOG. pdf.js für den PDF-Import liegt in `vendor/`; nur die Einzeldatei lädt es von cdnjs.
 
 Rückflug: Im „Abschluss“ auf „Rückflug erzeugen“, dann unter „Route“ den Ausweichflugplatz eingeben, Verbrauch prüfen und die gemeldeten Werte aktualisieren (`rueckflug.js`).
 
 Höhenwind: Unter „Route“ bei „Höhenwind“ den Windabschnitt aus der DWD-Flugwetterübersicht oder der Segelflugvorhersage je GAFOR-Gebiet einfügen (`hoehenwind.js`). Das Dashboard ruft beim DWD nichts ab; das Gebiet je Teilstrecke wird von Hand gewählt.
 
-VFR-Karte: Unter „Route“ liegt die Strecke auf der Karte von open flightmaps (`vfrkarte.js`, Internet nötig). © open flightmaps association, © OpenStreetMap contributors, NASA elevation data. Nur zur Ergänzung, nicht als primäre Navigationsquelle.
+VFR-Karte: Unter „Route“ liegt die Strecke auf der Karte von open flightmaps (`vfrkarte.js`; Internet nötig, außer die Strecke wurde mit „Offline speichern“ geladen). © open flightmaps association, © OpenStreetMap contributors, NASA elevation data. Nur zur Ergänzung, nicht als primäre Navigationsquelle.
 
 METAR und TAF: Unter „Wetter & NOTAM“ je Platz den Text einfügen, auch beides zusammen. Vom TAF steht dort, was zur geplanten Abflug- oder Ankunftszeit gilt; der Wind wird erst auf Knopfdruck für Start & Landung eingesetzt (`taf.js`).
 
@@ -26,9 +26,11 @@ Pläne: Unter „Pläne“ die aktuelle Planung speichern und später wieder öf
 
 Konto: Nach der Anmeldung (Firebase, E-Mail und Passwort) werden gespeicherte Pläne mit dem eigenen Konto abgeglichen. Einrichtung: Web-Konfiguration in `firebase/config.js`, Zugriffsregeln aus `firebase/firestore.rules` mit eigener Nutzer-UID in der Firebase-Konsole eintragen. Steht dort `null`, ist die Anmeldung ausgeblendet. `vendor/firebase.min.js` baut `sh tools/build-firebase.sh`.
 
+Offline: `sw.js` speichert alle Dateien einer Version auf dem Gerät und liefert sie immer von dort. Bei jeder Änderung Version in `VERSIONS`, `?v=` in `index.html` und `V` in `sw.js` gemeinsam erhöhen, neue Dateien in `CORE` eintragen. Anleitung für das iPhone im Dashboard unter „Offline nutzen“ (`offline.js`).
+
 Kurzversion: `kurz.html` ist eine einzelne Datei nur mit SkyDemon-Import, Wind und Seite 1 des Flugdurchführungsplans. Nicht von Hand ändern, sondern nach jeder Änderung am Dashboard mit `python3 tools/build-kurz.py` neu bauen (Quellen: `index.html`, `kurz.js`, `kurz.css`).
 
-Öffnen: `index.html` im Browser. Die Nebendateien (`vfrkarte.js`, `flugzeuge.js`, `rechenweg.js`, `strecken.js`, `hoehenwind.js`, `taf.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
+Öffnen: `index.html` im Browser. Die Nebendateien (`vfrkarte.js`, `offline.js`, `flugzeuge.js`, `rechenweg.js`, `strecken.js`, `hoehenwind.js`, `taf.js`, `pdf-export.js`, `rueckflug.js`, `platzdaten.js`, `ablauf.js`, `abgleich.js`, `konto.js`, `firebase/`, `vendor/`, `assets/`) müssen daneben liegen; eine einzelne Datei baut `python3 tools/build-standalone.py ZIEL.html`. Eingaben werden lokal im Browser gespeichert.
 
 **Planungshilfe – maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.**
 

@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flugplanung">
 <title>D-EFMD · Flugplanung DR 400/180</title>
 <style>
 :root{
@@ -124,7 +128,7 @@ input.cpl{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transpa
 #planMenu button{display:block;width:100%;appearance:none;border:0;border-bottom:.5px solid var(--sep);background:none;color:var(--text);font:inherit;text-align:left;padding:11px 14px;cursor:pointer}
 #planMenu button:last-child{border-bottom:0}#planMenu button:hover,#planMenu button:focus-visible{background:var(--fill)}
 #planMenu small{display:block;color:var(--text2);font-size:12px;padding:10px 14px}
-#planToast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);display:flex;gap:16px;align-items:center;background:#2c2c2e;color:#f5f5f7;border-radius:22px;padding:10px 18px;font-size:14px;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.35)}
+#planToast{position:fixed;z-index:40;left:50%;width:max-content;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);display:flex;gap:16px;align-items:center;background:#2c2c2e;color:#f5f5f7;border-radius:22px;padding:10px 18px;font-size:14px;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 30px rgba(0,0,0,.35)}
 #planToast span{overflow-wrap:anywhere}#planToast button{appearance:none;border:0;background:none;color:#409cff;font:inherit;font-weight:500;padding:4px 0;cursor:pointer}
 #planMenu[hidden],#planToast[hidden]{display:none}
 .planfoot{display:flex;gap:8px 16px;align-items:flex-start;flex-wrap:wrap;margin-top:16px}
@@ -234,6 +238,7 @@ section.page:not(#p-route),#homeBtn,header [data-go="plans"],#lookBtn,#lookMenu,
     <button type="button" data-go="lim">Geschwindigkeiten &amp; Limits</button>
     <button type="button" data-go="tab">Handbuch-Tabellen</button>
     <button type="button" data-go="pre">Vorgaben</button>
+    <button type="button" data-go="off" data-offline hidden>Offline nutzen</button>
     <button type="button" data-go="src">Quellen &amp; Annahmen</button>
     <button type="button" data-go="ver">Versionen (v<span id="verNo"></span>)</button>
   </div>
@@ -263,8 +268,29 @@ section.page:not(#p-route),#homeBtn,header [data-go="plans"],#lookBtn,#lookMenu,
     <button type="button" class="row" data-go="konto" data-konto hidden><span class="lab">Konto<small>Pläne dauerhaft speichern und auf allen Geräten öffnen</small></span><span class="val" id="homeKonto"></span></button>
     <button type="button" class="row" data-go="lim"><span class="lab">Geschwindigkeiten &amp; Limits<small>Betriebsgrenzen, Verfahren und Triebwerk</small></span><span class="val">›</span></button>
     <button type="button" class="row" data-go="tab"><span class="lab">Handbuch-Tabellen<small>Leistungswerte zum Nachlesen</small></span><span class="val">›</span></button>
+    <button type="button" class="row" data-go="off" data-offline hidden><span class="lab">Offline nutzen<small>Das ganze Dashboard ohne Internet, zum Beispiel im Flug</small></span><span class="val" id="homeOff"></span></button>
   </div>
   <p class="note" style="margin:18px 4px 0">Planungshilfe. Maßgeblich sind das gültige Flughandbuch und der aktuelle Wägebericht.</p>
+</section>
+
+<!-- ================= OFFLINE ================= -->
+<section class="page noprint" id="p-off">
+  <h1>Offline nutzen</h1>
+  <h3>Auf diesem Gerät</h3>
+  <div class="list" id="offState" role="status"></div>
+  <button class="link" type="button" id="offMapDel" hidden>Gespeicherte Karten löschen</button>
+  <div class="msgs" id="offIos" hidden><div class="msg warn"><div>Du bist gerade in Safari. Safari kann gespeicherte Daten löschen, wenn du die Seite sieben Tage nicht benutzt. Für den Flug deshalb als App auf den Home-Bildschirm legen.</div></div></div>
+  <div id="offHow">
+    <h3>Auf dem iPhone als App einrichten</h3>
+    <div class="list">
+      <div class="row"><span class="no">1</span><div class="lab">Diese Seite in Safari öffnen und auf Teilen tippen<small>Je nach iOS-Version liegt „Teilen“ hinter den drei Punkten.</small></div></div>
+      <div class="row"><span class="no">2</span><div class="lab">„Zum Home-Bildschirm“ wählen und hinzufügen<small>Falls „Als Web-App öffnen“ angeboten wird, eingeschaltet lassen.</small></div></div>
+      <div class="row"><span class="no">3</span><div class="lab">Die App „Flugplanung“ einmal mit Internet öffnen<small>Warten, bis hier unter „Offline nutzen“ beim Dashboard „bereit“ steht.</small></div></div>
+      <div class="row"><span class="no">4</span><div class="lab">In der App im Konto anmelden<small>Die App hat einen eigenen Speicher. Pläne aus Safari kommen über das Konto oder als Datei hinein.</small></div></div>
+    </div>
+  </div>
+  <p class="note" id="offApp" hidden>Du nutzt das Dashboard als App. Vor dem Flug einmal mit Internet öffnen, damit Version und Pläne aktuell sind.</p>
+  <p class="note">Internet brauchen nur die Anmeldung, der Abgleich der Pläne und nicht gespeicherte Kartenteile. METAR, TAF und NOTAM ruft das Dashboard nicht selbst ab, sie bleiben auf dem Stand, den du eingefügt hast.</p>
 </section>
 
 <!-- ================= PLÄNE ================= -->
@@ -341,9 +367,9 @@ section.page:not(#p-route),#homeBtn,header [data-go="plans"],#lookBtn,#lookMenu,
     <div class="kpi" id="routeStats"></div>
     <div class="grid g2">
       <div><div class="hrow"><h3>Karte</h3><button class="link noprint" type="button" id="mapSwitch" hidden>Skizze</button></div>
-        <div class="card tight noprint" id="vfrCard" hidden><div id="vfrMap" role="region" aria-label="VFR-Karte mit geplanter Strecke"></div><button class="btn sec" type="button" id="vfrBig" aria-expanded="false">Groß anzeigen</button><p class="note" id="vfrNote"></p></div>
+        <div class="card tight noprint" id="vfrCard" hidden><div id="vfrMap" role="region" aria-label="VFR-Karte mit geplanter Strecke"></div><button class="btn sec" type="button" id="vfrBig" aria-expanded="false">Groß anzeigen</button><p class="note" id="vfrNote"></p><div class="row noprint" id="vfrSave" hidden><div class="lab" id="vfrSaveT" role="status"></div><button class="btn sec" type="button" id="vfrSaveB">Offline speichern</button></div></div>
         <div class="card chart" id="routeMap"></div>
-        <p class="note noprint" id="vfrOff" hidden>Die VFR-Karte braucht Internet und ließ sich nicht laden. <button class="link" type="button" id="vfrRetry">Erneut versuchen</button></p></div>
+        <p class="note noprint" id="vfrOff" hidden>Die VFR-Karte ist für diese Strecke nicht offline gespeichert und ließ sich nicht laden. <button class="link" type="button" id="vfrRetry">Erneut versuchen</button></p></div>
       <div><h3>Planung</h3>
         <input type="hidden" id="rEtd" value="">
         <div class="list">
@@ -1867,11 +1893,10 @@ let pdfjsP=null;
 function loadPdfjs(){
   if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
   if(pdfjsP) return pdfjsP;
-  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-  pdfjsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src=base+'pdf.min.js';
-    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';res(window.pdfjsLib)};
-    s.onerror=()=>{pdfjsP=null;rej(new Error('pdf.js konnte nicht geladen werden (Internet nötig). Alternativ den PLOG-Text unten einfügen.'))};
-    document.head.appendChild(s)});
+  const from=base=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=base+'pdf.min.js';
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';res(window.pdfjsLib)}; s.onerror=rej; document.head.appendChild(s)});
+  pdfjsP=from('vendor/').catch(()=>from('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/')) // Einzeldatei ohne vendor/: aus dem Internet
+    .catch(()=>{pdfjsP=null;throw new Error('pdf.js konnte nicht geladen werden (Internet nötig). Alternativ den PLOG-Text unten einfügen.')});
   return pdfjsP;
 }
 async function pdfPages(buf){
@@ -2439,11 +2464,11 @@ function showPlan(plan,id){ // Plan in die Eingaben übernehmen; Fehler erschein
 }
 const mayReplace=()=>!unsaved()||confirm('Die aktuelle Planung hat ungespeicherte Änderungen. Trotzdem öffnen und die Änderungen verwerfen?');
 const fileOf=p=>({...p.plan,id:p.id,name:p.name});
-async function giveFile(data,name){ // iPhone/iPad: Teilen-Menü (AirDrop, Dateien), sonst Download
-  const t=JSON.stringify(data,null,1);
-  if(navigator.maxTouchPoints>1&&navigator.canShare){const fl=new File([t],name,{type:'application/json'});
+const giveFile=(data,name)=>giveRaw(JSON.stringify(data,null,1),name,'application/json');
+async function giveRaw(t,name,type){ // iPhone/iPad: Teilen-Menü (AirDrop, Dateien), sonst Download
+  if(navigator.maxTouchPoints>1&&navigator.canShare){const fl=new File([t],name,{type});
     if(navigator.canShare({files:[fl]})) try{await navigator.share({files:[fl]}); return}catch(e){if(e.name==='AbortError') return}}
-  download(t,name,'application/json');
+  download(t,name,type);
 }
 const safeName=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
 function rowOf(o){ // Listeneintrag aus einer einzelnen Planungsdatei
@@ -2494,6 +2519,7 @@ const DATA_STAND=[
   ['Flughandbuch','DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977)','Scan D-EFMD_FHB_Korr._S._4.1.pdf, 62 Seiten; S. 5.3 fehlt'],
 ];
 const VERSIONS=[
+  {v:'3.2.0',d:'01.01.2027',items:['Offline nutzen: Das ganze Dashboard liegt nach dem ersten Öffnen auf dem Gerät und startet auch ohne oder mit schwachem Netz. Auf dem iPhone lässt es sich als App auf den Home-Bildschirm legen; Anleitung und Bereitschaft stehen unter „Offline nutzen“.','Der PLOG-Import (PDF) funktioniert jetzt auch ohne Internet.','Route: Die VFR-Karte entlang der Strecke lässt sich mit „Offline speichern“ auf das Gerät laden.','Neue Versionen lädt das Dashboard im Hintergrund und meldet sich dann.']},
   {v:'3.1.0',d:'29.12.2026',items:['Neue Kurzversion für erfahrene Flieger (kurz.html): SkyDemon-Import, Höhenwind und Navigationsplan auf einer Seite, als PDF nur Seite 1 des Flugdurchführungsplans. Kraftstoff, Beladung, Start- und Landestrecke, Wetter und NOTAM entfallen dort. Dieses Dashboard ist unverändert.']},
   {v:'3.0.0',d:'29.12.2026',items:['Flugzeugauswahl oben links: Neben der D-EFMD gibt es D-EVSC, D-EEVJ, D-EQCB, D-MBZR, D-MNKP, D-KGTF und D-MODL, jeweils mit eigenen Massen, Schwerpunktgrenzen, Tanks, Strecken, Reiseleistung, Limits, Handbuch-Tabellen und Quellen. Das PDF verwendet die Daten des gewählten Flugzeugs.','Beim Wechsel bleiben Route und Wetter erhalten. Tanks und Beladung trägst du neu ein, und Kraftstoff, Beladung sowie Start & Landung sind neu zu prüfen. Jeder Plan merkt sich Flugzeug und Datenstand; bisherige Pläne gehören zur D-EFMD.','Fehlt ein Wert in den Unterlagen eines Flugzeugs, steht dort „keine Daten“. Unstimmigkeiten in den Unterlagen stehen unter „Quellen & Annahmen“.','Neue Flugzeuge rechnen Start und Landung mit der nächsthöheren Tabellenzeile und den Korrekturen aus ihrem Handbuch. Die Berechnung der D-EFMD ist unverändert.']},
   {v:'2.12.0',d:'29.12.2026',items:['Route: Unter „Karte“ liegt die geplante Strecke auf der VFR-Karte von open flightmaps, zoombar und auf Knopfdruck bildschirmfüllend. Die Karte braucht Internet; ohne Netz und im Ausdruck bleibt die Skizze. Sie ist eine Ergänzung und ersetzt nicht die amtliche ICAO-Karte.']},
@@ -2733,7 +2759,7 @@ async function chartPng(){ // Schwerpunktdiagramm des Dashboards in den hellen F
 
 window.exportPDF=async function(){
   if(!window.PDFLib||!window.LBA_FORM_B64) throw new Error('Vorlage oder PDF-Bibliothek nicht geladen. Seite neu laden.');
-  all(); await buildPDF().then(({bytes,name})=>download(bytes,name,'application/pdf'));
+  all(); await buildPDF().then(({bytes,name})=>(navigator.standalone===true?giveRaw:download)(bytes,name,'application/pdf'));
 };
 async function buildPDF(){
   const {PDFDocument,StandardFonts,rgb,TextAlignment,PDFName}=PDFLib;

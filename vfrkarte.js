@@ -1,5 +1,6 @@
 /* VFR-Karte im Schritt Route: Kartenkacheln von open flightmaps mit der geplanten Strecke darüber (Leaflet).
-   Die Kacheln kommen aus dem Internet und werden nicht gespeichert. Ohne Netz bleibt die Routenskizze (drawRoute) stehen. */
+   Die Kacheln kommen aus dem Internet. „Offline speichern“ legt die Kacheln entlang der Strecke im Speicher karte-ofm ab, den sw.js ausliest.
+   Ohne Netz und ohne gespeicherte Karte bleibt die Routenskizze (drawRoute) stehen. */
 (()=>{
 const HOST='https://nwy-tiles-api.prod.newaydata.com/tiles/', CYCLE=28*864e5, REF=Date.UTC(2026,0,22); // REF: Beginn von AIRAC 2601
 const OFM='<a href="https://www.openflightmaps.org" target="_blank" rel="noopener">© open flightmaps association</a>, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, NASA elevation data';
@@ -15,7 +16,9 @@ async function filled(p){const r=await fetch(`${HOST}7/66/42.png?path=${p}/aero/
 async function probe(){
   if(busy) return; busy=true;
   const s=start(Date.now()); let st='off', c=null, p='';
+  const o=saved(); // ohne Netz auch ein gespeicherter älterer Zyklus, mit Hinweis
   try{ if(await filled(airac(s))){st='ok'; c=s; p=airac(s)} else if(await filled('latest')){st='ok'; p='latest'} }catch(e){}
+  if(st==='off'&&o) try{if(await filled(o.path)){st='ok'; c=o.cyc; p=o.path}}catch(e){}
   busy=false; state=st; cyc=c;
   if(st==='ok'&&p!==path){path=p; if(map) tiles()}
   draw();
@@ -55,6 +58,42 @@ function setBig(v){
   map.scrollWheelZoom[v?'enable':'disable'](); if(L.Browser.mobile) map.dragging[v?'enable':'disable']();
   map.invalidateSize({pan:false}); fit();
 }
+/* ---------- Karte für unterwegs ---------- */
+const STORE='karte-ofm', saved=()=>{try{return JSON.parse(localStorage.getItem('efmd_karteoff'))||null}catch(e){return null}}, rkey=()=>W.map(p=>p.lat.toFixed(3)+','+p.lon.toFixed(3)).join(' ');
+const canSave=()=>!!window.caches&&!!navigator.serviceWorker&&!!navigator.serviceWorker.controller;
+let job=null, jobErr='';
+/* Kacheln der Stufen 7 bis 12 beiderseits der Strecke: eine Kachel Rand, in den groben Stufen zwei */
+function corridor(){
+  const out=new Set(['7/66/42']), xy=(p,z)=>{const n=2**z, r=p.lat*Math.PI/180; return [(p.lon+180)/360*n,(1-Math.asinh(Math.tan(r))/Math.PI)/2*n]};
+  for(let z=7;z<=12;z++){const m=z<11?2:1; for(let i=0;i<W.length-1;i++){const a=xy(W[i],z), b=xy(W[i+1],z), n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*2));
+    for(let k=0;k<=n;k++){const x=Math.floor(a[0]+(b[0]-a[0])*k/n), y=Math.floor(a[1]+(b[1]-a[1])*k/n); for(let u=-m;u<=m;u++) for(let v=-m;v<=m;v++) out.add(`${z}/${x+u}/${y+v}`)}}}
+  return [...out];
+}
+async function saveMap(){
+  if(job||cyc==null||!W) return; const p=path, c0=cyc, k=rkey(), urls=corridor().flatMap(t=>[`${HOST}${t}.jpg?path=${p}/base/latest`,`${HOST}${t}.png?path=${p}/aero/latest`]);
+  job={n:0,of:urls.length,mb:0}; jobErr=''; drawSave();
+  try{
+    const o=saved(); if(o&&o.path!==p){await caches.delete(STORE); localStorage.removeItem('efmd_karteoff')} // alter Kartenstand
+    const c=await caches.open(STORE); let i=0, bad=0;
+    await Promise.all(Array.from({length:6},async()=>{while(i<urls.length&&!bad){const u=urls[i++];
+      if(!await c.match(u,{ignoreVary:true})){let r=null; for(let t=0;t<2&&!r;t++) r=await fetch(u).catch(()=>null);
+        if(!r||!r.ok&&r.status!==404){bad++; break} if(r.ok){const b=await r.clone().blob(); job.mb+=b.size/1e6; await c.put(u,r)}}
+      job.n++; drawSave()}}));
+    if(bad) throw new Error('Nicht alle Kartenteile ließen sich laden. Bitte noch einmal versuchen, Geladenes bleibt erhalten.');
+    const s=saved()||{path:p,cyc:c0,keys:[]}; if(!s.keys.includes(k)) s.keys.push(k); localStorage.setItem('efmd_karteoff',JSON.stringify(s));
+  }catch(e){jobErr=e.name==='QuotaExceededError'?'Der Speicher auf dem Gerät reicht nicht.':e.message}
+  job=null; drawSave(); if(window.drawOffline) drawOffline();
+}
+function drawSave(){
+  const s=saved(), has=!!s&&!!W&&s.path===path&&s.keys.includes(rkey()); $('vfrSave').hidden=!canSave()||cyc==null||cyc!==start(Date.now())&&!has;
+  $('vfrSaveB').hidden=has||!!job;
+  $('vfrSaveT').innerHTML=job?`Karte wird gespeichert, ${Math.floor(job.n/job.of*100)} %<small>${job.mb.toFixed(0)} MB geladen. Bitte offen lassen.</small>`:has?'<span class="t-ok">Karte dieser Strecke offline gespeichert</span>':`Karte für den Flug<small class="${jobErr?'t-bad':''}">${jobErr?esc(jobErr):'Streifen entlang der Strecke, am besten im WLAN laden'}</small>`;
+}
+window.karteOffline=()=>{const s=saved(); return s?{n:s.keys.length,airac:airac(s.cyc),bis:dt(s.cyc+CYCLE-864e5),alt:Date.now()>=s.cyc+CYCLE}:{n:0}};
+window.karteLoeschen=async()=>{if(job) return; await caches.delete(STORE); localStorage.removeItem('efmd_karteoff'); drawSave()};
+$('vfrSaveB').onclick=saveMap;
+if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange',()=>{if(W) drawSave()});
+
 function draw(){
   const show=want&&!!W&&state==='ok';
   if(big&&!show) setBig(false);
@@ -66,13 +105,14 @@ function draw(){
   const k=JSON.stringify([di,W.map(p=>[p.lat,p.lon,p.icao,p.name])]);
   if(k!==key){key=k; route(); fit()}
   const e=RT.etd, end=cyc!=null?cyc+CYCLE:null, out=end!=null&&e!=null&&(e<cyc||e>=end);
-  $('vfrNote').innerHTML=(cyc!=null?`AIRAC ${airac(cyc)}, gültig bis ${dt(end-864e5)}.`:'Neuester Stand von open flightmaps, Gültigkeit unbekannt.')+(out?' <span class="t-warn">Am Flugtag gilt ein anderer Kartenstand.</span>':'')+' Nur zur Ergänzung, maßgeblich ist die amtliche ICAO-Karte.';
+  $('vfrNote').innerHTML=(cyc!=null?`AIRAC ${airac(cyc)}, gültig bis ${dt(end-864e5)}.`+(Date.now()>=end?' <span class="t-bad">Dieser gespeicherte Kartenstand ist abgelaufen.</span>':''):'Neuester Stand von open flightmaps, Gültigkeit unbekannt.')+(out?' <span class="t-warn">Am Flugtag gilt ein anderer Kartenstand.</span>':'')+' Nur zur Ergänzung, maßgeblich ist die amtliche ICAO-Karte.';
+  drawSave();
 }
 window.drawVfr=(w,d)=>{W=w&&w.length>1?w:null; di=d??(w?w.length-1:0); if(W&&want&&!state) probe(); else draw()};
 $('mapSwitch').onclick=()=>{want=!want; localStorage.setItem('efmd_karte',want?'vfr':'skizze'); if(want&&state!=='ok') probe(); else draw()};
 $('vfrBig').onclick=()=>setBig(!big);
 $('vfrRetry').onclick=probe;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&big){setBig(false); $('vfrBig').focus()}});
-window.addEventListener('online',()=>{if(W&&want&&state==='off') probe()});
+window.addEventListener('online',()=>{if(W&&want&&(state==='off'||cyc!=null&&cyc!==start(Date.now()))) probe()});
 drawVfr(ROUTE&&ROUTE.wps,ROUTE&&ROUTE.wps?destIdx():null);
 })();

@@ -16,5 +16,6 @@ html = re.sub(r'<script src="([^"?]+)(?:\?v=[^"]*)?"></script>\n?', script, html
 if sorted(seen) != sorted(KEEP): sys.exit(f'Skripte fehlen in index.html: {set(KEEP) - set(seen)}')
 html, n = re.subn(r'<link rel="stylesheet" href="vendor/leaflet.css">', lambda m: '<style>\n' + read('kurz.css') + '</style>', html)
 if n != 1: sys.exit('Stelle für kurz.css in index.html nicht gefunden')
+html = re.sub(r'<link rel="manifest"[^>]*>\n', '', html)  # sonst öffnet das Symbol auf dem Home-Bildschirm die Vollversion
 html = html.replace('efmd_', 'kurz_')  # eigener Speicher im Browser, damit sich beide Fassungen nicht überschreiben
 pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else root / 'kurz.html').write_text(html, encoding='utf-8')
