@@ -5,13 +5,14 @@ import ImageIO
 /// Aufbau je Eintrag: Stufe (1 Byte), x und y (je 2), Länge (4), Inhalt. Alles little endian.
 final class Pakete: @unchecked Sendable {
     private struct Stelle { let datei: Int32, ab: Int32, laenge: Int32 }
-    private var dateien: [Data] = []
-    private var verzeichnis: [UInt64: Stelle] = [:]
+    private let dateien: [Data]
+    private let verzeichnis: [UInt64: Stelle]
     let anzahl: Int
 
     private static func schluessel(_ z: Int, _ x: Int, _ y: Int) -> UInt64 { UInt64(z) << 48 | UInt64(x) << 24 | UInt64(y) }
 
     init(ordner: String) {
+        var dateien: [Data] = [], verzeichnis: [UInt64: Stelle] = [:]
         let d = Bundle.main.bundleURL.appending(path: ordner)
         // Ein Unterordner je Stand, der neueste gilt
         let stand = ((try? FileManager.default.contentsOfDirectory(at: d, includingPropertiesForKeys: nil)) ?? []).filter(\.hasDirectoryPath).max { $0.path < $1.path }
@@ -30,7 +31,7 @@ final class Pakete: @unchecked Sendable {
                 }
             }
         }
-        anzahl = verzeichnis.count
+        self.dateien = dateien; self.verzeichnis = verzeichnis; anzahl = verzeichnis.count
     }
 
     func hat(_ z: Int, _ x: Int, _ y: Int) -> Bool { verzeichnis[Self.schluessel(z, x, y)] != nil }

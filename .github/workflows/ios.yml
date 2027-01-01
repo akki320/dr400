@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: ios }
-      - run: xcrun -sdk iphonesimulator swiftc -typecheck -D DEBUG -swift-version 5 -target arm64-apple-ios16.4-simulator ios/VFRKarte/*.swift 2>&1 | grep -E "^/?ios.*(error|warning):|^/.*(error|warning):" | sort -u | tee /tmp/f; ! grep -q "error:" /tmp/f
+      - run: xcrun -sdk iphonesimulator swiftc -c -wmo -parse-as-library -module-name VFRKarte -o /tmp/x.o -D DEBUG -swift-version 5 -target arm64-apple-ios16.4-simulator ios/VFRKarte/*.swift 2>&1 | grep -E "^/?ios.*(error|warning):|^/.*(error|warning):" | sort -u | tee /tmp/f; ! grep -q "error:" /tmp/f
   build:
     needs: schnell
     runs-on: xcode-27
@@ -33,6 +33,7 @@ jobs:
           xcodebuild test -project ios/VFRKarte.xcodeproj -scheme VFRKarte -destination id=$D -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO > /tmp/build.log 2>&1 || { grep -E "error:|failed|ANZAHL" /tmp/build.log | sort -u | head -60; tail -5 /tmp/build.log; exit 1; }
           grep -E "ANZAHL|warning: .*swift|Executed|passed \(" /tmp/build.log | sort -u | head -40
       - name: Bildschirmfotos
+        if: success() || failure()
         run: bash ios/fotos.sh
       - uses: actions/upload-artifact@v4
         if: always()
