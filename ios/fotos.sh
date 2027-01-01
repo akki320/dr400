@@ -23,3 +23,5 @@ else
   foto 9-ebenen 9 -ansicht 47.6,10.9,9 -vorfuehren ebenen
 fi
 cat /tmp/fotos/*.err | cut -c1-200 | sort | uniq -c | sort -rn | head -12
+# Verkleinert auch ins Protokoll, damit die Bilder ohne Artefakt-Download lesbar sind
+for f in /tmp/fotos/*.jpg; do sips -Z 1400 -s format jpeg -s formatOptions 55 "$f" --out /tmp/k.jpg >/dev/null 2>&1; echo "BILD $(basename "$f" .jpg) $(base64 -i /tmp/k.jpg | tr -d '\n' | fold -w 60000 | tr '\n' '~')" | tr '~' '\n' | sed 's/^/B64 /'; done
