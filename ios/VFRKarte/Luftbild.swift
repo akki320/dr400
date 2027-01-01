@@ -22,7 +22,7 @@ final class Luftbildebene: MKTileOverlay {
             guard online, d < 5, !Self.ruht, let u = URL(string: "\(Self.web)\(z)/\(x)/\(y)") else { continue }
             guard let (b, r) = try? await Self.netz.data(from: u), let h = r as? HTTPURLResponse else { try Task.checkCancellation(); online = false; continue }
             if h.statusCode == 200 { return try Self.teil(b, n, p) }
-            if h.statusCode == 429 || h.statusCode == 503 { let s = min(300, max(5, Double(h.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 30)); Self.sperre.withLock { ruheBis = .now + s } }
+            if h.statusCode == 429 || h.statusCode == 503 { let s = min(300, max(5, Double(h.value(forHTTPHeaderField: "Retry-After") ?? "") ?? 30)); Self.sperre.withLock { Self.ruheBis = .now + s } }
         }
         throw URLError(.fileDoesNotExist)
     }
