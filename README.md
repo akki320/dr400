@@ -45,3 +45,5 @@ Nach jeder Änderung die Version in `sw.js`, `karte.js` und `index.html` (`?v=`)
 `gelaende/` und `gelaendedaten.js` erzeugt `tools/build-gelaende.py` aus dem Copernicus DEM, nur nötig, wenn sich Gebiet oder Höhenmodell ändern.
 
 `osm/` und `orte.js` (OSM-Grundkarte, Daten © OpenStreetMap contributors, ODbL) erzeugt `tools/build-osm.mjs` aus einem Protomaps-Auszug, gezeichnet wird in `osm.js`. Jeder neue Stand vergrößert das Repository um etwa 210 MB, deshalb nur selten erneuern.
+
+`satellit/` und `satellitdaten.js` (Satellitenbild der ESA WorldCover, CC BY 4.0, gezeichnet in `satellit.js`) erzeugt `tools/build-satellit.py`. Auch hier wächst das Repository mit jedem neuen Stand um die ganze Größe. GitHub Pages erlaubt zusammen höchstens 1 GB.

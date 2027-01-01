@@ -32,12 +32,12 @@ async function hoehe(ll){
 let F=null, fuer=null;
 function felder(O,inDE){if(fuer===O) return F; fuer=O; const H={}; for(const o of O){const k=(Math.floor(o.ll[0]*2)/2).toFixed(1)+','+(Math.floor(o.ll[1]*2)/2).toFixed(1); H[k]=Math.max(H[k]||0,o.m)}
   F=[]; for(const k in I.feld){const [a,b]=k.split(',').map(Number); let n=0; for(let i=0;i<5;i++) for(let j=0;j<5;j++) n+=inDE(a+.01+i*.12,b+.01+j*.12); if(n) F.push({a,b,ganz:n===25,ft:Math.ceil(Math.max(I.feld[k]/.3048+328,H[k]||0)/100)})} return F}
-function raster(x,map,z,o,s,O,inDE){
+function raster(x,map,z,o,s,O,inDE,sat){
   if(z<7||z>11) return; const pr=(a,b)=>map.project([a,b],z).subtract(o); x.textBaseline='alphabetic'; x.textAlign='left';
   for(const f of felder(O,inDE)){const p=pr(f.a+.5,f.b), q=pr(f.a,f.b+.5); if(q.x<0||p.x>s.x||q.y<0||p.y>s.y) continue;
-    if(z>=8){x.strokeStyle='rgba(40,40,60,.35)'; x.lineWidth=.8; x.setLineDash([]); x.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y)}
+    if(z>=8){x.strokeStyle=sat?'rgba(255,255,255,.4)':'rgba(40,40,60,.35)'; x.lineWidth=.8; x.setLineDash([]); x.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y)}
     const g=z<8?15:z<9?22:30, t=String(Math.floor(f.ft/10)), e=String(f.ft%10)+(f.ganz?'':'*'), c=f.ganz?'rgba(25,50,120,.8)':'rgba(95,95,105,.8)'; x.font=`700 ${g}px ${FF}`; const w=x.measureText(t).width; x.font=`700 ${Math.round(g*.66)}px ${FF}`; const w2=x.measureText(e).width, X=(p.x+q.x-w-w2)/2, Y=(p.y+q.y)/2+g*.35;
-    x.lineWidth=3; x.strokeStyle='rgba(255,255,255,.75)'; x.fillStyle=c; x.font=`700 ${g}px ${FF}`; x.strokeText(t,X,Y); x.fillText(t,X,Y); x.font=`700 ${Math.round(g*.66)}px ${FF}`; x.strokeText(e,X+w,Y-g*.28); x.fillText(e,X+w,Y-g*.28)}
+    x.lineWidth=sat?4:3; x.strokeStyle=sat?'rgba(255,255,255,.95)':'rgba(255,255,255,.75)'; x.fillStyle=c; x.font=`700 ${g}px ${FF}`; x.strokeText(t,X,Y); x.fillText(t,X,Y); x.font=`700 ${Math.round(g*.66)}px ${FF}`; x.strokeText(e,X+w,Y-g*.28); x.fillText(e,X+w,Y-g*.28)}
 }
 window.Gelaende={pruefen,laden,MB,hoehe,raster,get bereit(){return bereit},leer:async()=>{await tx('readwrite',s=>s.clear()); lru.clear(); bereit=false},
   feld:(ll)=>F&&F.find(f=>ll.lat>=f.a&&ll.lat<f.a+.5&&ll.lng>=f.b&&ll.lng<f.b+.5), ebene:()=>new Ebene({minNativeZoom:7,maxNativeZoom:10,minZoom:6,maxZoom:14,zIndex:2,keepBuffer:2,updateWhenIdle:false})};

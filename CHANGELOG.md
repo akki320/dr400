@@ -5,6 +5,11 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.6.0 – 2027-01-01
+- Neue Grundkarte „Satellitenbild“ für ganz Deutschland mit Ortsnamen, Autobahnnummern und Staatsgrenzen darüber, offline nutzbar (etwa 220 MB, getrennt zu laden). Wolkenfreies Sentinel-2-Bild der ESA WorldCover aus dem Jahr 2021, rund 10 m Auflösung, CC BY 4.0. Erzeugt mit `tools/build-satellit.py`
+- Standard sind jetzt alle Ebenen: OpenStreetMap, Gelände und Höhen, Lufträume der DFS, Platzrunden und VFR-Strecken, Flugplatzangaben und Hindernisse. Eine eigene Auswahl bleibt erhalten
+- Kartenverwaltung neu geordnet: zuerst OpenStreetMap, dann Satellitenbild, zuletzt die nicht mehr nötige Karte von open flightmaps
+
 ## Karten-App 1.5.0 – 2027-01-01
 - Gelände: Relief auf der OSM-Karte, Geländehöhe beim Antippen und je Feld von 30′ × 30′ die größte Höhe (Gelände plus 100 m oder höchstes gemeldetes Hindernis). Aus dem Copernicus DEM, etwa 12 MB, offline
 - Platzrunden und VFR-An-, Ab- und Durchflugstrecken, Lufträume und Flugplätze der Nachbarländer und Militärplätze mit Funk und Bahnen aus den Rohdaten von open flightmaps (nicht amtlich), eingebaut für AIRAC 2613. Neuer Stand mit `tools/build-ofm.py`

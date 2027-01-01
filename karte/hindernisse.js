@@ -2,7 +2,7 @@
 (()=>{
 const CYCLE=28*864e5, tag=s=>Date.parse(s+'T00:00Z'), H=HINDERNISSE, AB=9, TEXT=10; // ab Stufe 9 Zeichen, ab Stufe 10 Höhen
 const ART={w:'Windrad',h:'Hochspannungsmast',s:'Schornstein',a:'Mast oder Antenne',t:'Turm',g:'Bauwerk',c:'Kran',b:'Seilbahn',k:'Kabel über Tal',x:'Sonstiges Hindernis'};
-const zeig={hind:true,platz:true,dfs:false,vfr:true,rel:false};
+const zeig={hind:true,platz:true,dfs:false,vfr:true,rel:false,sat:false};
 let st=-1, O=[], K=[], cache={}; // O: Punkte, nach Höhe sortiert. K: Leitungen und Seilbahnen
 function stand(){ // heute gültiger Stand, sonst der nächstliegende
   let i=0; H.stand.forEach((s,k)=>{if(tag(s)<=Date.now()) i=k}); if(i===st) return false; st=i; O=[]; K=[]; cache={};
@@ -26,7 +26,7 @@ const Ebene=L.Renderer.extend({
   _update(){
     if(this._map._animatingZoom) return; L.Renderer.prototype._update.call(this); const b=this._bounds, s=b.getSize(), c=this._container, r=Math.min(2,devicePixelRatio||1), x=this._ctx, z=this._map.getZoom();
     L.DomUtil.setPosition(c,b.min); c.width=s.x*r; c.height=s.y*r; c.style.width=s.x+'px'; c.style.height=s.y+'px'; x.setTransform(r,0,0,r,0,0); this.sicht=[];
-    const o=this._map.getPixelOrigin().add(b.min), pl=this.pl=zeig.platz?Flugplaetze.setzen(x,this._map,z,o,s,zeig.dfs):[]; x.lineJoin=x.lineCap='round'; if(zeig.rel) Gelaende.raster(x,this._map,z,o,s,O,Luftraum.inDE); this.str=zeig.dfs&&zeig.vfr?Strecken.malen(x,z,o,s):[];
+    const o=this._map.getPixelOrigin().add(b.min), pl=this.pl=zeig.platz?Flugplaetze.setzen(x,this._map,z,o,s,zeig.dfs):[]; x.lineJoin=x.lineCap='round'; if(zeig.rel) Gelaende.raster(x,this._map,z,o,s,O,Luftraum.inDE,zeig.sat); this.str=zeig.dfs&&zeig.vfr?Strecken.malen(x,z,o,s):[];
     if(z>=AB&&zeig.hind) this.sicht=gruppen(this._map,z).map(g=>({g,x:g.p.x-o.x,y:g.p.y-o.y})).filter(v=>v.x>-30&&v.y>-30&&v.x<s.x+30&&v.y<s.y+30);
     const sperr=pl.map(q=>q.k); this.pkt=[]; this.sym=[]; let sch=[];
     if(zeig.dfs){this.sym=Flugplaetze.symbole(x,this._map,z,o,s); this.pkt=Luftraum.punkte(x,z,o,s); sperr.push(...this.sym.map(q=>[q.x-9,q.y-9,18,18]),...this.pkt.map(q=>[q.x-8,q.y-8,16,16])); // nur der sichtbare Teil zählt, sonst stünden Beschriftungen außerhalb des Bildes

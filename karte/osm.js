@@ -45,27 +45,28 @@ function orte(z){
 const FL={1:'#e0dfdf',2:'#ebdbe8',3:'#add19e',4:'#cdebb0',5:'rgba(255,85,85,.13)',7:'#aad3df'};
 const W={15:[1,2.2,3.5,4.5,4.5,6,7.5,9],14:[1,2.2,3.5,4.5,4.5,6,7.5,9],13:[0,.9,1.4,2.2,2.5,3.4,5,6.5],12:[0,0,1,1.1,1.3,2.5,5,5.5],11:[0,0,0,0,.8,2.3,4,5],19:[0,0,0,0,1.6,2.5,4,5]}, // je Stufe 7 bis 14
   ST=[[11,'#f7fabf','#707d05'],[12,'#fcd6a4','#a06b00'],[19,'#eb9a7c','#b95331'],[13,'#e892a2','#dc2a67'],[14,'#e892a2','#dc2a67'],[15,'#eb7d54','#b95331']];
-function malen(c,z,x,y,q,r){
-  const g=c.getContext('2d'), d=Math.max(0,z-ZD), n=2**d, sc=256*r*n/R, px=v=>v*r/sc; g.fillStyle='#f2efe9'; g.fillRect(0,0,c.width,c.height); g.setTransform(sc,0,0,sc,-(x%n)*256*r,-(y%n)*256*r); g.lineJoin='round'; g.lineCap='butt';
+function malen(c,z,x,y,q,r,sat){ // sat: nur Beschriftung und Grenzen, durchsichtig über dem Satellitenbild
+  const g=c.getContext('2d'), d=Math.max(0,z-ZD), n=2**d, sc=256*r*n/R, px=v=>v*r/sc; if(!sat){g.fillStyle='#f2efe9'; g.fillRect(0,0,c.width,c.height)} g.setTransform(sc,0,0,sc,-(x%n)*256*r,-(y%n)*256*r); g.lineJoin='round'; g.lineCap='butt';
   const P=q.p, st=(k,f,w,dash=[])=>{if(!P[k]||!w) return; g.strokeStyle=f; g.lineWidth=px(w); g.setLineDash(dash.map(px)); g.stroke(P[k])};
+  if(sat) st(17,'rgba(255,255,255,.8)',z<10?1.5:2.2,[10,5]); else{
   for(const k of [1,2,4,3,5,7]) if(P[k]){g.fillStyle=FL[k]; g.fill(P[k])}
   st(9,'#aad3df',z<10?.7:z<12?1.3:2); st(8,'#aad3df',z<9?.9:z<11?1.6:z<12?2.2:3);
   for(const [k,,f] of ST){const w=W[k][z-7]; if(z>=11&&w>1) st(k,f,w+(z>=12?0:.6))}
   if(z>=10){st(10,'#707070',z<12?1:2); if(z>=12) st(10,'#fff',.9,[6,6])}
   for(const [k,f] of ST){const w=W[k][z-7]; st(k,z<12&&LEISE[k]||f,z>=12?w-1:w)}
-  if(z>=9) st(16,'#a9a9c0',z<11?2:z<12?3:z<13?5:9); st(18,'#ac46ac',z<10?.8:1.2,[6,3,1.5,3]); st(17,'#8d618b',z<10?1.5:2.4); g.setLineDash([]);
+  if(z>=9) st(16,'#a9a9c0',z<11?2:z<12?3:z<13?5:9); st(18,'#ac46ac',z<10?.8:1.2,[6,3,1.5,3]); st(17,'#8d618b',z<10?1.5:2.4)} g.setLineDash([]);
   /* Beschriftung */
   g.setTransform(r,0,0,r,0,0); g.textAlign='center'; g.textBaseline='middle'; const o=orte(z).get(x+','+y)||[], X=x*256, Y=y*256, bel=o.map(e=>[e[4][0]-X,e[4][1]-Y,e[4][2],e[4][3]]), dx=(x%n)*256, dy=(y%n)*256;
-  for(const [k,u,v,s] of q.t){const a=k!==32; if(k===30&&z<8||k===31&&z<10||k===32&&z<10) continue; g.font=a?`700 9px ${F}`:`italic 400 11px ${F}`; const w=g.measureText(s).width+(a?7:2), h=a?13:13, mx=u*256*n/R-dx, my=v*256*n/R-dy, b=[mx-w/2,my-h/2,w,h];
+  for(const [k,u,v,s] of q.t){const a=k!==32; if(sat&&k!==30||k===30&&z<8||k===31&&z<10||k===32&&z<10) continue; g.font=a?`700 9px ${F}`:`italic 400 11px ${F}`; const w=g.measureText(s).width+(a?7:2), h=a?13:13, mx=u*256*n/R-dx, my=v*256*n/R-dy, b=[mx-w/2,my-h/2,w,h];
     if(b[0]<2||b[1]<2||b[0]+w>254||b[1]+h>254||bel.some(e=>b[0]-4<e[0]+e[2]&&e[0]-4<b[0]+w&&b[1]-3<e[1]+e[3]&&e[1]-3<b[1]+h)) continue; bel.push(b);
     if(a){g.fillStyle=k===30?'#2b5fb3':'#f7d23e'; g.strokeStyle=k===30?'#fff':'#333'; g.lineWidth=.8; g.beginPath(); g.rect(...b); g.fill(); g.stroke(); g.fillStyle=k===30?'#fff':'#111'} else{g.lineWidth=2.5; g.strokeStyle='rgba(255,255,255,.75)'; g.strokeText(s,mx,my); g.fillStyle='#4a7f96'} g.fillText(s,mx,my+.5)}
-  for(const [s,u,v,f] of o){g.font=f; g.lineWidth=3; g.strokeStyle='rgba(255,255,255,.8)'; g.strokeText(s,u-X,v-Y); g.fillStyle='#222'; g.fillText(s,u-X,v-Y)}
+  for(const [s,u,v,f] of o){g.font=f; g.lineWidth=3; g.strokeStyle=sat?'rgba(0,0,0,.75)':'rgba(255,255,255,.8)'; g.strokeText(s,u-X,v-Y); g.fillStyle=sat?'#fff':'#222'; g.fillText(s,u-X,v-Y)}
 }
 const LEISE={11:'#d3d58f',12:'#e3b676',13:'#e58ba0'}; // schmale Linien etwas kräftiger als die Füllfarbe
 const Ebene=L.GridLayer.extend({createTile(p,done){
   const c=document.createElement('canvas'), r=Math.min(3,Math.max(1,devicePixelRatio||1)), n=2**Math.max(0,p.z-ZD); c.width=c.height=256*r;
-  kachel(`${Math.min(p.z,ZD)}/${Math.floor(p.x/n)}/${Math.floor(p.y/n)}`).then(q=>{if(q) malen(c,p.z,p.x,p.y,q,r); done(null,c)}).catch(e=>done(e,c)); return c}});
+  const sat=this.options.sat; (sat&&!stand?Promise.resolve(null):kachel(`${Math.min(p.z,ZD)}/${Math.floor(p.x/n)}/${Math.floor(p.y/n)}`)).then(q=>{if(q||sat) malen(c,p.z,p.x,p.y,q||{p:{},t:[]},r,sat); done(null,c)}).catch(e=>done(e,c)); return c}});
 window.OSM={pruefen,laden,MB,geht:typeof DecompressionStream!=='undefined',get bereit(){return !!stand},get aktuell(){return stand===I.stand},get teil(){return teil},stand:`${I.stand.slice(6)}.${I.stand.slice(4,6)}.${I.stand.slice(0,4)}`,
   hat:k=>kachel(k).then(Boolean),leer:async()=>{await tx('readwrite',s=>s.clear()); lru.clear(); await pruefen()},
-  ebene:()=>new Ebene({minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:1,keepBuffer:2,updateWhenIdle:false})};
+  ebene:()=>new Ebene({minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:1,keepBuffer:2,updateWhenIdle:false}), namen:()=>new Ebene({sat:true,minNativeZoom:7,minZoom:6,maxZoom:14,zIndex:2,keepBuffer:2,updateWhenIdle:false})};
 })();
