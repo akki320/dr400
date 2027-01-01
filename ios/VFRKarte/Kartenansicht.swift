@@ -104,7 +104,7 @@ final class Kartenansicht: UIView, MKMapViewDelegate, UIGestureRecognizerDelegat
 
     // MARK: Gesten
 
-    func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         if zustand.zeichnet { return g === zeichnen }
         if g === zeichnen { return false }
         if g === ziehen { gegriffen = zustand.misst ? zustand.messpunkte.indices.min { abstand($0, g) < abstand($1, g) }.flatMap { abstand($0, g) < 26 ? $0 : nil } : nil; return gegriffen != nil }
