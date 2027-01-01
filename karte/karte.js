@@ -1,6 +1,6 @@
 /* VFR-Karte Deutschland: Anzeige, GPS, Messen, Suche und Steuerung des Downloads. Speicher siehe speicher.js */
 (()=>{
-const V='1.7.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
+const V='1.8.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined) return JSON.parse(localStorage.getItem('ofmde_'+k)); localStorage.setItem('ofmde_'+k,JSON.stringify(v))}catch(e){return null}};
 const dt=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}), num=n=>n.toLocaleString('de-DE');
@@ -41,7 +41,7 @@ let gjob=null, gfehler=''; async function gelaendeLaden(an){if(gjob) return; gjo
 /* ---------- OSM-Grundkarte ---------- */
 let ojob=null, ohalt=false, ofehler='';
 /* Gewählt ist „osm“ (Standard), „sat“ oder „ofm“. Fehlt die gewählte Karte auf dem Gerät, gilt die nächste. Das Satellitenbild geht mit Internet auch ungeladen, dann liegt die geladene OSM-Karte darunter */
-const LUFT='Luftbilder: <a href="https://versatiles.org/sources/" target="_blank" rel="noopener">Landesvermessungen, VersaTiles</a>'; const wahl=()=>{const w=ls('grund')||(ls('osm')===false?'ofm':'osm'); return w==='sat'&&(Satellit.bereit||navigator.onLine!==false)?'sat':w!=='ofm'&&OSM.bereit&&OSM.geht?'osm':'ofm'}; let gezeigt='ofm';
+const LUFT='Luftbilder: <a href="https://versatiles.org/sources/" target="_blank" rel="noopener">Landesvermessungen, VersaTiles</a>'; const wahl=()=>{const w=ls('grund')||(ls('osm')===false?'ofm':'osm'); return w==='sat'&&(Satellit.bereit||Luftbild.liste.length||navigator.onLine!==false)?'sat':w!=='ofm'&&OSM.bereit&&OSM.geht?'osm':'ofm'}; let gezeigt='ofm';
 function grundkarte(w,neu){if(w) ls('grund',w); const g=wahl(); $('bOsm').setAttribute('aria-pressed',g==='osm'); $('bSat').setAttribute('aria-pressed',g==='sat'); if(g===gezeigt&&!neu) return; gezeigt=g; for(const l of [grund,scharf,namen]) if(l) l.remove(); sat=g==='sat'; quelle=sat&&Satellit.bereit?Satellit:g!=='ofm'&&OSM.bereit&&OSM.geht?OSM:null; grund=quelle&&quelle.ebene().addTo(map); scharf=sat?Satellit.scharf().addTo(map):null; namen=sat?OSM.namen().addTo(map):null; map.setMaxZoom(sat?18:14); map.attributionControl[sat?'addAttribution':'removeAttribution'](LUFT); ebenen(); if(map.hasLayer(layer)) layer.redraw()}
 function osmZeigen(){
   $('osmT').innerHTML=!OSM.geht?'<p class="warn">Dafür ist iOS oder iPadOS 16.4 oder neuer nötig.</p>':ojob?`<progress max="${ojob.of}" value="${ojob.n}"></progress><p>${Math.round(ojob.n)} von ${Math.round(ojob.of)} MB geladen. Bitte die App offen lassen.</p>`:
@@ -56,9 +56,9 @@ async function osmLaden(){
   ojob=null; if(ohalt||ganz||!document.hidden) ls('osmlaeuft',false); await OSM.pruefen(); osmZeigen(); if(ganz){grundkarte('osm',true); toast('Die OSM-Grundkarte ist auf dem Gerät.'); if(!Gelaende.bereit) await gelaendeLaden()} await pruefen(); zeigen(); wachHalten();
 }
 $('oLoad').onclick=osmLaden; $('gLoad').onclick=()=>gelaendeLaden(true); $('oDel').onclick=async()=>{const b=$('oDel'); if(b.dataset.ja!=='1'){b.dataset.ja='1'; b.textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{b.dataset.ja=''; b.textContent='OSM-Grundkarte löschen'},4000); return} b.dataset.ja=''; b.textContent='OSM-Grundkarte löschen'; await OSM.leer(); await Gelaende.leer(); grundkarte(null,true); await pruefen(); zeigen()};
-const blatt=id=>{zeigen(); $('sheet').showModal(); $(id).scrollIntoView()}, TEXT={osm:'Grundkarte: OpenStreetMap',sat:'Grundkarte: Satellitenbild',ofm:'Grundkarte: open flightmaps'};
+const blatt=id=>{if(malt) malen(false); lprobe=null; zeigen(); $('sheet').showModal(); $(id).scrollIntoView()}, TEXT={osm:'Grundkarte: OpenStreetMap',sat:'Grundkarte: Satellitenbild',ofm:'Grundkarte: open flightmaps'};
 $('bOsm').onclick=()=>{if(!OSM.bereit||!OSM.geht) return blatt('osm'); grundkarte(gezeigt==='osm'?'ofm':'osm'); zeigen(); toast(TEXT[gezeigt])};
-$('bSat').onclick=()=>{if(!Satellit.bereit&&navigator.onLine===false) return blatt('sat'); grundkarte(gezeigt==='sat'?'osm':'sat'); zeigen(); toast(gezeigt==='sat'&&!Satellit.bereit?'Satellitenbild, nur mit Internet. Für den Flug oben rechts auf das Gerät laden.':TEXT[gezeigt])};
+$('bSat').onclick=()=>{if(!Satellit.bereit&&!Luftbild.liste.length&&navigator.onLine===false) return blatt('sat'); grundkarte(gezeigt==='sat'?'osm':'sat'); zeigen(); toast(gezeigt==='sat'&&!Satellit.bereit?'Satellitenbild, nur mit Internet. Für den Flug oben rechts auf das Gerät laden.':TEXT[gezeigt])};
 /* ---------- Satellitenbild ---------- */
 let sjob=null, shalt=false, sfehler='';
 function satZeigen(){
@@ -73,6 +73,55 @@ async function satLaden(){
 }
 $('sLoad').onclick=satLaden; $('sDel').onclick=async()=>{const b=$('sDel'); if(b.dataset.ja!=='1'){b.dataset.ja='1'; b.textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{b.dataset.ja=''; b.textContent='Satellitenbild löschen'},4000); return} b.dataset.ja=''; b.textContent='Satellitenbild löschen'; await Satellit.leer(); grundkarte(ls('grund')==='sat'?'osm':null,true); await pruefen(); zeigen()};
 $('bIn').onclick=()=>map.zoomIn(); $('bOut').onclick=()=>map.zoomOut();
+
+/* ---------- Scharfe Luftbilder für gewählte Gebiete ---------- */
+let ljob=null, lhalt=false, lfehler='', lart='platz', lplatz=null, lprobe=null; let lform=null; const lr={platz:5,weg:2}, RADIEN={platz:[2,5,10,20],weg:[1,2,5]}; // lprobe: {g, mb} nach „Größe prüfen“
+const mbt=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+' GB':`${Math.max(1,Math.round(n))} MB`;
+const beiPlatz=c=>{const q=P.map(a=>[a,(a.ll[0]-c.lat)**2+((a.ll[1]-c.lng)*.63)**2]).sort((a,b)=>a[1]-b[1])[0][0]; return q.i||q.n};
+const km2=F=>{const k=Math.cos(F[0][0]*D2R), o=F[0]; return Math.abs(F.reduce((s,p,i)=>{const q=F[(i+1)%F.length]; return s+(p[1]-o[1])*(q[0]-o[0])-(q[1]-o[1])*(p[0]-o[0])},0))/2*111.2**2*k};
+function gebiet(){ // gewähltes Gebiet oder Hinweis, was fehlt
+  const id='g'+Date.now(); if(lart==='platz') return lplatz?{id,name:`${[lplatz.i,lplatz.n].filter(Boolean).join(' ')}, ${lr.platz} km Umkreis`,punkte:[lplatz.ll],r:lr.platz}:'Wähle einen Flugplatz.';
+  if(lart==='weg'){if(pts.length<2) return 'Miss zuerst deine Strecke: Tippe auf der Karte auf die Taste mit der Linie und dann die Punkte der Strecke an.'; const nah=p=>{const q=P.map(a=>[a,(a.ll[0]-p[0])**2+((a.ll[1]-p[1])*.63)**2]).sort((a,b)=>a[1]-b[1])[0]; return q[1]<.0025?q[0].i||q[0].n:'freier Punkt'}, nm=pts.slice(1).reduce((s,p,i)=>s+bein(pts[i],p).nm,0); return {id,name:`${nah(pts[0])} – ${nah(pts[pts.length-1])}, ${Math.round(nm)} NM, ${lr.weg} km je Seite`,punkte:pts.map(p=>[...p]),r:lr.weg}}
+  if(lart==='frei'){if(!lform) return 'Umfahre das gewünschte Gebiet mit dem Finger auf der Karte.'; const f=km2(lform), m=L.latLngBounds(lform).getCenter(); return {id,name:`Gezeichnet bei ${beiPlatz(m)}, ${num(Math.max(1,Math.round(f)))} km²`,flaeche:lform}}
+  const b=map.getBounds(), h=(b.getNorth()-b.getSouth())*111.2, w=(b.getEast()-b.getWest())*111.2*Math.cos(map.getCenter().lat*D2R); if(h*w>3500) return `Der sichtbare Ausschnitt ist mit ${num(Math.round(h*w/100)*100)} km² zu groß. Zoome auf der Karte weiter hinein.`; return {id,name:`Ausschnitt bei ${beiPlatz(map.getCenter())}, ${Math.round(w)} × ${Math.round(h)} km`,eck:[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()]};
+}
+function luftZeigen(){
+  const sperre=ios&&!app, G=Luftbild.liste; let h=G.length?'':'<p>Lade Gebiete in der höchsten Auflösung, damit du einzelne Häuser und Landebahnen auch ohne Internet siehst. Zu sehen sind sie mit der Ebene „Satellitenbild“.</p>';
+  for(const g of G){const l=ljob&&ljob.id===g.id; h+=`<div class="geb"><span>${esc(g.name)}<small>${g.fertig?`<b class="ok">auf dem Gerät</b>, ${mbt(g.mb)}`:l?'wird geladen':'unvollständig'}</small></span>${g.fertig||ljob?'':`<button data-id="${g.id}" data-tu="weiter">Weiter laden</button>`}${ljob?'':`<button class="weg" data-id="${g.id}" data-tu="weg">Löschen</button>`}</div>`}
+  if(ljob) h+=ljob.of?`<progress max="${ljob.of}" value="${ljob.n}"></progress><p>${mbt(ljob.n)} von ${mbt(ljob.of)} geladen. Bitte die App offen lassen.</p>`:'<p>Laden wird vorbereitet …</p>'; if(lfehler) h+=`<p class="bad">${esc(lfehler)}</p>`; $('luftT').innerHTML=h;
+  $('luftF').hidden=sperre||!!ljob; $('lLoad').hidden=sperre||!ljob&&lart==='frei'&&!lform; $('lMal').hidden=sperre||!!ljob||lart!=='frei'; $('lMal').textContent=lform?'Neu zeichnen':'Auf der Karte zeichnen'; if(ljob){$('lLoad').textContent='Anhalten'; $('lLoad').disabled=false; return}
+  for(const b of $('lArt').children) b.setAttribute('aria-pressed',b.dataset.w===lart); $('lPlatz').hidden=lart!=='platz'; $('lR').hidden=!RADIEN[lart]; $('lR').setAttribute('aria-label',lart==='weg'?'Breite je Seite der Strecke':'Umkreis');
+  if(RADIEN[lart]) $('lR').innerHTML=RADIEN[lart].map(r=>`<button data-r="${r}" aria-pressed="${r===lr[lart]}">${lart==='weg'?'± ':''}${r} km</button>`).join('');
+  const g=gebiet(), ok=typeof g!=='string'; $('lInfo').textContent=!ok?g:lprobe?lprobe.warte?'Die Größe wird berechnet …':lprobe.mb<.05?'Dieses Gebiet ist schon auf dem Gerät.':`${g.name}: noch ${mbt(lprobe.mb)} zu laden, am besten im WLAN.`:g.name+'.'; $('lLoad').disabled=!ok||!!lprobe&&(lprobe.warte||lprobe.mb<.05); $('lLoad').textContent=lprobe&&!lprobe.warte?`Laden (${mbt(lprobe.mb)})`:'Größe prüfen';
+}
+const lneu=()=>{lprobe=null; lfehler=''; luftZeigen()};
+async function luftLaden(g){
+  if(ljob) return; lhalt=false; lfehler=''; ljob={id:g.id,n:0,of:0}; ls('luftlaeuft',g.id); luftZeigen(); wachHalten(); let ganz=false, t=0;
+  try{try{await navigator.storage.persist()}catch(e){} ganz=await Luftbild.laden(g,(n,of)=>{ljob.n=n; ljob.of=of; if(Date.now()-t>250){t=Date.now(); luftZeigen()}},()=>lhalt)}catch(e){lfehler=(e&&e.name==='QuotaExceededError'?'Der freie Speicher auf dem Gerät reicht nicht.':e.message)+' Geladenes bleibt erhalten.'}
+  ljob=null; lprobe=null; if(lhalt||ganz||!document.hidden) ls('luftlaeuft',null); await Luftbild.pruefen(); if(ganz){toast('Die scharfen Luftbilder sind auf dem Gerät.'); if(!sat) grundkarte('sat'); else if(scharf) scharf.redraw()} await pruefen(); zeigen(); wachHalten();
+}
+const luftWeiter=()=>{const g=!ljob&&ls('luftlaeuft')&&Luftbild.liste.find(g=>g.id===ls('luftlaeuft')&&!g.fertig); if(g) luftLaden(g)};
+$('lArt').onclick=e=>{const b=e.target.closest('button'); if(b){lart=b.dataset.w; lneu()}}; $('lR').onclick=e=>{const b=e.target.closest('button'); if(b){lr[lart]=+b.dataset.r; lneu()}};
+$('lQ').oninput=()=>{const q=glatt($('lQ').value.trim()); lplatz=null; const T=q.length<2?[]:finde(q).slice(0,6); $('lHits').innerHTML=T.map(p=>`<button data-k="${P.indexOf(p)}"><b>${esc(p.i)}</b><span>${esc(p.n)}</span></button>`).join(''); $('lHits').hidden=!T.length; lneu()};
+$('lHits').onclick=e=>{const b=e.target.closest('button'); if(!b) return; lplatz=P[+b.dataset.k]; $('lQ').value=[lplatz.i,lplatz.n].filter(Boolean).join(' '); $('lHits').hidden=true; lneu()};
+const lTipp=async()=>{if(ljob){lhalt=true; $('lLoad').disabled=true; return} const g=gebiet(); if(typeof g==='string') return; if(lprobe&&!lprobe.warte) return luftLaden(lprobe.g);
+  const p=lprobe={g,warte:true}; lfehler=''; luftZeigen(); try{const r=await Luftbild.groesse(g), e=await navigator.storage.estimate().catch(()=>null); if(lprobe!==p) return; p.mb=r.mb; p.warte=false; if(e&&e.quota-e.usage<r.mb*1.1e6) lfehler=`Dafür ist auf dem Gerät zu wenig Platz frei (etwa ${mbt((e.quota-e.usage)/1e6)}).`}catch(e){if(lprobe!==p) return; lprobe=null; lfehler=e.message} luftZeigen()}; $('lLoad').onclick=lTipp;
+/* Gebiet frei zeichnen: ein Finger zeichnet den Umriss, zwei Finger verschieben und zoomen die Karte */
+let malt=false, mform=null, strich=null; const finger=new Set(), flaeche=L.layerGroup().addTo(map), GROSS=3500;
+function malZeigen(){
+  flaeche.clearLayers(); $('mal').hidden=!malt; if(!malt) return; const F=strich||mform, o={interactive:false,fillRule:'nonzero',smoothFactor:1,lineJoin:'round'};
+  if(F&&F.length>1){const fn=strich?L.polyline:L.polygon; fn(F,{...o,color:'#fff',weight:7,opacity:.9,fill:false}).addTo(flaeche); fn(F,{...o,color:'#007aff',weight:4,fill:!strich,fillOpacity:.25}).addTo(flaeche)}
+  const f=mform?km2(mform):0; $('malT').className=f>GROSS?'bad':''; $('malT').textContent=strich||!mform?'Umfahre das Gebiet mit einem Finger. Mit zwei Fingern verschiebst und zoomst du die Karte.':f>GROSS?`${num(Math.round(f/100)*100)} km² sind zu groß. Möglich sind bis ${num(GROSS)} km². Zeichne ein kleineres Gebiet.`:`${num(Math.max(1,Math.round(f)))} km² ausgewählt. Zum Ändern einfach neu zeichnen.`; $('malOk').disabled=!!strich||!mform||f>GROSS;
+}
+function malen(an){malt=an; strich=null; finger.clear(); map.getContainer().classList.toggle('malt',an); for(const k of ['dragging','doubleClickZoom','boxZoom']) map[k][an?'disable':'enable'](); if(an){mform=lform; map.closePopup(); ebZu(); $('hits').hidden=true; misst=false; messZeigen(); folgt=false; gpsZeigen()} malZeigen()}
+const malBlatt=()=>{malen(false); zeigen(); $('sheet').showModal(); $('luft').scrollIntoView()};
+map.getContainer().addEventListener('pointerdown',e=>{if(!malt||e.button>0) return; finger.add(e.pointerId); const p=map.mouseEventToLatLng(e); strich=finger.size===1?[[p.lat,p.lng]]:null; malZeigen()},true);
+window.addEventListener('pointermove',e=>{if(!malt||!strich||!finger.has(e.pointerId)) return; const p=map.mouseEventToLayerPoint(e); if(p.distanceTo(map.latLngToLayerPoint(strich[strich.length-1]))<4) return; const q=map.layerPointToLatLng(p); strich.push([q.lat,q.lng]); malZeigen()});
+for(const t of ['pointerup','pointercancel']) window.addEventListener(t,e=>{if(!finger.delete(e.pointerId)||!malt||!strich) return;
+  const A=t==='pointerup'?strich.map(p=>map.latLngToLayerPoint(p)):[], b=A.length>3&&L.bounds(A).getSize(); strich=null; if(b&&Math.min(b.x,b.y)>=12) mform=L.LineUtil.simplify(A,1.5).map(p=>{const q=map.layerPointToLatLng(p); return [q.lat,q.lng]}); malZeigen()});
+$('lMal').onclick=()=>{$('sheet').close(); malen(true)}; $('malX').onclick=malBlatt; $('malOk').onclick=()=>{lform=mform; lneu(); malBlatt(); lTipp()};
+$('luftT').onclick=async e=>{const b=e.target.closest('button'); if(!b||ljob) return; const g=Luftbild.liste.find(g=>g.id===b.dataset.id); if(!g) return; if(b.dataset.tu==='weiter') return luftLaden(g);
+  if(b.dataset.ja!=='1'){b.dataset.ja='1'; b.textContent='Wirklich löschen?'; setTimeout(()=>{if(b.isConnected){b.dataset.ja=''; b.textContent='Löschen'}},4000); return} b.disabled=true; b.textContent='Löscht …'; await Luftbild.loeschen(g.id); grundkarte(); if(scharf) scharf.redraw(); await pruefen(); lneu(); zeigen()};
 
 /* ---------- Kartenstand und Download ---------- */
 let da={}, job=null, fehler='', halt=false, belegt=null; // da: Zyklus → Zahl gespeicherter Kacheln
@@ -100,11 +149,11 @@ function zeigen(){
   else if(ok) u+='<p><span class="ok">Auf dem Gerät.</span> Ihre Lufträume erscheinen, wenn unter „Ebenen“ die Lufträume der DFS aus sind.</p>'; else if(eb.dfs) u+='<p>Nicht nötig, solange die App die Lufträume der DFS zeigt.</p>';
   else if(!sperre) u+='<p>Am besten im WLAN laden. Die App muss dabei offen bleiben.</p>';
   if(ohne&&!sperre&&!ojob&&OSM.geht) h+='<p>Lade zuerst die Grundkarte OpenStreetMap, am besten im WLAN. Die App muss dabei offen bleiben. Danach funktioniert alles ohne Internet.</p>'; if(fehler) u+=`<p class="bad">${esc(fehler)}</p>`;
-  $('state').innerHTML=h; $('ofmT').innerHTML=u; osmZeigen(); satZeigen();
+  $('state').innerHTML=h; $('ofmT').innerHTML=u; osmZeigen(); satZeigen(); luftZeigen();
   $('load').hidden=ok||sperre; $('load').textContent=job?'Anhalten':teil?'Weiter laden':(alt?'Neuen Kartenstand laden':'Ganz Deutschland laden')+' (etwa 1 GB)'; $('load').className=eb.dfs?'':'main';
   $('del').hidden=!!job||!Object.values(da).some(Boolean);
 }
-let wach=null; const wachHalten=async()=>{try{if((job||ojob||sjob||gpsId!=null)&&!document.hidden){if(!wach||wach.released) wach=await navigator.wakeLock.request('screen')} else if(wach){await wach.release(); wach=null}}catch(e){}};
+let wach=null; const wachHalten=async()=>{try{if((job||ojob||sjob||ljob||gpsId!=null)&&!document.hidden){if(!wach||wach.released) wach=await navigator.wakeLock.request('screen')} else if(wach){await wach.release(); wach=null}}catch(e){}};
 async function laden(){
   if(job){halt=true; return}
   const z=jetzt(), c=S.airac(z); fehler=''; halt=false; job={n:da[c]||0,of:S.liste.length,mb:0}; ls('laeuft',true); zeigen(); wachHalten();
@@ -121,7 +170,7 @@ async function laden(){
 $('load').onclick=laden;
 $('del').onclick=async()=>{if($('del').dataset.ja!=='1'){$('del').dataset.ja='1'; $('del').textContent='Wirklich löschen? Noch einmal tippen'; setTimeout(()=>{$('del').dataset.ja=''; $('del').textContent='Luftfahrtkarte vom Gerät löschen'},4000); return}
   $('del').dataset.ja=''; $('del').textContent='Luftfahrtkarte vom Gerät löschen'; await S.leer(); fehler=''; await pruefen(); waehlen(); layer.redraw(); zeigen()};
-$('stand').onclick=()=>{zeigen(); $('sheet').showModal()}; $('shX').onclick=()=>$('sheet').close(); $('sheet').onclick=e=>{if(e.target===$('sheet')) $('sheet').close()};
+$('stand').onclick=()=>{if(malt) malen(false); lprobe=null; zeigen(); $('sheet').showModal()}; $('shX').onclick=()=>$('sheet').close(); $('sheet').onclick=e=>{if(e.target===$('sheet')) $('sheet').close()};
 $('ver').textContent='Version '+V+'.';
 
 /* ---------- GPS ---------- */
@@ -168,16 +217,17 @@ function messZeigen(){
   $('messT').innerHTML=!B.length?`<p>${pts.length?'Nächsten Punkt antippen.':'Startpunkt auf der Karte antippen.'}</p>`:'<table>'+B.map((b,i)=>`<tr><td>Abschnitt ${i+1}</td><td>rwK ${drei(b.tc)}°</td><td>${b.nm.toFixed(1).replace('.',',')} NM</td></tr>`).join('')+(B.length>1?`<tr><td>Gesamt</td><td></td><td>${B.reduce((s,b)=>s+b.nm,0).toFixed(1).replace('.',',')} NM</td></tr>`:'')+'</table>';
   $('messT').scrollTop=1e6;
 }
-map.on('click',e=>{$('hits').hidden=true; $('q').blur(); if(misst){pts.push([e.latlng.lat,e.latlng.lng]); messZeigen()} else if(!ebZu()) Hindernisse.tipp(e)}); map.on('zoomend',()=>messZeigen());
-$('bMess').onclick=()=>{misst=!misst; messZeigen()}; $('mBack').onclick=()=>{pts.pop(); messZeigen()}; $('mEnd').onclick=()=>{misst=false; messZeigen()};
+map.on('click',e=>{$('hits').hidden=true; $('q').blur(); if(malt) return; if(misst){pts.push([e.latlng.lat,e.latlng.lng]); messZeigen()} else if(!ebZu()) Hindernisse.tipp(e)}); map.on('zoomend',()=>messZeigen());
+$('bMess').onclick=()=>{if(malt) malen(false); misst=!misst; messZeigen()}; $('mBack').onclick=()=>{pts.pop(); messZeigen()}; $('mEnd').onclick=()=>{misst=false; messZeigen()};
 
 /* ---------- Flugplatzsuche ---------- */
 const dfs=Flugplaetze.liste(), da_=new Set(dfs.map(p=>p.i)); // DFS, open flightmaps, sonst OurAirports
 const P=[...dfs.map(p=>({i:p.i,ll:p.p,n:p.n})),...PLAETZE.split('\n').map(l=>{const [i,la,lo,...n]=l.split(';'); return {i,ll:[+la,+lo],n:n.join(';')}}).filter(p=>!da_.has(p.i))], glatt=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 P.forEach(p=>p.s=glatt(p.i+' '+p.n)); let ring=null, R=[];
+const finde=q=>P.filter(p=>p.s.includes(q)).sort((a,b)=>(b.s.startsWith(q)-a.s.startsWith(q))||a.n.localeCompare(b.n)).slice(0,12);
 function suchen(){
   const q=glatt($('q').value.trim()); if(q.length<2){$('hits').hidden=true; R=[]; return}
-  R=P.filter(p=>p.s.includes(q)).sort((a,b)=>(b.s.startsWith(q)-a.s.startsWith(q))||a.n.localeCompare(b.n)).slice(0,12);
+  R=finde(q);
   $('hits').innerHTML=R.length?R.map((p,i)=>`<button data-i="${i}"><b>${esc(p.i)}</b><span>${esc(p.n)}</span></button>`).join(''):'<p>Kein Flugplatz gefunden</p>'; $('hits').hidden=false;
 }
 function hin(p){$('hits').hidden=true; $('q').value=[p.i,p.n].filter(Boolean).join(' '); $('q').blur(); if(folgt){folgt=false; gpsZeigen()} map.setView(p.ll,sat?14:12); if(ring) ring.remove(); ring=L.circleMarker(p.ll,{radius:26,color:'#ff3b30',weight:4,fill:false,interactive:false}).addTo(map); setTimeout(()=>{if(ring){ring.remove(); ring=null}},8000)}
@@ -185,10 +235,10 @@ $('q').oninput=suchen; $('q').onfocus=()=>{$('q').select(); suchen()}; $('q').on
 $('hits').onclick=e=>{const b=e.target.closest('button'); if(b) hin(R[+b.dataset.i])};
 
 /* ---------- Start ---------- */
-document.addEventListener('visibilitychange',()=>{if(document.hidden) return; wachHalten(); Hindernisse.neu(); if(!job){waehlen(); zeigen(); if(ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden()} if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
-window.addEventListener('offline',()=>{grundkarte(); zeigen()}); window.addEventListener('online',()=>{grundkarte(); if(scharf) scharf.redraw(); zeigen(); layer.redraw(); if(!job&&ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden) return; wachHalten(); Hindernisse.neu(); if(!job){waehlen(); zeigen(); if(ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden(); luftWeiter()} if(navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})});
+window.addEventListener('offline',()=>{grundkarte(); zeigen()}); window.addEventListener('online',()=>{grundkarte(); if(scharf) scharf.redraw(); zeigen(); layer.redraw(); if(!job&&ls('laeuft')) laden(); if(!ojob&&ls('osmlaeuft')) osmLaden(); if(!sjob&&ls('satlaeuft')) satLaden(); luftWeiter()});
 messZeigen();
-(async()=>{await Promise.all([pruefen(),OSM.pruefen(),Gelaende.pruefen(),Satellit.pruefen()]); grundkarte(); waehlen(); zeigen(); if(ls('osmlaeuft')) osmLaden(); if(ls('satlaeuft')) satLaden(); if(ls('laeuft')) laden(); else if(!Object.keys(da).length&&!frei()) $('stand').click()})();
+(async()=>{await Promise.all([pruefen(),OSM.pruefen(),Gelaende.pruefen(),Satellit.pruefen(),Luftbild.pruefen()]); grundkarte(); waehlen(); zeigen(); if(ls('osmlaeuft')) osmLaden(); if(ls('satlaeuft')) satLaden(); luftWeiter(); if(ls('laeuft')) laden(); else if(!Object.keys(da).length&&!frei()) $('stand').click()})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
   const neu=!!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(neu) toast('Eine neue Version ist geladen.','Jetzt öffnen',()=>location.reload())});

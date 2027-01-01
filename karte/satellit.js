@@ -25,18 +25,19 @@ const Ebene=L.GridLayer.extend({createTile(p,done){
   const teile=p.z===11?[[0,0],[1,0],[0,1],[1,1]].map(async([a,b])=>{const i=await bild(`12/${p.x*2+a}/${p.y*2+b}`); if(i) g.drawImage(i,a*256,b*256,256,256)}):[bild(`${p.z}/${p.x}/${p.y}`).then(i=>i&&g.drawImage(i,0,0))];
   Promise.all(teile).then(()=>done(null,c),e=>done(e,c)); return c}});
 /* Scharfe Luftbilder der Landesvermessungen, nur mit Internet, zusammengestellt von VersaTiles (Kacheln mit 512 Bildpunkten, in Deutschland bis Stufe 17).
-   Nutzungsregeln: https://versatiles.org/terms/ – nichts auf Vorrat laden, bei Status 429 warten. Fehlt eine Kachel, hilft die nächste gröbere ab Stufe 11, sonst bleibt das gespeicherte Bild sichtbar */
+   Nutzungsregeln: https://versatiles.org/terms/ – nichts auf Vorrat laden, bei Status 429 warten. Gespeicherte Gebiete (luftbild.js) gehen vor. Fehlt eine Kachel, hilft die nächste gröbere ab Stufe 11, sonst bleibt das gespeicherte Bild sichtbar */
 const WEB='https://tiles.versatiles.org/tiles/satellite-raster/'; let ruhe=0;
 const Scharf=L.GridLayer.extend({
   createTile(p,done){
     const el=document.createElement('div'), ab=new AbortController(); el.className='kachel'; el.style.overflow='hidden'; el.stopp=()=>ab.abort();
-    (async()=>{for(let d=0;d<4&&p.z-d>=Math.min(p.z,11);d++){
-      if(navigator.onLine===false||Date.now()<ruhe||ab.signal.aborted) return;
-      const n=2**d, r=await fetch(`${WEB}${p.z-d}/${Math.floor(p.x/n)}/${Math.floor(p.y/n)}`,{signal:ab.signal,credentials:'omit'});
-      if(r.status===429||r.status===503){const s=Math.min(300,Math.max(5,+r.headers.get('Retry-After')||30)); if(Date.now()>=ruhe){ruhe=Date.now()+s*1000; setTimeout(()=>{if(this._map) this.redraw()},s*1000+500)} return}
+    (async()=>{let netz=navigator.onLine!==false; for(let d=0;d<7&&p.z-d>=Math.min(p.z,11);d++){
+      const n=2**d, k=`${p.z-d}/${Math.floor(p.x/n)}/${Math.floor(p.y/n)}`, da=await Luftbild.hol(k), zeig=async b=>{const u=URL.createObjectURL(b), i=new Image(); i.alt=''; i.src=u; try{await i.decode()}finally{URL.revokeObjectURL(u)}
+        i.style.cssText=`position:absolute;width:${n*100}%;height:${n*100}%;left:${-(p.x%n)*100}%;top:${-(p.y%n)*100}%;right:auto;bottom:auto`; el.append(i)};
+      if(da) return await zeig(new Blob([da],{type:'image/webp'})); if(ab.signal.aborted) return; if(!netz||d>3||Date.now()<ruhe) continue;
+      let r; try{r=await fetch(WEB+k,{signal:ab.signal,credentials:'omit'})}catch(e){netz=false; continue} // im Flug meldet das Gerät oft Netz, obwohl nichts ankommt
+      if(r.status===429||r.status===503){const s=Math.min(300,Math.max(5,+r.headers.get('Retry-After')||30)); if(Date.now()>=ruhe){ruhe=Date.now()+s*1000; setTimeout(()=>{if(this._map) this.redraw()},s*1000+500)} continue}
       if(r.status===404) continue; if(!r.ok) return;
-      const u=URL.createObjectURL(await r.blob()), i=new Image(); i.alt=''; i.src=u; try{await i.decode()}finally{URL.revokeObjectURL(u)}
-      i.style.cssText=`position:absolute;width:${n*100}%;height:${n*100}%;left:${-(p.x%n)*100}%;top:${-(p.y%n)*100}%;right:auto;bottom:auto`; el.append(i); return}})().catch(()=>{}).then(()=>done(null,el)); return el}});
+      return await zeig(await r.blob())}})().catch(()=>{}).then(()=>done(null,el)); return el}});
 window.Satellit={pruefen,laden,MB,jahr:I.jahr,get bereit(){return !!stand},get aktuell(){return stand===I.stand},get teil(){return teil},
   hat:k=>tx('readonly',s=>s.getKey(stand+'|'+k.replace(/^11\/(\d+)\/(\d+)$/,(m,x,y)=>`12/${x*2}/${y*2}`))).then(Boolean,()=>false),leer:async()=>{await tx('readwrite',s=>s.clear()); await pruefen()},
   ebene:()=>new Ebene({minNativeZoom:7,maxNativeZoom:12,minZoom:6,maxZoom:18,zIndex:1,keepBuffer:2,updateWhenIdle:false}),

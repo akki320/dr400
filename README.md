@@ -49,3 +49,5 @@ Nach jeder Änderung die Version in `sw.js`, `karte.js` und `index.html` (`?v=`)
 `satellit/` und `satellitdaten.js` (Satellitenbild der ESA WorldCover, CC BY 4.0, gezeichnet in `satellit.js`) erzeugt `tools/build-satellit.py`. Auch hier wächst das Repository mit jedem neuen Stand um die ganze Größe. GitHub Pages erlaubt zusammen höchstens 1 GB.
 
 Scharfe Luftbilder (nur mit Internet) kommen in `satellit.js` von `tiles.versatiles.org`. Regeln: https://versatiles.org/terms/ (kein Laden auf Vorrat, bei Status 429 warten, keine Zusage zur Verfügbarkeit). Für viel Verkehr oder eine App im Store einen eigenen Server oder eine Spende einplanen.
+
+`luftbild.js` speichert gewählte Gebiete in höchster Auflösung (Stufen 11 bis 17). Es liest die nötigen Kacheln per HTTP Range aus `satellite-raster.versatiles` auf download.versatiles.org (Format v02). `vendor/brotli.min.js` entpackt das Verzeichnis, weil viele Browser Brotli in `DecompressionStream` nicht können.

@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.8.0 – 2027-01-01
+- Scharfe Luftbilder (etwa 40 cm je Bildpunkt) für gewählte Gebiete auf das Gerät laden und offline nutzen: Umkreis um einen Flugplatz (2 bis 20 km), gemessene Strecke (1 bis 5 km je Seite), mit dem Finger auf der Karte gezeichnetes Gebiet oder sichtbarer Kartenausschnitt. Die Größe steht vor dem Laden fest, Fortsetzen nach Unterbrechung, einzeln löschbar
+- Die Gebiete kommen in Teilabrufen direkt aus der Datei auf download.versatiles.org, wie es die Nutzungsregeln von VersaTiles für größere Mengen vorsehen
+
 ## Karten-App 1.7.0 – 2027-01-01
 - Satellitenbild: Mit Internet lädt die App beim Hineinzoomen scharfe Luftbilder der Landesvermessungen nach (alle 16 Bundesländer, etwa 40 cm je Bildpunkt, bereitgestellt von VersaTiles). Ohne Internet bleibt das gespeicherte 10-m-Bild, ist es nicht geladen, die OSM-Karte
 - Beim Satellitenbild geht der Zoom jetzt bis Stufe 18, und es lässt sich mit Internet auch ohne Herunterladen nutzen

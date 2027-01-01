@@ -52,3 +52,8 @@ progress{width:100%;height:8px;accent-color:var(--blue);margin:8px 0 2px}
 @media (max-height:520px){#ebenen button{min-height:38px;padding-block:2px}#ebenen p{padding-top:5px}.zoom{display:none}#tools{gap:6px}#tools button{height:44px}}
 .leaflet-popup-content hr{border:0;border-top:1px solid #ccc;margin:8px 0}
 .acts button:not(.main):not(.red){background:var(--fill);color:var(--blue)}
+.seg{display:flex;gap:2px;background:var(--fill);border-radius:10px;padding:2px;margin:10px 0}.seg button{flex:1;min-height:40px;border-radius:8px;font-size:15px;padding:0 4px}.seg [aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);font-weight:600}
+@media (prefers-color-scheme:dark){.seg [aria-pressed=true]{background:#636366}}
+#lQ{width:100%;height:44px;border:0;border-radius:10px;background:var(--fill);padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none}#lHits{max-height:220px;overflow:auto}#lHits button{display:flex;gap:10px;width:100%;min-height:44px;align-items:center;text-align:left;padding:6px 14px;border-top:.5px solid var(--sep)}
+.geb{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:.5px solid var(--sep)}.geb span{flex:1;min-width:0}.geb small{display:block;color:var(--text2)}.geb button{min-height:44px;padding:0 8px;font-weight:500;color:var(--blue)}.geb button.weg{color:var(--red)}
+#map.malt{touch-action:none!important;cursor:crosshair}#mal p{margin:4px 0}
