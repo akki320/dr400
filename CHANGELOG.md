@@ -5,6 +5,10 @@
 - Basis-Wägung: Wägebericht vom 24.04.2020 (638,9 kg)
 - Flughandbuch DR 400/180, Ausgaben Nr. 1 (10.05.1972) bis Nr. 8 (28.06.1977); Seite 5.3 (Steigleistung) fehlt im Scan
 
+## Karten-App 1.2.0 – 2027-01-01
+- Flugplatzangaben der DFS wie auf der ICAO-Karte: ICAO-Kennung und Platzhöhe, Name, Frequenz, Landestrecke. Antippen zeigt alle Frequenzen und Bahnen mit TORA und LDA. 1.123 Plätze einschließlich Segelflug- und UL-Gelände, abschaltbar und auch in der Suche
+- Hindernisse jetzt aus dem Snapshot der DFS statt aus der Ausgabe NOW: 150 Einträge neu oder geändert, 84 entfallen
+
 ## Karten-App 1.1.0 – 2027-01-01
 - Hindernisse aus dem amtlichen Datensatz der DFS (ED Obstacles Area 1, CC BY 4.0), rund 26.300 in Deutschland, offline verfügbar und abschaltbar: Höhe MSL und über Grund, Befeuerung, Gruppen, Leitungen und Seilbahnen. Antippen zeigt Einzelheiten
 - Enthalten sind die Stände ab 24.12.2026 und ab 21.01.2027, der Wechsel geschieht von selbst; danach warnt die App. Neuer Stand mit `tools/build-hindernisse.py`

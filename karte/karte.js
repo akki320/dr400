@@ -1,6 +1,6 @@
 /* VFR-Karte Deutschland: Anzeige, GPS, Messen, Suche und Steuerung des Downloads. Speicher siehe speicher.js */
 (()=>{
-const V='1.1.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
+const V='1.2.0', S=SPEICHER, $=id=>document.getElementById(id), D2R=Math.PI/180;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls=(k,v)=>{try{if(v===undefined) return JSON.parse(localStorage.getItem('ofmde_'+k)); localStorage.setItem('ofmde_'+k,JSON.stringify(v))}catch(e){return null}};
 const dt=t=>new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}), num=n=>n.toLocaleString('de-DE');
@@ -27,7 +27,9 @@ const Kacheln=L.GridLayer.extend({
     return el;
   }});
 const layer=new Kacheln({minNativeZoom:S.Z0,maxNativeZoom:S.Z1,minZoom:6,maxZoom:14,keepBuffer:3,updateWhenIdle:false});
-let hin_=ls('hindernisse')!==false; const hinZeigen=()=>{$('bHin').setAttribute('aria-pressed',hin_); if(hin_) Hindernisse.an(map); else{Hindernisse.aus(); map.closePopup()}}; $('bHin').onclick=()=>{hin_=!hin_; ls('hindernisse',hin_); hinZeigen(); toast(hin_?map.getZoom()<9?'Hindernisse an. Zum Sehen weiter hineinzoomen.':'Hindernisse an.':'Hindernisse sind ausgeblendet.')}; hinZeigen();
+const eb={hind:ls('hindernisse')!==false,platz:ls('plaetze')!==false}; const ebenen=()=>{$('bHin').setAttribute('aria-pressed',eb.hind); $('bPl').setAttribute('aria-pressed',eb.platz); Hindernisse.an(map,eb.hind,eb.platz)};
+const schalten=(k,key,t,ab)=>{eb[k]=!eb[k]; ls(key,eb[k]); map.closePopup(); ebenen(); toast(t+(eb[k]?map.getZoom()<ab?' an. Zum Sehen weiter hineinzoomen.':' an.':' aus.'))};
+$('bHin').onclick=()=>schalten('hind','hindernisse','Hindernisse',9); $('bPl').onclick=()=>schalten('platz','plaetze','Flugplatzangaben',10); ebenen();
 $('bIn').onclick=()=>map.zoomIn(); $('bOut').onclick=()=>map.zoomOut();
 
 /* ---------- Kartenstand und Download ---------- */
@@ -44,13 +46,13 @@ function waehlen(){
 }
 function zeigen(){
   const c=S.airac(zyk), n=jetzt(), alt=zyk<n, cn=S.airac(n), ok=voll(cn), teil=da[cn]||0, ges=S.liste.length, pz=Math.floor(teil/ges*100);
-  const kurz=job?['warn',`Lädt ${Math.floor(job.n/job.of*100)} %`]:alt?['bad','Karte abgelaufen']:ok?Hindernisse.info().alt?['warn','Hindernisse alt']:['ok','Offline bereit']:teil?['warn',`Nur ${pz} % geladen`]:['warn','Nicht geladen'];
+  const kurz=job?['warn',`Lädt ${Math.floor(job.n/job.of*100)} %`]:alt?['bad','Karte abgelaufen']:ok?Hindernisse.info().alt?['warn','Daten abgelaufen']:['ok','Offline bereit']:teil?['warn',`Nur ${pz} % geladen`]:['warn','Nicht geladen'];
   $('stand').innerHTML=`<b class="${kurz[0]}">${kurz[1]}</b>AIRAC ${c}`; $('stand').setAttribute('aria-label',`${kurz[1]}, AIRAC ${c}. Karte verwalten`);
   const sperre=ios&&!app; $('install').hidden=!sperre;
   const row=(a,b,k='')=>`<div class="row"><span>${a}</span><span class="${k}">${b}</span></div>`;
   let h=(alt?'':row('Ganz Deutschland',...(ok?['vollständig','ok']:teil?[`${pz} % geladen`,'warn']:['nicht geladen','warn'])))+row('Angezeigter Kartenstand',`AIRAC ${c}, gültig bis ${dt(S.ende(zyk)-864e5)}`,alt?'bad':'');
   if(alt) h+=row('Aktueller Kartenstand',`AIRAC ${cn}, ${teil?pz+' % geladen':'noch nicht geladen'}`,'warn');
-  const hi=Hindernisse.info(); h+=row('Hindernisse',`${num(hi.n)}, ${hi.alt?'abgelaufen am':'gültig bis'} ${dt(hi.bis)}`,hi.alt?'bad':'');
+  const hi=Hindernisse.info(); h+=row('Hindernisse und Flugplätze',`${num(hi.n)} und ${num(Flugplaetze.info().n)}, ${hi.alt?'abgelaufen am':'gültig bis'} ${dt(hi.bis)}`,hi.alt?'bad':'');
   if(belegt&&Object.keys(da).length) h+=row('Speicher belegt',`etwa ${num(Math.round(belegt.usage/1e6))} MB`);
   if(job) h+=`<progress max="${job.of}" value="${job.n}"></progress><p>${num(job.n)} von ${num(job.of)} Kartenteilen, ${num(Math.round(job.mb/1e6))} MB geladen. Bitte die App offen lassen. Nach einer Unterbrechung geht es an derselben Stelle weiter.</p>`;
   else if(!ok&&!sperre) h+='<p>Am besten im WLAN laden. Die App muss dabei offen bleiben.</p>';
@@ -123,18 +125,19 @@ function messZeigen(){
   $('messT').innerHTML=!B.length?`<p>${pts.length?'Nächsten Punkt antippen.':'Startpunkt auf der Karte antippen.'}</p>`:'<table>'+B.map((b,i)=>`<tr><td>Abschnitt ${i+1}</td><td>rwK ${drei(b.tc)}°</td><td>${b.nm.toFixed(1).replace('.',',')} NM</td></tr>`).join('')+(B.length>1?`<tr><td>Gesamt</td><td></td><td>${B.reduce((s,b)=>s+b.nm,0).toFixed(1).replace('.',',')} NM</td></tr>`:'')+'</table>';
   $('messT').scrollTop=1e6;
 }
-map.on('click',e=>{$('hits').hidden=true; $('q').blur(); if(misst){pts.push([e.latlng.lat,e.latlng.lng]); messZeigen()} else if(hin_) Hindernisse.tipp(e)}); map.on('zoomend',()=>messZeigen());
+map.on('click',e=>{$('hits').hidden=true; $('q').blur(); if(misst){pts.push([e.latlng.lat,e.latlng.lng]); messZeigen()} else Hindernisse.tipp(e)}); map.on('zoomend',()=>messZeigen());
 $('bMess').onclick=()=>{misst=!misst; messZeigen()}; $('mBack').onclick=()=>{pts.pop(); messZeigen()}; $('mEnd').onclick=()=>{misst=false; messZeigen()};
 
 /* ---------- Flugplatzsuche ---------- */
-const P=PLAETZE.split('\n').map(l=>{const [i,la,lo,...n]=l.split(';'); return {i,ll:[+la,+lo],n:n.join(';')}}), glatt=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const dfs=Flugplaetze.liste(), da_=new Set(dfs.map(p=>p.i)); // Deutschland aus den DFS-Daten, Nachbarländer aus OurAirports
+const P=[...dfs.map(p=>({i:p.i,ll:p.p,n:p.n})),...PLAETZE.split('\n').map(l=>{const [i,la,lo,...n]=l.split(';'); return {i,ll:[+la,+lo],n:n.join(';')}}).filter(p=>!da_.has(p.i))], glatt=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 P.forEach(p=>p.s=glatt(p.i+' '+p.n)); let ring=null, R=[];
 function suchen(){
   const q=glatt($('q').value.trim()); if(q.length<2){$('hits').hidden=true; R=[]; return}
   R=P.filter(p=>p.s.includes(q)).sort((a,b)=>(b.s.startsWith(q)-a.s.startsWith(q))||a.n.localeCompare(b.n)).slice(0,12);
   $('hits').innerHTML=R.length?R.map((p,i)=>`<button data-i="${i}"><b>${esc(p.i)}</b><span>${esc(p.n)}</span></button>`).join(''):'<p>Kein Flugplatz gefunden</p>'; $('hits').hidden=false;
 }
-function hin(p){$('hits').hidden=true; $('q').value=p.i+' '+p.n; $('q').blur(); if(folgt){folgt=false; gpsZeigen()} map.setView(p.ll,12); if(ring) ring.remove(); ring=L.circleMarker(p.ll,{radius:26,color:'#ff3b30',weight:4,fill:false,interactive:false}).addTo(map); setTimeout(()=>{if(ring){ring.remove(); ring=null}},8000)}
+function hin(p){$('hits').hidden=true; $('q').value=[p.i,p.n].filter(Boolean).join(' '); $('q').blur(); if(folgt){folgt=false; gpsZeigen()} map.setView(p.ll,12); if(ring) ring.remove(); ring=L.circleMarker(p.ll,{radius:26,color:'#ff3b30',weight:4,fill:false,interactive:false}).addTo(map); setTimeout(()=>{if(ring){ring.remove(); ring=null}},8000)}
 $('q').oninput=suchen; $('q').onfocus=()=>{$('q').select(); suchen()}; $('q').onkeydown=e=>{if(e.key==='Enter'&&R[0]) hin(R[0])};
 $('hits').onclick=e=>{const b=e.target.closest('button'); if(b) hin(R[+b.dataset.i])};
 
