@@ -108,7 +108,7 @@ struct Oberflaeche: View {
                 ScrollView { Grid(alignment: .leading, verticalSpacing: 4) {
                     ForEach(B.indices, id: \.self) { i in GridRow { Text("Abschnitt \(i + 1)"); Text("rwK \(B[i].kurs.kurs)°").frame(maxWidth: .infinity); Text("\(B[i].nm.eineStelle) NM").gridColumnAlignment(.trailing) } }
                     if B.count > 1 { Divider(); GridRow { Text("Gesamt"); Color.clear.frame(height: 1); Text("\(B.reduce(0) { $0 + $1.nm }.eineStelle) NM") }.fontWeight(.semibold) }
-                }.monospacedDigit() }.frame(maxHeight: min(160, CGFloat(B.count > 1 ? B.count + 1 : 1) * 25 + (B.count > 1 ? 10 : 0))
+                }.monospacedDigit() }.frame(maxHeight: min(160, CGFloat(B.count > 1 ? B.count + 1 : 1) * 25 + (B.count > 1 ? 10 : 0)))
             }
             HStack { Button("Letzten löschen") { z.messpunkte.removeLast() }.disabled(m.isEmpty); Button("Alle löschen") { z.messpunkte = [] }.disabled(m.isEmpty); Spacer(); Button("Fertig") { z.misst = false }.fontWeight(.semibold) }.frame(minHeight: 40)
         }.padding(14).modifier(Tafel())
